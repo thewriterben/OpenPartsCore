@@ -52,6 +52,21 @@ pub struct EnvelopeMm {
     pub citation: &'static str,
 }
 
+/// What a record says it is (ADR-0010). A module is a board carrying one
+/// or more chips, as opposed to the bare chip.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PartKind {
+    Module,
+}
+
+impl PartKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            PartKind::Module => "module",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Part {
     pub id: &'static str,
@@ -71,6 +86,14 @@ pub struct Part {
     /// The namespace-specific remainder, verbatim, for consumers that need a
     /// field this binding does not hoist.
     pub attributes_json: &'static str,
+    /// `None` means the record does not say what kind of part it is. It never
+    /// means "not a module": records written before schema version 1 could
+    /// not say (ADR-0010).
+    pub part_kind: Option<PartKind>,
+    /// The module block (pins, voltage domains, chips, I2C addresses) as
+    /// canonical JSON, verbatim. `Some` exactly when `part_kind` is
+    /// `Some(PartKind::Module)`.
+    pub module_json: Option<&'static str>,
 }
 
 pub const PARTS: &[Part] = &[
@@ -84,6 +107,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x239a, pid: 0x811d, architecture: "ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, 1.14\" ST7789 240x135 TFT, LiPo charge (CircuitPython VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"featherwing\",\"stemma_qt\"],\"ecosystem\":\"Feather\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, 1.14\\\" ST7789 240x135 TFT, LiPo charge (CircuitPython VID/PID)\",\"pid\":33053,\"vid\":9114}],\"vendor\":\"Adafruit\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/adafruit-qtpy-esp32s3",
@@ -95,6 +120,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x239a, pid: 0x8143, architecture: "ESP32-S3 Xtensa LX7 dual-core @ 240 MHz (CircuitPython VID/PID; Arduino mode = 0x303a:0x1001)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"stemma_qt\"],\"ecosystem\":\"QT Py\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz (CircuitPython VID/PID; Arduino mode = 0x303a:0x1001)\",\"pid\":33091,\"vid\":9114}],\"vendor\":\"Adafruit\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-leonardo",
@@ -106,6 +133,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x0036, architecture: "AVR ATmega32U4 @ 16 MHz (native USB)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Leonardo\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega32U4 @ 16 MHz (native USB)\",\"pid\":54,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-mega",
@@ -117,6 +146,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x0042, architecture: "AVR ATmega2560 @ 16 MHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Mega\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega2560 @ 16 MHz\",\"pid\":66,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-nano",
@@ -128,6 +159,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1a86, pid: 0x7523, architecture: "AVR ATmega328P @ 16 MHz (CH340 USB-UART)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega328P @ 16 MHz (CH340 USB-UART)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-nano-33-ble",
@@ -139,6 +172,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x805a, architecture: "nRF52840 ARM Cortex-M4F @ 64 MHz (BLE, IMU)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"sensor_read\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"nRF52840 ARM Cortex-M4F @ 64 MHz (BLE, IMU)\",\"pid\":32858,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-nano-esp32",
@@ -150,6 +185,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x0070, architecture: "ESP32-S3 (u-blox NORA-W106) Xtensa LX7 dual-core @ 240 MHz, Nano form factor" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 (u-blox NORA-W106) Xtensa LX7 dual-core @ 240 MHz, Nano form factor\",\"pid\":112,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-nano-every",
@@ -161,6 +198,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x0058, architecture: "AVR ATmega4809 @ 20 MHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega4809 @ 20 MHz\",\"pid\":88,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-uno",
@@ -172,6 +211,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x0001, architecture: "AVR ATmega328P @ 16 MHz (legacy)" }, UsbId { vid: 0x2341, pid: 0x0043, architecture: "AVR ATmega328P @ 16 MHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Uno\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega328P @ 16 MHz (legacy)\",\"pid\":1,\"vid\":9025},{\"architecture\":\"AVR ATmega328P @ 16 MHz\",\"pid\":67,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/arduino-uno-q",
@@ -183,6 +224,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2341, pid: 0x0078, architecture: "Arduino Uno Q / ATmega328P" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Uno\",\"transport\":\"bridge\",\"usb_ids\":[{\"architecture\":\"Arduino Uno Q / ATmega328P\",\"pid\":120,\"vid\":9025}],\"vendor\":\"Arduino\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/beaglebone-black",
@@ -194,6 +237,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1d6b, pid: 0x0104, architecture: "TI AM3358 ARM Cortex-A8 @ 1 GHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"can\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"BeagleBone\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"TI AM3358 ARM Cortex-A8 @ 1 GHz\",\"pid\":260,\"vid\":7531}],\"vendor\":\"BeagleBoard\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/coral-dev-board-mini",
@@ -205,6 +250,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0525, pid: 0xa4a7, architecture: "MediaTek MT8167S quad Cortex-A35 + Google Edge TPU, 4 TOPS, 2 GB LPDDR3 (AArch64)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"camera_capture\",\"edge_tpu\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"Coral\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"MediaTek MT8167S quad Cortex-A35 + Google Edge TPU, 4 TOPS, 2 GB LPDDR3 (AArch64)\",\"pid\":42151,\"vid\":1317}],\"vendor\":\"Google\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/coral-usb-accelerator",
@@ -216,6 +263,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x18d1, pid: 0x9302, architecture: "Google Edge TPU ASIC, 4 TOPS @ 2 W (USB 3.0 coprocessor)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"edge_tpu\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Coral\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Google Edge TPU ASIC, 4 TOPS @ 2 W (USB 3.0 coprocessor)\",\"pid\":37634,\"vid\":6353}],\"vendor\":\"Google\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/cp2102",
@@ -227,6 +276,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x10c4, pid: 0xea60, architecture: "Silicon Labs CP2102 USB-UART bridge" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Silicon Labs CP2102 USB-UART bridge\",\"pid\":60000,\"vid\":4292}],\"vendor\":\"Silicon Labs\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/cp2102n",
@@ -238,6 +289,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x10c4, pid: 0xea70, architecture: "Silicon Labs CP2102N USB-UART bridge" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Silicon Labs CP2102N USB-UART bridge\",\"pid\":60016,\"vid\":4292}],\"vendor\":\"Silicon Labs\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/cyd-esp32-2432s028r",
@@ -249,6 +302,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1a86, pid: 0x7523, architecture: "ESP32 'Cheap Yellow Display' (ESP32-2432S028R): ILI9341 320x240 + XPT2046 resistive touch, microSD (CH340; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Cheap Yellow Display\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 'Cheap Yellow Display' (ESP32-2432S028R): ILI9341 320x240 + XPT2046 resistive touch, microSD (CH340; shared VID/PID)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"Sunton\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/dfrobot-firebeetle2-esp32s3",
@@ -260,6 +315,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 LX7 dual-core @ 240 MHz, LiPo charge, onboard GDI (native USB; shared VID/PID)" }],
         envelope_mm: Some(EnvelopeMm { x: 25.5, y: 61.47, z: 8.45, tolerance_mm: None, citation: "vault:sha256:6c2fa63dd92cb8555d65828c2c9446dc758f0537b32f36a6e4fcfdf2bef0a3c9" }),
         attributes_json: "{\"capabilities\":[\"analog_read\",\"battery\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"FireBeetle\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz, LiPo charge, onboard GDI (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"DFRobot\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/emakefun-esp32-s3-cam",
@@ -271,6 +328,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3R8 LX7 dual-core @ 240 MHz, OV2640/OV3660 camera, microSD, 8 MB flash / 8 MB PSRAM (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"battery\",\"ble\",\"camera_capture\",\"gpio\",\"microsd\",\"psram\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3-CAM\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3R8 LX7 dual-core @ 240 MHz, OV2640/OV3660 camera, microSD, 8 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Emakefun\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32",
@@ -282,6 +341,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1a86, pid: 0x55d4, architecture: "ESP32 Xtensa LX6 @ 240 MHz (CH340)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 Xtensa LX6 @ 240 MHz (CH340)\",\"pid\":21972,\"vid\":6790}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-c3",
@@ -293,6 +354,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-C3 RISC-V single-core @ 160 MHz (native USB)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-C3\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C3 RISC-V single-core @ 160 MHz (native USB)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-c5",
@@ -304,6 +367,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-C5 RISC-V single-core @ 240 MHz (dual-band 2.4/5 GHz Wi-Fi 6, BLE 5, 802.15.4; native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"wifi\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-C5\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C5 RISC-V single-core @ 240 MHz (dual-band 2.4/5 GHz Wi-Fi 6, BLE 5, 802.15.4; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-c6",
@@ -315,6 +380,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-C6 RISC-V single-core @ 160 MHz (Wi-Fi 6, BLE 5, 802.15.4; native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"wifi\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-C6\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C6 RISC-V single-core @ 160 MHz (Wi-Fi 6, BLE 5, 802.15.4; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-cam",
@@ -326,6 +393,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1a86, pid: 0x7523, architecture: "ESP32 + OV2640 camera, microSD (AI-Thinker; flashed via external USB-UART; VID/PID is a common CH340 programmer)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"gpio\",\"microsd\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-CAM\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 + OV2640 camera, microSD (AI-Thinker; flashed via external USB-UART; VID/PID is a common CH340 programmer)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"AI-Thinker\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-h2",
@@ -337,6 +406,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-H2 RISC-V single-core @ 96 MHz (BLE 5, 802.15.4, no Wi-Fi; native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-H2\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-H2 RISC-V single-core @ 96 MHz (BLE 5, 802.15.4, no Wi-Fi; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-p4",
@@ -348,6 +419,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-P4 dual-core RISC-V @ 400 MHz (AI vector ext., MIPI-CSI/DSI, no radio; native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"camera_capture\",\"display\",\"gpio\",\"i2c\",\"nn_accel\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-P4\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-P4 dual-core RISC-V @ 400 MHz (AI vector ext., MIPI-CSI/DSI, no radio; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-s3",
@@ -359,6 +432,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x10c4, pid: 0xea60, architecture: "ESP32-S3 (CP2102 USB-UART)" }, UsbId { vid: 0x1a86, pid: 0x55d3, architecture: "ESP32-S3 (CH343 USB-UART)" }, UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 Xtensa LX7 @ 240 MHz (native USB)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_sample\",\"camera_capture\",\"gpio\",\"sensor_read\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 (CP2102 USB-UART)\",\"pid\":60000,\"vid\":4292},{\"architecture\":\"ESP32-S3 (CH343 USB-UART)\",\"pid\":21971,\"vid\":6790},{\"architecture\":\"ESP32-S3 Xtensa LX7 @ 240 MHz (native USB)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-s3-cam",
@@ -370,6 +445,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 + OV2640/OV5640 camera, microSD, PSRAM (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"camera_capture\",\"gpio\",\"i2c\",\"microsd\",\"psram\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 + OV2640/OV5640 camera, microSD, PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/esp32-s3-wroom-cam",
@@ -381,6 +458,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3-WROOM-1 LX7 dual-core @ 240 MHz, OV2640/OV5640 camera, microSD, 8 MB PSRAM (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"camera_capture\",\"gpio\",\"microsd\",\"psram\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3-CAM\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3-WROOM-1 LX7 dual-core @ 240 MHz, OV2640/OV5640 camera, microSD, 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Unbranded\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/flipper-zero",
@@ -392,6 +471,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x5740, architecture: "STM32WB55 ARM Cortex-M4 @ 64 MHz (multi-tool; USB CDC)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"ibutton\",\"infrared\",\"nfc\",\"rfid\",\"subghz\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Flipper Zero\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"STM32WB55 ARM Cortex-M4 @ 64 MHz (multi-tool; USB CDC)\",\"pid\":22336,\"vid\":1155}],\"vendor\":\"Flipper Devices\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/ftdi-ft231x",
@@ -403,6 +484,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0403, pid: 0x6015, architecture: "FTDI FT231X USB-UART bridge" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"FTDI FT231X USB-UART bridge\",\"pid\":24597,\"vid\":1027}],\"vendor\":\"FTDI\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/ftdi-ft232",
@@ -414,6 +497,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0403, pid: 0x6001, architecture: "FTDI FT232 USB-UART bridge" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"FTDI FT232 USB-UART bridge\",\"pid\":24577,\"vid\":1027}],\"vendor\":\"FTDI\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/heltec-wifi-lora-32-v3",
@@ -425,6 +510,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 + SX1262 LoRa + 0.96\" OLED (Meshtastic-compatible; native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"lora\",\"mesh\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"WiFi LoRa 32\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 + SX1262 LoRa + 0.96\\\" OLED (Meshtastic-compatible; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Heltec\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/jetson-nano",
@@ -436,6 +523,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0955, pid: 0x7020, architecture: "NVIDIA Tegra X1 quad-core ARM Cortex-A57 @ 1.43 GHz (128-core Maxwell GPU)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"cuda\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Jetson\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"NVIDIA Tegra X1 quad-core ARM Cortex-A57 @ 1.43 GHz (128-core Maxwell GPU)\",\"pid\":28704,\"vid\":2389}],\"vendor\":\"NVIDIA\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/jetson-orin-nano",
@@ -447,6 +536,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0955, pid: 0x7020, architecture: "NVIDIA Jetson Orin Nano: 6-core Arm Cortex-A78AE + 1024-core Ampere GPU w/ tensor cores, 67 TOPS (AArch64)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"cuda\",\"gpio\",\"i2c\",\"pwm\",\"spi\",\"tensor_rt\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Jetson\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"NVIDIA Jetson Orin Nano: 6-core Arm Cortex-A78AE + 1024-core Ampere GPU w/ tensor cores, 67 TOPS (AArch64)\",\"pid\":28704,\"vid\":2389}],\"vendor\":\"NVIDIA\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/lilygo-t-beam",
@@ -458,6 +549,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x10c4, pid: 0xea60, architecture: "ESP32 + SX1276/SX1262 LoRa + NEO-6M GPS (Meshtastic-compatible; CP210x; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"gps\",\"i2c\",\"lora\",\"mesh\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Beam\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 + SX1276/SX1262 LoRa + NEO-6M GPS (Meshtastic-compatible; CP210x; shared VID/PID)\",\"pid\":60000,\"vid\":4292}],\"vendor\":\"LILYGO\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/lilygo-t-camera-plus-s3",
@@ -469,6 +562,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 LX7 dual-core @ 240 MHz, OV2640 camera, 1.3\" ST7789V 240x240 touch TFT, mic + speaker, microSD, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)" }],
         envelope_mm: Some(EnvelopeMm { x: 30.0, y: 69.67, z: 10.87, tolerance_mm: None, citation: "repo:Xinyuan-LilyGO/T-CameraPlus-S3@55764fa22a0dd2ea66715b2b5dc403a34569ba42:structure/3D_PCB_T-CameraPlus-S3_V1.2_202505091545.step" }),
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"camera_capture\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"psram\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Camera\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz, OV2640 camera, 1.3\\\" ST7789V 240x240 touch TFT, mic + speaker, microSD, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/lilygo-t-deck",
@@ -480,6 +575,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 LX7 dual-core @ 240 MHz + SX1262 LoRa, 2.8\" IPS touch, keyboard/trackball, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"keyboard\",\"lora\",\"microsd\",\"psram\",\"spi\",\"touch\",\"trackball\",\"wifi\"],\"connectors\":[\"bare\",\"grove\"],\"ecosystem\":\"T-Deck\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz + SX1262 LoRa, 2.8\\\" IPS touch, keyboard/trackball, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/lilygo-t-deck-plus",
@@ -491,6 +588,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 LX7 dual-core @ 240 MHz + SX1262 LoRa + GNSS, 2.8\" IPS touch, keyboard/trackball, 2000 mAh (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"display\",\"gpio\",\"gps\",\"i2c\",\"keyboard\",\"lora\",\"microsd\",\"psram\",\"spi\",\"touch\",\"trackball\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Deck\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz + SX1262 LoRa + GNSS, 2.8\\\" IPS touch, keyboard/trackball, 2000 mAh (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/lilygo-t-display-s3",
@@ -502,6 +601,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 LX7 dual-core @ 240 MHz, 1.9\" ST7789 320x170 LCD, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Display\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz, 1.9\\\" ST7789 320x170 LCD, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/lilygo-t-lora-pager",
@@ -513,6 +614,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 @ 240 MHz + SX1262 LoRa, keyboard + rotary encoder, GPS, NFC, IMU (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"battery\",\"ble\",\"display\",\"gpio\",\"gps\",\"i2c\",\"imu\",\"keyboard\",\"lora\",\"mesh\",\"microsd\",\"nfc\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Lora\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 @ 240 MHz + SX1262 LoRa, keyboard + rotary encoder, GPS, NFC, IMU (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/m5stack-atom-s3",
@@ -524,6 +627,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 @ 240 MHz, 0.85\" LCD, compact (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"grove\"],\"ecosystem\":\"M5 Atom\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 @ 240 MHz, 0.85\\\" LCD, compact (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"M5Stack\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/m5stack-cardputer",
@@ -535,6 +640,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "M5StampS3 (ESP32-S3) @ 240 MHz, 56-key keyboard, 1.14\" ST7789, mic + speaker, IR TX (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"infrared\",\"keyboard\",\"microsd\",\"spi\",\"wifi\"],\"connectors\":[\"grove\"],\"ecosystem\":\"Cardputer\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"M5StampS3 (ESP32-S3) @ 240 MHz, 56-key keyboard, 1.14\\\" ST7789, mic + speaker, IR TX (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"M5Stack\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/m5stack-core2",
@@ -546,6 +653,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x10c4, pid: 0xea60, architecture: "ESP32-D0WDQ6 @ 240 MHz, 2.0\" ILI9342C touch LCD, MPU6886 IMU (CP2104; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"imu\",\"microsd\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"grove\",\"mbus\"],\"ecosystem\":\"M5 Core\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-D0WDQ6 @ 240 MHz, 2.0\\\" ILI9342C touch LCD, MPU6886 IMU (CP2104; shared VID/PID)\",\"pid\":60000,\"vid\":4292}],\"vendor\":\"M5Stack\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/m5stack-module-llm",
@@ -557,6 +666,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1a86, pid: 0x7523, architecture: "AXera AX630C dual Cortex-A53 @ 1.2 GHz + 3.2 TOPS NPU, 4 GB LPDDR4, 32 GB eMMC (CH340N; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"ethernet\",\"npu\"],\"connectors\":[\"mbus\"],\"ecosystem\":\"Module\",\"transport\":\"bridge\",\"usb_ids\":[{\"architecture\":\"AXera AX630C dual Cortex-A53 @ 1.2 GHz + 3.2 TOPS NPU, 4 GB LPDDR4, 32 GB eMMC (CH340N; shared VID/PID)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"M5Stack\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/m5stack-tab5",
@@ -568,6 +679,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-P4 dual RISC-V @ 400 MHz + ESP32-C6 radio co-proc; 5\" 1280x720 MIPI-DSI touch, 2MP camera (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"camera_capture\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"nn_accel\",\"psram\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"grove\",\"mbus\"],\"ecosystem\":\"Tab\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-P4 dual RISC-V @ 400 MHz + ESP32-C6 radio co-proc; 5\\\" 1280x720 MIPI-DSI touch, 2MP camera (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"M5Stack\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nanopi-neo3",
@@ -579,6 +692,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2207, pid: 0x330c, architecture: "Rockchip RK3328 quad-core ARM Cortex-A53 @ 1.5 GHz (AArch64)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"NanoPi\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"Rockchip RK3328 quad-core ARM Cortex-A53 @ 1.5 GHz (AArch64)\",\"pid\":13068,\"vid\":8711}],\"vendor\":\"FriendlyELEC\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nrf52840-dk",
@@ -590,6 +705,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1366, pid: 0x1015, architecture: "Nordic nRF52840 ARM Cortex-M4F @ 64 MHz (BLE 5.0)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"nRF DK\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Nordic nRF52840 ARM Cortex-M4F @ 64 MHz (BLE 5.0)\",\"pid\":4117,\"vid\":4966}],\"vendor\":\"Nordic Semiconductor\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nucleo-f401re",
@@ -601,6 +718,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x374b, architecture: "ARM Cortex-M4 @ 84 MHz (STM32F401RE)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 84 MHz (STM32F401RE)\",\"pid\":14155,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nucleo-f411re",
@@ -612,6 +731,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x374e, architecture: "ARM Cortex-M4 @ 100 MHz (STM32F411RE)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 100 MHz (STM32F411RE)\",\"pid\":14158,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nucleo-g474re",
@@ -623,6 +744,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x374c, architecture: "ARM Cortex-M4 @ 170 MHz (STM32G474RE, HRTIM)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 170 MHz (STM32G474RE, HRTIM)\",\"pid\":14156,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nucleo-h743zi",
@@ -634,6 +757,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x374d, architecture: "ARM Cortex-M7 @ 480 MHz (STM32H743ZI)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-144\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M7 @ 480 MHz (STM32H743ZI)\",\"pid\":14157,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/nucleo-l476rg",
@@ -645,6 +770,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x374f, architecture: "ARM Cortex-M4 @ 80 MHz (STM32L476RG, ultra-low-power)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 80 MHz (STM32L476RG, ultra-low-power)\",\"pid\":14159,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/oak-d-lite",
@@ -656,6 +783,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x03e7, pid: 0x2485, architecture: "Intel Movidius Myriad X VPU, 1.4 TOPS; 12.3MP RGB + 2x 480p stereo depth (USB 3)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"vpu\"],\"connectors\":[\"bare\"],\"ecosystem\":\"OAK\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Intel Movidius Myriad X VPU, 1.4 TOPS; 12.3MP RGB + 2x 480p stereo depth (USB 3)\",\"pid\":9349,\"vid\":999}],\"vendor\":\"Luxonis\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/opencircuitcore-sensor-node",
@@ -667,6 +796,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: Some(EnvelopeMm { x: 44.0, y: 52.0, z: 11.54, tolerance_mm: None, citation: "repo:thewriterben/OpenCircuitCore@9546499b9965275aec90fe6469f5cc48e4d48e03:boards/sensor-node/sensor-node.step" }),
         attributes_json: "{\"mounting_holes\":[{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H1\",\"x_mm\":3.5,\"y_mm\":17.0},{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H2\",\"x_mm\":40.5,\"y_mm\":17.0},{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H3\",\"x_mm\":3.5,\"y_mm\":48.5},{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H4\",\"x_mm\":40.5,\"y_mm\":48.5}],\"outline_mm\":{\"x\":44.0,\"y\":52.0},\"thickness_mm\":1.6}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/pimoroni-presto",
@@ -678,6 +809,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2e8a, pid: 0x0005, architecture: "RP2350 dual Cortex-M33 @ 150 MHz + RM2 Wi-Fi/BLE, 4\" 480x480 IPS touch (MicroPython VID/PID; shared)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_output\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"qwiic\"],\"ecosystem\":\"Presto\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2350 dual Cortex-M33 @ 150 MHz + RM2 Wi-Fi/BLE, 4\\\" 480x480 IPS touch (MicroPython VID/PID; shared)\",\"pid\":5,\"vid\":11914}],\"vendor\":\"Pimoroni\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/radxa-rock-5b",
@@ -689,6 +822,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2207, pid: 0x350a, architecture: "Rockchip RK3588 octa-core (4x Cortex-A76 + 4x Cortex-A55), Mali-G610, 6 TOPS NPU (AArch64)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ethernet\",\"gpio\",\"i2c\",\"npu\",\"pwm\",\"spi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"ROCK\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"Rockchip RK3588 octa-core (4x Cortex-A76 + 4x Cortex-A55), Mali-G610, 6 TOPS NPU (AArch64)\",\"pid\":13578,\"vid\":8711}],\"vendor\":\"Radxa\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/rak4631",
@@ -700,6 +835,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x239a, pid: 0x0029, architecture: "Nordic nRF52840 + Semtech SX1262 LoRa (RAKwireless WisBlock core; Meshtastic-compatible; Adafruit nRF52 UF2 bootloader VID/PID, shared — selected by name)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"i2c\",\"lora\",\"mesh\",\"nfc\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"WisBlock\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Nordic nRF52840 + Semtech SX1262 LoRa (RAKwireless WisBlock core; Meshtastic-compatible; Adafruit nRF52 UF2 bootloader VID/PID, shared \\u2014 selected by name)\",\"pid\":41,\"vid\":9114}],\"vendor\":\"RAKwireless\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/raspberry-pi-4",
@@ -711,6 +848,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2109, pid: 0x0817, architecture: "BCM2711 quad-core ARM Cortex-A72 @ 1.8 GHz (AArch64)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"Raspberry Pi\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"BCM2711 quad-core ARM Cortex-A72 @ 1.8 GHz (AArch64)\",\"pid\":2071,\"vid\":8457}],\"vendor\":\"Raspberry Pi\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/raspberry-pi-5",
@@ -722,6 +861,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2109, pid: 0x0820, architecture: "BCM2712 quad-core ARM Cortex-A76 @ 2.4 GHz (AArch64)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"Raspberry Pi\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"BCM2712 quad-core ARM Cortex-A76 @ 2.4 GHz (AArch64)\",\"pid\":2080,\"vid\":8457}],\"vendor\":\"Raspberry Pi\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico",
@@ -733,6 +874,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2e8a, pid: 0x0003, architecture: "RP2040 dual-core ARM Cortex-M0+ @ 133 MHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2040 dual-core ARM Cortex-M0+ @ 133 MHz\",\"pid\":3,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico-w",
@@ -744,6 +887,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2e8a, pid: 0x000a, architecture: "RP2040 dual-core ARM Cortex-M0+ @ 133 MHz (Wi-Fi)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2040 dual-core ARM Cortex-M0+ @ 133 MHz (Wi-Fi)\",\"pid\":10,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico2",
@@ -755,6 +900,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2e8a, pid: 0x0004, architecture: "RP2350 dual-core ARM Cortex-M33 @ 150 MHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2350 dual-core ARM Cortex-M33 @ 150 MHz\",\"pid\":4,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico2-w",
@@ -766,6 +913,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2e8a, pid: 0x000a, architecture: "RP2350 dual-core ARM Cortex-M33 @ 150 MHz + CYW43439 (Wi-Fi 4, BLE 5.2; SDK CDC id shared with pico-w)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"pwm\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2350 dual-core ARM Cortex-M33 @ 150 MHz + CYW43439 (Wi-Fi 4, BLE 5.2; SDK CDC id shared with pico-w)\",\"pid\":10,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/sipeed-6plus1-mic-array",
@@ -777,6 +926,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2b04, pid: 0x00fe, architecture: "STM32F103 @ 72 MHz, 6+1 MEMS microphone array with USB audio (UAC1)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_sample\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"MaixSense\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"STM32F103 @ 72 MHz, 6+1 MEMS microphone array with USB audio (UAC1)\",\"pid\":254,\"vid\":11012}],\"vendor\":\"Sipeed\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/sparkfun-thing-plus-esp32-c6",
@@ -788,6 +939,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x1a86, pid: 0x7523, architecture: "ESP32-C6 RISC-V @ 160 MHz (Wi-Fi 6, BLE 5, 802.15.4; CH340 USB-UART; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"microsd\",\"spi\",\"thread\",\"wifi\"],\"connectors\":[\"featherwing\",\"qwiic\"],\"ecosystem\":\"Thing Plus\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C6 RISC-V @ 160 MHz (Wi-Fi 6, BLE 5, 802.15.4; CH340 USB-UART; shared VID/PID)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"SparkFun\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/stm32h7-discovery",
@@ -799,6 +952,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x0483, pid: 0x3758, architecture: "ARM Cortex-M7 @ 480 MHz (STM32H750, external flash)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"dac\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Discovery\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M7 @ 480 MHz (STM32H750, external flash)\",\"pid\":14168,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/teensy-4.1",
@@ -810,6 +965,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x16c0, pid: 0x0483, architecture: "NXP i.MX RT1062 ARM Cortex-M7 @ 600 MHz" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"can\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Teensy\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"NXP i.MX RT1062 ARM Cortex-M7 @ 600 MHz\",\"pid\":1155,\"vid\":5824}],\"vendor\":\"PJRC\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/waveshare-esp32-s3-touch-lcd-2.1",
@@ -821,6 +978,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x8135, architecture: "ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, 2.1\" round touch LCD, I2S speaker" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"audio_sample\",\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3 Touch LCD\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, 2.1\\\" round touch LCD, I2S speaker\",\"pid\":33077,\"vid\":12346}],\"vendor\":\"Waveshare\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/xiao-esp32c5",
@@ -832,6 +991,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-C5 RISC-V @ 240 MHz, dual-band 2.4/5 GHz Wi-Fi 6, BLE 5, 802.15.4 (native USB; shared VID/PID)" }],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"analog_read\",\"battery\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"wifi\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"XIAO\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C5 RISC-V @ 240 MHz, dual-band 2.4/5 GHz Wi-Fi 6, BLE 5, 802.15.4 (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Seeed Studio\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/xiao-esp32s3",
@@ -843,6 +1004,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2886, pid: 0x0056, architecture: "ESP32-S3R8 Xtensa LX7 dual-core @ 240 MHz, 8 MB PSRAM / 8 MB flash, Wi-Fi + BLE 5.0 (native USB)" }, UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3R8 Xtensa LX7 dual-core @ 240 MHz, 8 MB PSRAM / 8 MB flash, Wi-Fi + BLE 5.0 (native USB-Serial-JTAG; shared VID/PID)" }],
         envelope_mm: Some(EnvelopeMm { x: 22.51, y: 17.81, z: 4.48, tolerance_mm: None, citation: "vault:sha256:870ad45c7af5d92324cec4c6ae65fbf86e3b049d5a97ab9ffd9039ebd73455dd" }),
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"sensor_read\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"XIAO\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3R8 Xtensa LX7 dual-core @ 240 MHz, 8 MB PSRAM / 8 MB flash, Wi-Fi + BLE 5.0 (native USB)\",\"pid\":86,\"vid\":10374},{\"architecture\":\"ESP32-S3R8 Xtensa LX7 dual-core @ 240 MHz, 8 MB PSRAM / 8 MB flash, Wi-Fi + BLE 5.0 (native USB-Serial-JTAG; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Seeed Studio\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "boards/xiao-esp32s3-sense",
@@ -854,6 +1017,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[UsbId { vid: 0x2886, pid: 0x8056, architecture: "ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, OV2640 camera, PDM microphone" }, UsbId { vid: 0x303a, pid: 0x1001, architecture: "ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, OV2640 camera, PDM microphone (native USB-Serial-JTAG; shared VID/PID)" }],
         envelope_mm: Some(EnvelopeMm { x: 24.38, y: 17.81, z: 14.02, tolerance_mm: None, citation: "vault:sha256:a37c6b41d5660cd3310fea05edde0238762fe00da4de623936b7ca66814cb698" }),
         attributes_json: "{\"capabilities\":[\"analog_read\",\"audio_sample\",\"ble\",\"camera_capture\",\"gpio\",\"i2c\",\"sensor_read\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"XIAO\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, OV2640 camera, PDM microphone\",\"pid\":32854,\"vid\":10374},{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, OV2640 camera, PDM microphone (native USB-Serial-JTAG; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Seeed Studio\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/ads1115",
@@ -865,6 +1030,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"analog_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":72}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/aht20",
@@ -876,6 +1043,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":56}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/bme280",
@@ -887,6 +1056,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":118}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/bmp388",
@@ -898,6 +1069,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":119}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/bno055",
@@ -909,6 +1082,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"imu\",\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"stemma_qt\",\"default_i2c_addr\":40}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/c-0603",
@@ -920,6 +1095,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"body_length_mm\":1.6,\"body_width_mm\":0.8,\"mounting\":\"smd\",\"package\":\"0603 (1608 metric)\",\"terminals\":2}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/dht11",
@@ -931,6 +1108,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"gpio\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/dht22",
@@ -942,6 +1121,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"gpio\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[\"esp32-s3\",\"nanopi-neo3\",\"raspberry-pi-4\",\"raspberry-pi-5\",\"waveshare-esp32-s3-touch-lcd-2.1\",\"xiao-esp32s3-sense\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/ds18b20",
@@ -953,6 +1134,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"onewire\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/dynamixel-xm430-w350",
@@ -964,6 +1147,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"capabilities\":[\"actuate\"],\"gear_ratio\":353.5,\"mass_g\":82,\"operating_temp_max_c\":80,\"operating_temp_min_c\":-5,\"position_sensor\":\"contactless absolute encoder, 12-bit over 360 degrees\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/esp32-s3-wroom-1",
@@ -975,6 +1160,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: Some(EnvelopeMm { x: 18.0, y: 25.5, z: 3.1, tolerance_mm: Some(0.2), citation: "vault:sha256:27d71971da07c280c6068d08c74720d1a25b8f20cf8494dc1765bdd28d40d435#page=42" }),
         attributes_json: "{\"capabilities\":[\"ble\",\"wifi\"],\"ecosystem\":\"ESP32-S3\",\"strapping_pins\":{\"gpios\":[0,3,45,46],\"source\":{\"citation\":\"vault:sha256:27d71971da07c280c6068d08c74720d1a25b8f20cf8494dc1765bdd28d40d435#page=13\",\"note\":\"Datasheet v1.8, Chapter 4 Boot Configurations on page 13 (strapping pins GPIO0, GPIO3, GPIO45, GPIO46); USB_D- / USB_D+ on GPIO19 / GPIO20 (module pads 13, 14) are from the pin description table on page 11. Entered from: Espressif ESP32-S3-WROOM-1/1U Datasheet, section 'Strapping Pins' (GPIO0, GPIO3, GPIO45, GPIO46 sampled at reset to set boot mode, ROM log, VDD_SPI voltage and JTAG source). USB_D- / USB_D+ are GPIO19 / GPIO20 per the pin description table (module pads 13, 14). A design that drives a sensor bus on any of these pins is refused by OpenCircuitCore scripts/make_firmware.py.\",\"retrieved\":\"2026-11-06\",\"url\":\"https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf\"},\"usb_gpios\":[19,20]},\"vendor\":\"Espressif\"}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/grove-vision-ai-v2",
@@ -986,6 +1173,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"camera_capture\",\"nn_accel\"],\"compatible_boards\":[],\"connector\":\"grove\",\"default_i2c_addr\":98}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/ili9341",
@@ -997,6 +1186,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"spi\",\"capabilities\":[\"display\"],\"compatible_boards\":[\"cyd-esp32-2432s028r\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/ina260",
@@ -1008,6 +1199,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":64}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/inmp441",
@@ -1019,6 +1212,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2s\",\"capabilities\":[\"audio_sample\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/lsm6ds3",
@@ -1030,6 +1225,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":106}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/max17048",
@@ -1041,6 +1238,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":54}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/max31855",
@@ -1052,6 +1251,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"spi\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/max98357a",
@@ -1063,6 +1264,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2s\",\"capabilities\":[\"audio_output\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/mcp23017",
@@ -1074,6 +1277,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"gpio\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":33}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/mcp4725",
@@ -1085,6 +1290,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"dac\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":96}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/mpu6050",
@@ -1096,6 +1303,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":104}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/ov2640",
@@ -1107,6 +1316,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"sccb\",\"capabilities\":[\"camera_capture\"],\"compatible_boards\":[\"esp32-cam\",\"esp32-s3-cam\",\"xiao-esp32s3-sense\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/pca9685",
@@ -1118,6 +1329,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"actuate\",\"pwm\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":64}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/pcf8574",
@@ -1129,6 +1342,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"gpio\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":32}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/pinheader-2.54-1x04",
@@ -1140,6 +1355,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"mounting\":\"tht\",\"orientation\":\"vertical\",\"pins\":4,\"pitch_mm\":2.54,\"rows\":1}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/pinheader-2.54-1x06",
@@ -1151,6 +1368,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"mounting\":\"tht\",\"orientation\":\"vertical\",\"pins\":6,\"pitch_mm\":2.54,\"rows\":1}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/r-0603",
@@ -1162,6 +1381,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"body_length_mm\":1.6,\"body_width_mm\":0.8,\"mounting\":\"smd\",\"package\":\"0603 (1608 metric)\",\"terminals\":2}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/rpi-ai-camera-imx500",
@@ -1173,6 +1394,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"csi\",\"capabilities\":[\"camera_capture\",\"npu\"],\"compatible_boards\":[\"raspberry-pi-4\",\"raspberry-pi-5\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/rpi-ai-hat-plus-13t",
@@ -1184,6 +1407,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"pcie\",\"capabilities\":[\"hailo\"],\"compatible_boards\":[\"raspberry-pi-5\"],\"connector\":\"hat_pi\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/rpi-ai-hat-plus-2",
@@ -1195,6 +1420,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"pcie\",\"capabilities\":[\"hailo\"],\"compatible_boards\":[\"raspberry-pi-5\"],\"connector\":\"hat_pi\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/scd41",
@@ -1206,6 +1433,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"qwiic\",\"default_i2c_addr\":98}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/sg90",
@@ -1217,6 +1446,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"pwm\",\"capabilities\":[\"actuate\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/sgp40",
@@ -1228,6 +1459,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"qwiic\",\"default_i2c_addr\":89}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/sht31",
@@ -1239,6 +1472,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":68}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/sim7600",
@@ -1250,6 +1485,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"uart\",\"capabilities\":[\"cellular\",\"gps\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/ssd1306",
@@ -1261,6 +1498,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":60}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/tb6612fng",
@@ -1272,6 +1511,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"gpio\",\"capabilities\":[\"actuate\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/vl53l1x",
@@ -1283,6 +1524,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"stemma_qt\",\"default_i2c_addr\":41}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "electronic/xpt2046",
@@ -1294,6 +1537,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"bus\":\"spi\",\"capabilities\":[\"touch\"],\"compatible_boards\":[\"cyd-esp32-2432s028r\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "material/creality-cr-petg",
@@ -1305,6 +1550,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"identity\":{\"diameter_mm\":1.75,\"form\":\"filament\",\"net_weight_kg\":1.0,\"polymer\":\"PETG\",\"product\":\"CR-PETG\",\"source\":\"vault:sha256:49e55cafc43612a1a684b77810b38a1fdedaa7053a016afa2d4f45ea01f6f443\",\"vendor\":\"Creality\"},\"normalised\":{\"ambient_temp_c\":{\"as_printed\":\"Normal-60\\u2103\",\"max\":60,\"min\":null,\"page\":2},\"bed_temp_c\":{\"max\":100,\"min\":60,\"page\":2},\"charpy_impact_xy_kj_m2\":{\"page\":1,\"standard\":\"ASTM D256\",\"value\":14},\"density_g_cm3\":{\"at_c\":21.5,\"page\":1,\"standard\":\"ASTM D792\",\"tolerance\":0.1,\"value\":1.27},\"elongation_at_break_xy_pct\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":10.5},\"elongation_at_break_z_pct\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":5.6},\"flexural_modulus_xy_mpa\":{\"page\":1,\"standard\":\"ASTM D790\",\"value\":1800},\"flexural_strength_xy_mpa\":{\"page\":1,\"standard\":\"ASTM D790\",\"value\":68},\"heat_deflection_c\":{\"label_in_document\":\"GTT(Glass-transition temperature)\",\"load_mpa\":0.45,\"page\":1,\"standard\":\"ASTM D648\",\"value\":70},\"melt_flow_rate_g_10min\":{\"condition\":\"210 \\u00b0C, 2.16 kg\",\"label_in_document\":\"Vicat Softening Temperature\",\"max\":20,\"min\":18,\"page\":1},\"note\":\"Typed values derived from attributes.tds by transcription only; no unit conversion was applied. Each value names its page in the cited document. Two keys are named by their test criteria rather than the document's row label; see attributes.review.\",\"nozzle_temp_c\":{\"max\":250,\"min\":230,\"page\":2},\"print_speed_mm_s\":{\"max\":80,\"min\":40,\"page\":2},\"retraction_mm\":{\"label_in_document\":\"Pumping Distance\",\"max\":8,\"min\":3,\"page\":2},\"sample_print_bed_c\":{\"page\":1,\"value\":70},\"sample_print_infill_pct\":{\"page\":1,\"value\":100},\"sample_print_nozzle_c\":{\"page\":1,\"value\":240},\"sample_print_speed_mm_s\":{\"page\":1,\"value\":60},\"shrinkage_note\":\"The TDS says 'low shrinkage advantage of PLA' (page 1) and gives no number. A value must come from a calibration measurement in the studio ledger.\",\"shrinkage_pct\":null,\"source\":\"vault:sha256:ea0b2c0f7431f523d4a2615a34181b836102ac6018e55cfe035fbabb1f6328bb\",\"tensile_strength_xy_mpa\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":46.55},\"tensile_strength_z_mpa\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":11.5}},\"review\":{\"flags\":[\"document row 'GTT(Glass-transition temperature)' cites ASTM D648 / ISO 75-2 at 0.45 MPa, which is a heat-deflection test; recorded as heat_deflection_c, not Tg\",\"document row 'Vicat Softening Temperature' has condition 210 \\u00b0C / 2.16 kg and unit g/10 min, which is a melt index; recorded as melt_flow_rate_g_10min; no Vicat value is available\",\"TDS gives no filament diameter; 1.75 mm comes from the store page title\",\"mirror copy: the PDF was archived from SpoolScout's asset host, not from creality.com; Creality publishes no TDS download page as of 2026-11-06\"],\"status\":\"proposed\"},\"spool_rfid\":{\"maxTemp\":270,\"minTemp\":220,\"name\":\"CR-PETG\",\"note\":\"Fields as reported by the printer for CFS box MF003 slots 2 and 3 on 2026-11-06 (two spools, same tag data). 'pressure' is the field name on the tag data; believed to be the pressure-advance value of the Creality profile; not interpreted here.\",\"pressure\":0.07,\"rfid\":\"06001\",\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\",\"type\":\"PETG\",\"vendor\":\"Creality\"},\"tds\":{\"issued\":\"not printed in the document; the mirror file name says 2021-11\",\"mechanical\":[{\"item\":\"Tensile strength (X-Y)\",\"page\":1,\"parameter\":\"46.55 MPa\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Tensile strength (Z)\",\"page\":1,\"parameter\":\"11.5MPa\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Elongation at break (X-Y)\",\"page\":1,\"parameter\":\"10.5%\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Elongation at break (Z)\",\"page\":1,\"parameter\":\"5.6%\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Bending strength (X-Y)\",\"page\":1,\"parameter\":\"68MPa\",\"testing_criteria\":\"ASTMD790 (ISO 178, GB/T 9341)\"},{\"item\":\"Bending modulus (X-Y)\",\"page\":1,\"parameter\":\"1800(MPa\",\"testing_criteria\":\"ASTMD790 (ISO 178, GB/T 9341)\"},{\"item\":\"Charpy impact strength (X-Y)\",\"page\":1,\"parameter\":\"14kJ/m2\",\"testing_criteria\":\"ASTM D256 (ISO 179, GB/T 1043)\"}],\"physical\":[{\"item\":\"Density\",\"page\":1,\"parameter\":\"1.27 \\u00b10.1 (g/cm3 at 21.5\\u02daC)\",\"testing_criteria\":\"ASTM D792 (ISO 1183, GB/T 1033)\"},{\"item\":\"GTT(Glass-transition temperature)\",\"page\":1,\"parameter\":\"70\\u00b0C (@0.45Mpa)\",\"testing_criteria\":\"ASTM D648(ISO 75-2, GB/T 1634)\"},{\"item\":\"Vicat Softening Temperature\",\"page\":1,\"parameter\":\"18-20 (g/10 min)\",\"testing_criteria\":\"210\\u00b0C, 2.16 kg\"}],\"recommended_printing_parameters\":{\"Ambient Temperature\":\"Normal-60\\u2103\",\"Hotbed Temperature\":\"60-100\\u2103\",\"Print Speed\":\"40-80mm/s\",\"Print Temperature\":\"230-250\\u2103\",\"Pumping Distance\":\"3-8mm\",\"page\":2},\"sample_print_conditions\":{\"Hot Bed Temperature\":\"70\\u2103\",\"Infill\":\"100%\",\"Nozzle Temperature\":\"240\\u2103\",\"PrintingSpeed\":\"60mm/s\",\"page\":1},\"source\":\"vault:sha256:ea0b2c0f7431f523d4a2615a34181b836102ac6018e55cfe035fbabb1f6328bb\",\"storage\":{\"page\":2,\"text\":\"Dry and ventilated environment; not high temperature, sunny or humid conditions; use a dry box if not used up within a short time after opening.\"},\"title\":\"CR-PETG Filament Technical Data Sheet\",\"version\":\"1.0\"}}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "material/creality-ender-fast-pla",
@@ -1316,6 +1563,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"identity\":{\"diameter_mm\":1.75,\"form\":\"filament\",\"item_numbers\":{\"Black\":\"3301010398\",\"Green\":\"3301010429\",\"Light Blue\":\"3301010431\",\"Orange\":\"3301010430\",\"White\":\"3301010397\"},\"net_weight_kg\":1.0,\"polymer\":\"PLA\",\"product\":\"Ender Fast PLA\",\"source\":\"vault:sha256:ed30c451ea1a8d90ef3ecbd9c7518151fc8b6f4f10f77023448685a3a40873bb\",\"vendor\":\"Creality\"},\"marketing_claims\":{\"note\":\"Store page text, not test data. Kept only so the claim can be traced; not a property.\",\"print_speed\":\"300mm/s, Fast and Stable\",\"source\":\"vault:sha256:16b71e5e3ecc0bfc8079d86735aa28487d5c6aa02c9e83567fadea21eeabb024\"},\"normalised\":{\"note\":\"Only printer-reported values. No TDS exists; nothing here is a measured property.\",\"nozzle_temp_c\":{\"basis\":\"RFID tag minTemp/maxTemp as read by the CFS\",\"max\":240,\"min\":190},\"shrinkage_note\":\"No vendor number. A value must come from a calibration measurement in the studio ledger.\",\"shrinkage_pct\":null,\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\"},\"review\":{\"flags\":[\"no vendor TDS as of 2026-11-06; density, Tg, Vicat, tensile and flexural values are absent on purpose, never zero\",\"aggregator sites quote density 1.19-1.25 g/cm3 and Vicat 62.3 \\u00b0C for this product; unverifiable, not recorded\",\"the mvip.creality.com page lists five item numbers; the UK store page lists more colours (3301010432, 3301010434, 3301010437, 3301010444) without naming them in extractable text\"],\"status\":\"proposed\"},\"spool_rfid\":{\"maxTemp\":240,\"minTemp\":190,\"name\":\"ENDER FAST PLA\",\"note\":\"Fields as reported by the printer for CFS box MF003 slot 1 on 2026-11-06. 'pressure' is the field name on the tag data; believed to be the pressure-advance value of the Creality profile; not interpreted here.\",\"pressure\":0.04,\"rfid\":\"09002\",\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\",\"type\":\"PLA\",\"vendor\":\"Creality\"}}",
+        part_kind: None,
+        module_json: None,
     },
     Part {
         id: "material/creality-hyper-pla",
@@ -1327,6 +1576,8 @@ pub const PARTS: &[Part] = &[
         usb_ids: &[],
         envelope_mm: None,
         attributes_json: "{\"identity\":{\"diameter_mm\":1.75,\"form\":\"filament\",\"net_weight_kg\":1.0,\"polymer\":\"PLA\",\"product\":\"Hyper PLA\",\"source\":\"vault:sha256:4a249560d43238426ef1a9a8e9fce98a91a4ef100f6b13db9d9c3230ffbb750e\",\"vendor\":\"Creality\"},\"normalised\":{\"ambient_temp_c\":{\"max\":50,\"min\":0,\"page\":2},\"bed_temp_c\":{\"max\":60,\"min\":25,\"page\":2},\"charpy_impact_z_kj_m2\":{\"page\":1,\"standard\":\"ISO 179\",\"value\":8.83},\"density_g_cm3\":{\"at_c\":21.5,\"page\":1,\"standard\":\"ASTM D792\",\"tolerance\":0.1,\"value\":1.24},\"elongation_at_break_xy_pct\":{\"page\":1,\"standard\":\"ISO 527\",\"value\":6.3},\"flexural_modulus_xy_mpa\":{\"page\":1,\"standard\":\"ISO 179 as printed; ISO 179 is the Charpy standard, so this is probably a document typo for ISO 178\",\"value\":2490.17},\"flexural_strength_xy_mpa\":{\"page\":1,\"standard\":\"ISO 178\",\"value\":92.38},\"glass_transition_c\":{\"method\":\"DSC 10 \\u00b0C/min\",\"page\":1,\"value\":62},\"melt_flow_rate_g_10min\":{\"condition\":\"190 \\u00b0C, 2.16 kg\",\"max\":5,\"min\":3,\"page\":1},\"note\":\"Typed values derived from attributes.tds by transcription only; no unit conversion was applied. Each value names its page in the cited document.\",\"nozzle_temp_c\":{\"max\":230,\"min\":190,\"page\":2},\"print_speed_mm_s\":{\"max\":600,\"min\":40,\"page\":2},\"retraction_mm\":{\"label_in_document\":\"Pumping Distance\",\"max\":5,\"min\":1,\"page\":2},\"sample_print_bed_c\":{\"page\":1,\"value\":60},\"sample_print_infill_pct\":{\"page\":1,\"value\":100},\"sample_print_nozzle_c\":{\"page\":1,\"value\":220},\"sample_print_speed_mm_s\":{\"page\":1,\"value\":300},\"shrinkage_note\":\"The TDS states 'low shrinkage rate' (page 1) and gives no number. A value must come from a calibration measurement in the studio ledger.\",\"shrinkage_pct\":null,\"source\":\"vault:sha256:aff153a93c869fc70737cf70062380de0e4155ca31914698569599e49dfdf3bb\",\"tensile_modulus_xy_mpa\":{\"page\":1,\"standard\":\"ISO 527\",\"value\":1146.06},\"tensile_strength_xy_mpa\":{\"page\":1,\"standard\":\"ISO 527\",\"value\":52.99},\"vicat_softening_c\":{\"page\":1,\"standard\":\"ASTM D1525\",\"tolerance\":0.5,\"value\":62.3}},\"review\":{\"flags\":[\"flexural_modulus standard printed as ISO 179 (Charpy) in the document\",\"TDS gives no filament diameter; 1.75 mm comes from the store page title\",\"mirror copy: the PDF was archived from SpoolScout's asset host, not from creality.com; Creality publishes no TDS download page as of 2026-11-06\"],\"status\":\"proposed\"},\"spool_rfid\":{\"maxTemp\":240,\"minTemp\":190,\"name\":\"Hyper PLA\",\"note\":\"Fields as reported by the printer for CFS box MF003 slot 0 on 2026-11-06. 'pressure' is the field name on the tag data; believed to be the pressure-advance value of the Creality profile; not interpreted here.\",\"pressure\":0.044,\"rfid\":\"01001\",\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\",\"type\":\"PLA\",\"vendor\":\"Creality\"},\"tds\":{\"issued\":\"not printed in the document; the mirror file name says 2024-06\",\"mechanical\":[{\"item\":\"Tensile strength (X-Y)\",\"page\":1,\"parameter\":\"52.99 (MPa)\",\"testing_criteria\":\"ISO 527, GB/T 1040\"},{\"item\":\"Tensile modulus (X-Y)\",\"page\":1,\"parameter\":\"1146.06 (Mpa)\",\"testing_criteria\":\"ISO 527, GB/T 1040\"},{\"item\":\"Elongation at break (X-Y)\",\"page\":1,\"parameter\":\"6.3 (%)\",\"testing_criteria\":\"ISO 527, GB/T 1040\"},{\"item\":\"Bending strength (X-Y)\",\"page\":1,\"parameter\":\"92.38 (MPa)\",\"testing_criteria\":\"ISO 178, GB/T 9341\"},{\"item\":\"Bending modulus (X-Y)\",\"page\":1,\"parameter\":\"2490.17 (MPa)\",\"testing_criteria\":\"ISO 179, GB/T 1043\"},{\"item\":\"Charpy impact strength (Z)\",\"page\":1,\"parameter\":\"8.83 (kJ/m2)\",\"testing_criteria\":\"ISO 179, GB/T 1043\"}],\"physical\":[{\"item\":\"Density\",\"page\":1,\"parameter\":\"1.24 \\u00b10.1 (g/cm3 at 21.5\\u02daC)\",\"testing_criteria\":\"ASTM D792 (ISO 1183, GB/T 1033)\"},{\"item\":\"Glass transition temperature\",\"page\":1,\"parameter\":\"62 (\\u00b0C)\",\"testing_criteria\":\"DSC, 10\\u00b0C/min\"},{\"item\":\"Vicat Softening temperature\",\"page\":1,\"parameter\":\"62.3 \\u00b10.5 (\\u02daC)\",\"testing_criteria\":\"ASTM D1525 (ISO 306 GB/T 1633)\"},{\"item\":\"Melt index\",\"page\":1,\"parameter\":\"3-5 (g/10 min)\",\"testing_criteria\":\"190\\u00b0C, 2.16kg\"}],\"recommended_printing_conditions\":{\"Ambient Temperature\":\"0-50\\u00b0C\",\"Hotbed Temperature\":\"25-60\\u00b0C\",\"Print Speed\":\"40-600mm/s\",\"Print Temperature\":\"190-230\\u00b0C\",\"Pumping Distance\":\"1-5mm\",\"page\":2},\"sample_print_conditions\":{\"Hot Bed Temperature\":\"60\\u00b0C\",\"Infill\":\"100%\",\"Nozzle Temperature\":\"220\\u00b0C\",\"PrintingSpeed\":\"300mm/s\",\"page\":1},\"source\":\"vault:sha256:aff153a93c869fc70737cf70062380de0e4155ca31914698569599e49dfdf3bb\",\"storage\":{\"page\":3,\"text\":\"Dry and ventilated environment; not high temperature, sunny or humid conditions; use a dry box if not used up within a short time after opening.\"},\"title\":\"Hyper-PLA Filament Technical Data Sheet\",\"version\":\"1.0\"}}",
+        part_kind: None,
+        module_json: None,
     },
 ];
 

@@ -30,7 +30,8 @@ export interface FeatureAccess {
 
 export interface PartFeature {
   id: string;
-  kind: "board" | "connector" | "switch" | "card_slot" | "antenna" | "optic" | "component";
+  /** "mounting_hole" is schema version 1 only, and always a cylinder (ADR-0010). */
+  kind: "board" | "connector" | "switch" | "card_slot" | "antenna" | "optic" | "component" | "mounting_hole";
   box_mm?: { min_mm: [number, number, number]; max_mm: [number, number, number] };
   cylinder_mm?: { axis: Axis; base_mm: [number, number, number]; length_mm: number; diameter_mm: number };
   source: string;
@@ -45,8 +46,68 @@ export interface PartFeatures {
   items: PartFeature[];
 }
 
+/** What a record says it is (ADR-0010). Absent means not stated, never "not a module". */
+export type PartKind = "module";
+
+/** What a pin does, named from the module's side: uart_tx is the pin the module transmits on. */
+export type PinFunction =
+  | "power_in"
+  | "power_out"
+  | "ground"
+  | "i2c_sda"
+  | "i2c_scl"
+  | "spi_sck"
+  | "spi_mosi"
+  | "spi_miso"
+  | "spi_cs"
+  | "uart_tx"
+  | "uart_rx"
+  | "onewire_data"
+  | "i2s_bclk"
+  | "i2s_ws"
+  | "i2s_din"
+  | "i2s_dout"
+  | "analog_in"
+  | "analog_out"
+  | "digital_in"
+  | "digital_out"
+  | "digital_io"
+  | "pwm_in"
+  | "interrupt"
+  | "reset"
+  | "enable"
+  | "address_select"
+  | "no_connect";
+
+/** A voltage a pin works at, volts. The supply range is the domain of the power_in pin. */
+export interface ModuleDomain {
+  name: string;
+  min_v: number;
+  max_v: number;
+}
+
+/** ground and no_connect pins carry no domain; every other pin names one. */
+export interface ModulePin {
+  name: string;
+  functions: PinFunction[];
+  domain?: string;
+}
+
+/** A breakout or module: a board carrying one or more chips, with its pins (ADR-0010, contract C2). */
+export interface PartModule {
+  /** Where the pin facts were read. Its own citation (ADR-0006). */
+  source: { citation: string; url?: string; retrieved?: string; note?: string };
+  /** A citation, or "TODO(source)" / "TODO(source): ..." when the datasheet is not held yet. */
+  datasheet: string;
+  /** Ids of the bare parts this module carries. Each is a record in this registry. */
+  chips: string[];
+  domains: ModuleDomain[];
+  pins: ModulePin[];
+  i2c?: { addresses_7bit: number[]; default_7bit?: number };
+}
+
 export interface Part {
-  schema_version: 0;
+  schema_version: 0 | 1;
   id: string;
   namespace: Namespace;
   name: string;
@@ -56,6 +117,8 @@ export interface Part {
   envelope_mm?: PartEnvelope;
   features?: PartFeatures;
   links?: Record<string, string>;
+  part_kind?: PartKind;
+  module?: PartModule;
 }
 
 export const PARTS: readonly Part[] = Object.freeze([

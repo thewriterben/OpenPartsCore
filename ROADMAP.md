@@ -14,6 +14,9 @@
 - [ ] OpenDesignCore reading `envelope_mm` from here instead of its private `data/parts/` — the other half of the thin thread
 - [ ] `electronic` namespace: first cited entries with KiCad footprint/symbol + atopile package links (for OpenCircuitCore)
 - [x] `material` namespace: first filament entries (for the OpenDesignCore thin thread) — Creality Hyper PLA, CR-PETG, Ender Fast PLA (PR from OpenKnowledgeCore P0, 2026-11-06)
+- [x] Schema version 1: `part_kind` and the `module` block, so a breakout is a record of its own with its pins and a reference to its chip (ADR-0010) (2026-12-12)
+- [ ] First module records, each with its sources; and the chips they name, where those have no record yet
+- [ ] Oh-Ben-Claw's registry file generated from these records rather than kept beside them (the electronics design studio plan, item F4)
 
 ## Not ever
 - User inventory data

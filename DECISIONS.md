@@ -161,3 +161,58 @@ Two further facts shaped this. The bench board is **V1.1** and the envelope came
 **Decision.** Option 3. `note` explains how the cited bytes yield the values (method, page, container, caveats). It never replaces the citation: `--strict` checks `citation` and ignores `note`, and an entry with a note and no valid citation still fails. The SiYuan rejection scans every string, notes included, so a note cannot smuggle a second-brain reference in. Free text stays in `note`, never in `citation`.
 
 **Consequences.** Seven entries carry a top-level `source.note` and six an `envelope_mm.source.note` (2026-11-07). The bindings embed entries whole, so a note travels with its entry; nothing in them reads it. A consumer must not parse a note for values; anything it needs as data belongs in `attributes`, `envelope_mm` or `features` with its own citation.
+
+---
+
+## ADR-0010 - Schema version 1: a part may say it is a module
+
+**Date:** 2026-12-12
+**Status:** accepted
+
+**Context.** The electronics design studio (OBC Master `docs/electronics-design-studio/PLAN.md`) needs a record for the thing a builder holds: a breakout or module, a small board carrying one or more chips, with its own pins. Its contract C2 lists what that record carries: "Pins with function and voltage domain; bus addresses; supply range; mounting holes; envelope with height; connector positions; outline; a datasheet citation or `TODO(source)`". The plan's open decision OD-6 asked where the record lives. Benji decided it on 2026-12-12: a new kind inside the existing `electronic` namespace, with a reference to the record of the chip the module carries, and no `modules` namespace. ADR-0005 had left the door open in those words: "If the distinction later earns its keep, it becomes a field, not a namespace — namespaces are expensive to change because they are baked into every id."
+
+Four facts shaped the rest.
+- The part schema had **no part-level kind field**. The only `kind` was `features.items[].kind`. The plan speaks of "a new `kind`"; the field itself is new.
+- `schema_version` had never done any work. All 114 records say 0, and the validator compared the value with `!= 0`, which the JSON value `false` passes. ADR-0001 said "Schema changes become platform-wide events and get versioned (`schema_version`)"; this is the first such change.
+- A project manifest in OpenBuildCore refers to a part by id and to a pin by name (`"from": "U1.3V3"`), and its schema version 1 (OpenBuildCore ADR-0008) fixes the patterns both must match. A pin name that pattern cannot spell is a pin no project can wire to.
+- Of the 40 `electronic` records, 7 name a connector ecosystem in `attributes.connector` (`stemma_qt`, `qwiic`, `hat_pi`, `grove`), which suggests a module and proves nothing. No record says what it is.
+
+**Options.**
+1. A `modules` namespace - rejected by OD-6 and by ADR-0005. The namespace list is repeated in six files here and four in OpenBuildCore, and it is in every id.
+2. Module facts under `attributes` - the `electronic` namespace has no attributes schema, so nothing would check them, and pin facts do not come from the entry's source (for an ingested accessory that is a registry holding a name and a bus), which is the situation ADR-0006 exists for.
+3. A part-level field and a `module` block with its own source, introduced by a schema version.
+
+**Decision.** Option 3.
+
+*The version switch.* `schema_version` is 0 or 1. The validator reads it first and judges the entry by that version's rules; a version it does not know, or one that is not a JSON integer (`false`, `true`, `"1"`, `1.0`), is refused outright rather than judged by another version's rules. Version 1 is version 0 plus three things: `part_kind`, `module`, and the feature kind `mounting_hole`. A version 0 entry carrying any of them is refused. A version 1 id is also bounded, `<namespace>/` plus 1 to 64 characters, matching what OpenBuildCore's manifest can reference; the longest id today is 39. One schema file describes both versions with `if`/`then` gates. Nothing is migrated: the 114 existing files stay at version 0 and load unchanged.
+
+*The field.* `part_kind`, whose only value is `"module"`. It is named `part_kind` because `kind` already means something else one level down. **Absent means not stated, never "not a module"**: version 0 records could not say, and none is reclassified here. It is allowed only in the `electronic` namespace. `part_kind` and `module` come together; each without the other is an error.
+
+*The `module` block* is closed, and carries:
+- `source {citation, url?, retrieved?, note?}`: where the pin facts were read. Its own citation, per ADR-0006: "any future fact that does not come from the entry's source (mass, a mounting-hole pattern) follows this shape rather than borrowing the entry's citation." `--strict` checks it like any other citation.
+- `datasheet`: a citation in one of the strict forms, or `TODO(source)`, or `TODO(source): <what is missing>`. This is checked on every run, strict or not, and a run prints the ids of the records still carrying the marker, so a missing datasheet is allowed and never silent. `source` and `datasheet` are separate because the pins of a breakout are often read from the maker's pinout page while the manufacturer's datasheet is not yet held.
+- `chips`: 1 to 8 ids of `electronic` records. Each must exist in the registry, must not be the module itself, and must not be another module: a chip reference names the bare part.
+- `domains`: 1 to 8 named voltage ranges `{name, min_v, max_v}`, volts, `0 < min_v <= max_v <= 1000`. A name matches `[a-z][a-z0-9_]{0,31}` (lower case: `vin`, not `VIN`) and is declared once. The upper bound is not a rating and comes from no standard; it is there to catch a value entered in millivolts.
+- `pins`: 1 to 256 of `{name, functions, domain?}`. A name matches the pin half of OpenBuildCore's endpoint pattern and is unique without regard to case. `functions` is 1 to 4 values from a closed list (below). A `ground` or `no_connect` pin has that one function and no domain; every other pin names a declared domain. Every declared domain is used. There is at least one `power_in` pin and one `ground` pin.
+- `i2c {addresses_7bit, default_7bit?}`, optional: 1 to 16 distinct integers 0 to 127, and a default that is one of them. It requires an `i2c_sda` and an `i2c_scl` pin.
+
+Pin functions, named from the module's side (`uart_tx` is the pin the module transmits on): `power_in`, `power_out`, `ground`, `i2c_sda`, `i2c_scl`, `spi_sck`, `spi_mosi`, `spi_miso`, `spi_cs`, `uart_tx`, `uart_rx`, `onewire_data`, `i2s_bclk`, `i2s_ws`, `i2s_din`, `i2s_dout`, `analog_in`, `analog_out`, `digital_in`, `digital_out`, `digital_io`, `pwm_in`, `interrupt`, `reset`, `enable`, `address_select`, `no_connect`.
+
+*How C2 maps.* Pins with function and voltage domain: `pins` and `domains`. Bus addresses: `i2c`. **Supply range is not a field**: it is the domain of the `power_in` pin, so it cannot disagree with the pins. A datasheet citation or `TODO(source)`: `datasheet`. The geometric half reuses what ADR-0006 and ADR-0008 built: envelope with height is `envelope_mm` (z); the outline is the `features` item of kind `board`; connector positions are items of kind `connector` with their `access`; mounting holes are items of the new kind `mounting_hole`, each a `cylinder_mm` whose axis is the screw's and whose diameter is the hole's.
+
+*The reader.* Reading a file is now one function, and at every version it refuses what two JSON readers could read differently: a key that appears twice in one object, `NaN` and `Infinity`, a number that overflows a double, an integer beyond 2^53, nesting beyond 32 levels (the deepest record today has 7), bytes that are not UTF-8, half of a surrogate pair written as an escape, and a top level that is not an object. It also refuses the key `__proto__`: a JavaScript object literal reads it as the prototype and not as a field, so the TypeScript binding would have dropped it. Ids and hashes are matched whole, and so, under `--strict`, are citations: a trailing line break or a leading space no longer passes. Every `source` is a string or an object, its `citation` a string and its `retrieved` a real date. Fields of the wrong JSON type are errors, not tracebacks. An id declared by two files is an error on both.
+
+*Bindings and ingest.* Both emitters take their lists from `validate.py`, so the closed lists exist once in code and once in the schema, and a test holds the two equal. TypeScript types `PartKind`, `PinFunction` and `PartModule`. Rust gains `part_kind: Option<PartKind>` and `module_json: Option<&'static str>`, canonical JSON like `attributes_json`; ADR-0003's "the schema staying emitter-simple is a feature, not an accident" is the reason the block is not typed there. `part_kind` and `module` join the ingest's `PRESERVED_KEYS`, and the ingest never lowers an existing file's `schema_version`.
+
+**Consequences.** No record changes and no module record is added here; the first ones arrive with their sources. What version 1 deliberately cannot say, each a later decision rather than an oversight:
+- **One kind.** `part_kind` has one value. A second arrives with its own rules.
+- **No chipless modules.** `chips` needs at least one id, so a level shifter built from discrete transistors, or a bare connector breakout, is not a module record yet. Each chip must already have a record, so adding a module can mean adding its chip first.
+- **Positive rails only.** A negative or split supply does not fit `0 < min_v`.
+- **I2C addresses only.** No SPI mode, UART rate or 1-Wire family code.
+- **No electrical limits.** No current, no pull-ups, no 5 V tolerance. A consumer must not read them into `functions` or `domains`.
+- **A box outline and round holes.** A non-rectangular board outline and a slotted hole are not expressible.
+- **No features without a model.** ADR-0008 requires `features.source` to carry a `model_sha256` and a `revision`. A module measured by hand has no model, so it can carry pins and an envelope and no hole or connector positions until that rule is revisited. Undescribed, never clear.
+- **Two copied patterns.** The version 1 id pattern and the pin name pattern are hand-held copies of OpenBuildCore's `V1_PATTERNS`. Nothing checks them against each other across the two repositories; a change to either side must be made in both.
+- **The schema is the weaker statement.** JSON Schema cannot say that a domain is used, that a default is one of the addresses, that names are unique without case, or that a chip exists, and it accepts `1.0` as an integer. `validate.py` is the gate; the schema's `$comment` lists what only the validator enforces.
+
+Generating Oh-Ben-Claw's registry file from these records is the other half of the plan's item F4 and is not part of this change.
