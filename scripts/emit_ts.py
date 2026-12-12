@@ -16,6 +16,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import validate  # noqa: E402  (stdlib only; the lists below are its lists, not copies)
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "bindings" / "typescript" / "parts.ts"
 NAMESPACES = ("boards", "electronic", "mechanical", "material")
@@ -52,7 +55,8 @@ export interface FeatureAccess {{
 
 export interface PartFeature {{
   id: string;
-  kind: "board" | "connector" | "switch" | "card_slot" | "antenna" | "optic" | "component";
+  /** "mounting_hole" is schema version 1 only, and always a cylinder (ADR-0010). */
+  kind: {feature_kinds};
   box_mm?: {{ min_mm: [number, number, number]; max_mm: [number, number, number] }};
   cylinder_mm?: {{ axis: Axis; base_mm: [number, number, number]; length_mm: number; diameter_mm: number }};
   source: string;
@@ -67,8 +71,42 @@ export interface PartFeatures {{
   items: PartFeature[];
 }}
 
+/** What a record says it is (ADR-0010). Absent means not stated, never "not a module". */
+export type PartKind = {part_kinds};
+
+/** What a pin does, named from the module's side: uart_tx is the pin the module transmits on. */
+export type PinFunction =
+{pin_functions};
+
+/** A voltage a pin works at, volts. The supply range is the domain of the power_in pin. */
+export interface ModuleDomain {{
+  name: string;
+  min_v: number;
+  max_v: number;
+}}
+
+/** ground and no_connect pins carry no domain; every other pin names one. */
+export interface ModulePin {{
+  name: string;
+  functions: PinFunction[];
+  domain?: string;
+}}
+
+/** A breakout or module: a board carrying one or more chips, with its pins (ADR-0010, contract C2). */
+export interface PartModule {{
+  /** Where the pin facts were read. Its own citation (ADR-0006). */
+  source: {{ citation: string; url?: string; retrieved?: string; note?: string }};
+  /** A citation, or "TODO(source)" / "TODO(source): ..." when the datasheet is not held yet. */
+  datasheet: string;
+  /** Ids of the bare parts this module carries. Each is a record in this registry. */
+  chips: string[];
+  domains: ModuleDomain[];
+  pins: ModulePin[];
+  i2c?: {{ addresses_7bit: number[]; default_7bit?: number }};
+}}
+
 export interface Part {{
-  schema_version: 0;
+  schema_version: {schema_versions};
   id: string;
   namespace: Namespace;
   name: string;
@@ -78,6 +116,8 @@ export interface Part {{
   envelope_mm?: PartEnvelope;
   features?: PartFeatures;
   links?: Record<string, string>;
+  part_kind?: PartKind;
+  module?: PartModule;
 }}
 
 export const PARTS: readonly Part[] = Object.freeze("""
@@ -106,11 +146,26 @@ def load_entries() -> list[dict]:
     return entries
 
 
+def _union(values) -> str:
+    return " | ".join(json.dumps(v) for v in values)
+
+
+def render_header() -> str:
+    """The type declarations. Every closed list comes from validate.py, so a value
+    the validator accepts is a value the types name."""
+    return HEADER.format(
+        namespaces=_union(NAMESPACES),
+        feature_kinds=_union(validate.FEATURE_KINDS_V1),
+        part_kinds=_union(validate.PART_KINDS),
+        pin_functions="\n".join(f"  | {json.dumps(f)}" for f in validate.PIN_FUNCTIONS),
+        schema_versions=_union(validate.SCHEMA_VERSIONS),
+    )
+
+
 def render() -> str:
     entries = load_entries()
-    namespaces = " | ".join(f'"{n}"' for n in NAMESPACES)
     body = json.dumps(entries, indent=2, ensure_ascii=False)
-    return HEADER.format(namespaces=namespaces) + body + FOOTER
+    return render_header() + body + FOOTER
 
 
 def main() -> int:

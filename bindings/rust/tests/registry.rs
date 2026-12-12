@@ -3,7 +3,9 @@
 //! These pin the behaviour ADR-0004 exists to describe: a board is not a USB
 //! identity, so identification is a match returning candidates.
 
-use openpartscore::{by_id, candidates_for_usb, in_namespace, with_capability, Namespace, PARTS};
+use openpartscore::{
+    by_id, candidates_for_usb, in_namespace, with_capability, Namespace, PartKind, PARTS,
+};
 
 #[test]
 fn registry_is_not_empty_and_every_entry_is_cited() {
@@ -98,4 +100,23 @@ fn an_envelope_is_present_only_where_it_was_sourced() {
             assert!(!e.citation.trim().is_empty(), "{} envelope is uncited", part.id);
         }
     }
+}
+
+#[test]
+fn a_module_kind_and_a_module_block_come_together() {
+    // ADR-0010: `part_kind: None` means the record does not say what it is, so
+    // nothing may infer a module from a block or a block from a kind. This
+    // holds whether or not any committed record is a module yet.
+    for part in PARTS {
+        assert_eq!(
+            part.part_kind == Some(PartKind::Module),
+            part.module_json.is_some(),
+            "{}: part_kind and module_json disagree",
+            part.id
+        );
+        if part.part_kind.is_some() {
+            assert_eq!(part.namespace, Namespace::Electronic, "{}", part.id);
+        }
+    }
+    assert_eq!(PartKind::Module.as_str(), "module");
 }

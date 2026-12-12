@@ -1,9 +1,9 @@
 # Architecture
 
 ```
-schema/part.schema.json     the one definition of a part entry (JSON Schema 2020-12)
+schema/part.schema.json     the one definition of a part entry, schema versions 0 and 1 (JSON Schema 2020-12)
 data/<namespace>/<id>.json  one part per file, schema-valid, cited
-scripts/validate.py         stdlib validator: structure, citations, unit-suffix rules
+scripts/validate.py         stdlib validator: the gate. Structure, citations, unit-suffix rules, module rules, cross-record rules
 bindings/                   generated code (Rust/TS/Python/C#) — never hand-edited (none yet)
 ```
 
@@ -17,11 +17,19 @@ This repo is reviewable reference data in the sense of OpenDesignCore ADR-0006: 
 
 Identifying a connected board is therefore a **match**, not a lookup — `303a:1001` narrows to 17 candidates and needs a second signal.
 
-The ingest owns everything it writes except `envelope_mm` and `links`, which upstream cannot supply; those are carried over from the existing file on every run (ADR-0006). `source.retrieved` is re-stamped only when the entry's upstream facts actually changed, so an unchanged upstream rewrites nothing on any day (until 2026-09-06 it rewrote every file on the first run of each day).
+The ingest owns everything it writes except `envelope_mm`, `features`, `links`, `part_kind` and `module`, which upstream cannot supply; those are carried over from the existing file on every run (ADR-0006, ADR-0008, ADR-0010). It writes `schema_version` 0 and never lowers a file that was raised by hand. `source.retrieved` is re-stamped only when the entry's upstream facts actually changed, so an unchanged upstream rewrites nothing on any day (until 2026-09-06 it rewrote every file on the first run of each day).
 
 ## Envelopes
 
 `envelope_mm {x, y, z, tolerance_mm?, source}` is optional and carries its own citation (ADR-0006). The generic multi-bridge boards can never have one. A derived envelope — the bounding box of a vendor STEP model — is acceptable when the citation states the file hash, the tool and version, the meshing tolerance, the unrounded result and what the box includes. Consumers treat absence as unknown: OpenDesignCore does not offer an envelope-less entry to `run_enclosure`.
+
+## Schema versions and module records
+
+`schema_version` is 0 or 1, and the validator reads it before anything else: an entry is judged by its own version's rules, and a version the validator does not know is refused (ADR-0010). Every record today is version 0. Version 1 adds what a module record needs and nothing else: `part_kind` (`"module"`, `electronic` only, absent means not stated), the `module` block (its own `source`, a `datasheet` citation or `TODO(source)`, `chips`, voltage `domains`, `pins`, optional `i2c` addresses) and the feature kind `mounting_hole`.
+
+A module's geometry is not in the `module` block. Its height is `envelope_mm.z`, its outline the `board` feature, its connectors and mounting holes `features` items, each under the source those blocks already require. Its supply range is the voltage domain of its `power_in` pin.
+
+Two rules need the whole registry and run after the per-file checks: an id names one record, and every id in `module.chips` is an existing `electronic` record that is not itself a module. `schema/part.schema.json` states what JSON Schema can; `validate.py` is the gate, and `scripts/test_module_record.py` holds the two to the same lists, bounds and verdicts.
 
 ## Bindings
 
@@ -32,9 +40,9 @@ This table said `tsc --noEmit --strict` until 2026-08-22, and that command had n
 | Binding | Consumer | Verified with |
 |---|---|---|
 | `bindings/typescript/parts.ts` | OBC-deployment-generator | `tsc --noEmit -p bindings/typescript` |
-| `bindings/rust/` (crate `openpartscore`) | Oh-Ben-Claw | `cargo test` — 8 tests |
+| `bindings/rust/` (crate `openpartscore`) | Oh-Ben-Claw | `cargo test` — 9 tests |
 
-The Rust crate has **zero dependencies**: the registry is const data, so a consumer needn't take serde to read static reference data. Two fields are hoisted out of `attributes` and typed — `capabilities` and `usb_ids` — because they are what consumers dispatch on, and `envelope_mm` is hoisted as `Option<EnvelopeMm>` with its citation inline; everything else stays as `attributes_json` so a niche field never forces a schema change in the binding.
+The Rust crate has **zero dependencies**: the registry is const data, so a consumer needn't take serde to read static reference data. Two fields are hoisted out of `attributes` and typed — `capabilities` and `usb_ids` — because they are what consumers dispatch on, and `envelope_mm` is hoisted as `Option<EnvelopeMm>` with its citation inline; everything else stays as `attributes_json` so a niche field never forces a schema change in the binding. A module record is told apart by `part_kind: Option<PartKind>` (`None` means not stated) and carries its block as `module_json`, canonical JSON, untyped for the same reason.
 
 `candidates_for_usb(vid, pid)` returns an **iterator, not an Option**, because the mapping is many-to-many (ADR-0004). The type signature is where that fact is hardest to ignore.
 

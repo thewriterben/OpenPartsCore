@@ -73,8 +73,10 @@ def slug(name: str) -> str:
 # no links, so anything under these keys was added here, by hand, with its own
 # citation (ADR-0006, ADR-0008) -- a re-ingest that rewrote the file from
 # upstream alone would delete it silently, which is how a cited envelope would
-# vanish between two runs that both reported "unchanged".
-PRESERVED_KEYS = ("envelope_mm", "features", "links")
+# vanish between two runs that both reported "unchanged". The same holds for
+# a module record (ADR-0010): upstream lists an accessory's name and bus, never
+# its pins, so `part_kind` and `module` are added here and must survive.
+PRESERVED_KEYS = ("envelope_mm", "features", "links", "part_kind", "module")
 
 
 def write_entry(path: Path, entry: dict) -> bool:
@@ -89,8 +91,22 @@ def write_entry(path: Path, entry: dict) -> bool:
         except json.JSONDecodeError:
             existing = {}
         for key in PRESERVED_KEYS:
-            if key in existing and existing[key]:
+            # part_kind and module are kept whatever they hold. An empty or a
+            # wrong one is the validator's to report; dropping one of the pair
+            # here would change what it reports.
+            if key in existing and (existing[key] or key in ("part_kind", "module")):
                 entry[key] = existing[key]
+        # The ingest writes the oldest schema version, because upstream facts
+        # need nothing newer. A file raised by hand to carry a module block
+        # or a mounting hole stays raised: lowering the version under those
+        # fields would turn a valid record into one the validator refuses.
+        # A version this script does not understand (true, "1", 2) is kept
+        # as written for the same reason: the validator then reports the
+        # version, not a consequence of rewriting it.
+        if "schema_version" in existing:
+            old_version = existing["schema_version"]
+            if not (type(old_version) is int and old_version <= entry["schema_version"]):
+                entry["schema_version"] = old_version
         # `retrieved` says when the upstream facts were last read *and found
         # different*. Stamping today's date onto an unchanged entry rewrote
         # every file on the first run of each day, which made "idempotent"

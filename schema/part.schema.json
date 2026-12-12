@@ -2,19 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "openpartscore/part.schema.json",
   "title": "Part",
-  "description": "One canonical part entry. Length fields are millimetres and end in _mm; other units are named in the field key.",
+  "description": "One canonical part entry. Length fields are millimetres and end in _mm; other units are named in the field key. An entry says which schema_version it is written to and is read by that version's rules alone (ADR-0010): version 1 is version 0 plus part_kind, the module block, the feature kind mounting_hole and a bounded id.",
+  "$comment": "scripts/validate.py is the gate and enforces rules this schema cannot state. Reading: a key may not appear twice in one object; numbers are finite and integers stay within 2^53; nesting stops at 32 levels; no string holds half of a surrogate pair and no key is __proto__; schema_version is an integer, not 1.0 and not a boolean. Sources: every source is a string or an object, its citation a string and its retrieved a real date (format: date in this schema is an annotation, not a check). Patterns: the validator matches whole strings, where the $ in this schema's patterns lets some engines accept a final line break. Module block: module.datasheet is a recognised citation form or a TODO(source) marker; every pin's domain is one of module.domains and every domain is used by a pin; a domain name is declared once; min_v <= max_v; pin names are unique without regard to case; i2c.default_7bit is one of addresses_7bit, and i2c needs an i2c_sda and an i2c_scl pin. Across files: an id names one record; each of module.chips is a record that exists, is not the module itself and is not another module. scripts/test_module_record.py holds this schema's lists equal to the validator's.",
   "type": "object",
   "required": ["schema_version", "id", "namespace", "name", "source"],
   "properties": {
-    "schema_version": { "const": 0 },
+    "schema_version": { "type": "integer", "enum": [0, 1], "description": "Which version of this schema the entry is written to. Read first; a version a reader does not know is refused, not guessed at (ADR-0010)." },
     "id": {
       "type": "string",
-      "description": "Stable id, '<namespace>/<slug>'",
+      "description": "Stable id, '<namespace>/<slug>'. In a version 1 entry the slug is at most 64 characters, the bound OpenBuildCore's project schema version 1 puts on a part reference.",
       "pattern": "^(boards|electronic|mechanical|material)/[a-z0-9][a-z0-9._-]*$"
     },
     "namespace": { "enum": ["boards", "electronic", "mechanical", "material"] },
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
+    "part_kind": {
+      "enum": ["module"],
+      "description": "Version 1, electronic namespace only (ADR-0010). 'module' means a board sold to be wired into a project that carries one or more chips, and it requires the module block. Absent means the kind is not stated; it never means 'a bare chip'."
+    },
+    "module": { "$ref": "#/$defs/module" },
     "source": {
       "type": "object",
       "description": "Where every value in this entry comes from. Uncited entries are invalid.",
@@ -107,7 +113,7 @@
       "required": ["id", "kind", "source"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["board", "connector", "switch", "card_slot", "antenna", "optic", "component"] },
+        "kind": { "enum": ["board", "connector", "switch", "card_slot", "antenna", "optic", "component", "mounting_hole"], "description": "mounting_hole is version 1 only and is always a cylinder_mm: the axis is the screw's, the diameter the hole's (ADR-0010)." },
         "box_mm": {
           "type": "object",
           "required": ["min_mm", "max_mm"],
@@ -144,7 +150,102 @@
         }
       },
       "oneOf": [{ "required": ["box_mm"] }, { "required": ["cylinder_mm"] }],
+      "if": { "required": ["kind"], "properties": { "kind": { "const": "mounting_hole" } } },
+      "then": { "required": ["cylinder_mm"] },
+      "additionalProperties": false
+    },
+    "module": {
+      "type": "object",
+      "description": "The electrical facts of a module (contract C2): what each pin is for and at what voltage, the bus addresses, the chips it carries, and its datasheet. The supply range is not a field: it is the domain of the power_in pin. The physical facts (envelope with height, outline, connector positions, mounting holes) are envelope_mm and features, each with its own source. Carries its own source (ADR-0006).",
+      "required": ["source", "datasheet", "chips", "domains", "pins"],
+      "properties": {
+        "source": {
+          "type": "object",
+          "required": ["citation"],
+          "properties": {
+            "citation": { "type": "string", "minLength": 1 },
+            "url": { "type": "string" },
+            "retrieved": { "type": "string", "format": "date" },
+            "note": { "type": "string", "description": "How the cited bytes yield the values: method, page, container, caveats. It explains the citation and never replaces it." }
+          },
+          "additionalProperties": false
+        },
+        "datasheet": {
+          "type": "string", "minLength": 1,
+          "description": "The manufacturer's datasheet, in one of the citation forms, or 'TODO(source)' / 'TODO(source): <what is missing>' while it is not held. The validator checks the form on every run and reports each record still carrying the marker."
+        },
+        "chips": {
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^electronic/[a-z0-9][a-z0-9._-]{0,63}$" },
+          "description": "Ids of the records of the chips this module carries. Each must exist, must not be this record and must not be a module."
+        },
+        "domains": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "description": "Voltage domains the pins belong to. Positive rails only in version 1.",
+          "items": {
+            "type": "object",
+            "required": ["name", "min_v", "max_v"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+              "min_v": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+              "max_v": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "Volts. The bound of 1000 catches a value in the wrong unit; it is not a safety limit." }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pins": {
+          "type": "array", "minItems": 1, "maxItems": 256,
+          "allOf": [
+            { "contains": { "required": ["functions"], "properties": { "functions": { "contains": { "const": "power_in" } } } } },
+            { "contains": { "required": ["functions"], "properties": { "functions": { "contains": { "const": "ground" } } } } }
+          ],
+          "items": {
+            "type": "object",
+            "required": ["name", "functions"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9+][A-Za-z0-9_+-]{0,23}$", "description": "The name a project wires to, as '<ref>.<name>': the pin half of OpenBuildCore's version 1 endpoint pattern." },
+              "functions": {
+                "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true,
+                "description": "What the pin is for, seen from the module: uart_tx is the pin the module sends on.",
+                "items": { "enum": ["power_in", "power_out", "ground", "i2c_sda", "i2c_scl", "spi_sck", "spi_mosi", "spi_miso", "spi_cs", "uart_tx", "uart_rx", "onewire_data", "i2s_bclk", "i2s_ws", "i2s_din", "i2s_dout", "analog_in", "analog_out", "digital_in", "digital_out", "digital_io", "pwm_in", "interrupt", "reset", "enable", "address_select", "no_connect"] }
+              },
+              "domain": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$", "description": "One of module.domains. Required unless the pin is ground or no_connect, which carry none." }
+            },
+            "if": { "required": ["functions"], "properties": { "functions": { "contains": { "enum": ["ground", "no_connect"] } } } },
+            "then": { "properties": { "functions": { "maxItems": 1 } }, "not": { "required": ["domain"] } },
+            "else": { "required": ["domain"] },
+            "additionalProperties": false
+          }
+        },
+        "i2c": {
+          "type": "object",
+          "description": "I2C addresses the module can answer on. Other buses have no address field in version 1.",
+          "required": ["addresses_7bit"],
+          "properties": {
+            "addresses_7bit": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": { "type": "integer", "minimum": 0, "maximum": 127 } },
+            "default_7bit": { "type": "integer", "minimum": 0, "maximum": 127, "description": "The address with nothing strapped. One of addresses_7bit." }
+          },
+          "additionalProperties": false
+        }
+      },
       "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "$comment": "Version 0 carries nothing version 1 added; version 1 bounds the id.",
+      "if": { "properties": { "schema_version": { "const": 0 } } },
+      "then": {
+        "not": { "anyOf": [{ "required": ["part_kind"] }, { "required": ["module"] }] },
+        "properties": { "features": { "properties": { "items": { "items": { "properties": { "kind": { "not": { "const": "mounting_hole" } } } } } } } }
+      },
+      "else": { "properties": { "id": { "pattern": "^(boards|electronic|mechanical|material)/[a-z0-9][a-z0-9._-]{0,63}$" } } }
+    },
+    {
+      "$comment": "part_kind and the module block come together, in the electronic namespace only.",
+      "if": { "required": ["part_kind"] },
+      "then": { "required": ["module"], "properties": { "namespace": { "const": "electronic" } } }
+    },
+    { "if": { "required": ["module"] }, "then": { "required": ["part_kind"] } }
+  ]
 }

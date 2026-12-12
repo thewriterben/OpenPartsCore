@@ -90,6 +90,57 @@ class WriteEntry(unittest.TestCase):
         # The facts were re-read from the cited commit on the new date; the old date belonged to a citation that is gone.
         self.assertEqual(json.loads(self.path.read_text())["source"], {"citation": new, "retrieved": "2026-11-07", "upstream_schema_version": 1})
 
+    def test_a_reingest_keeps_a_module_record_a_module_record(self):
+        """Upstream has no pins. A re-ingest that dropped the module block, or put the
+        version back to 0 under it, would undo ADR-0010 for that record without a word."""
+        cite = "repo:o/r@" + "a" * 40 + ":registry/registry.json"
+        raised = dict(self.entry(cite), schema_version=1, part_kind="module",
+                      module={"placeholder": "describes no real part"})
+        self.path.write_text(json.dumps(raised, indent=2) + "\n", encoding="utf-8")
+
+        self.assertFalse(ingest_obc.write_entry(self.path, self.entry(cite, retrieved="2026-11-07")))
+        self.assertEqual(json.loads(self.path.read_text()), raised)
+
+        self.assertTrue(ingest_obc.write_entry(self.path, self.entry(cite, retrieved="2026-11-07", vid=9)))
+        after = json.loads(self.path.read_text())
+        self.assertEqual(after["schema_version"], 1)
+        self.assertEqual(after["part_kind"], "module")
+        self.assertEqual(after["module"], raised["module"])
+        self.assertEqual(after["attributes"]["usb_ids"][0]["vid"], 9)
+
+    def test_a_reingest_keeps_a_version_it_does_not_know(self):
+        """A wrong version is the validator's to report. Rewriting it to 0 under a
+        module block replaced that report with a different one."""
+        cite = "repo:o/r@" + "a" * 40 + ":registry/registry.json"
+        for odd in (True, "1", 1.0, 2):
+            with self.subTest(odd=odd):
+                raised = dict(self.entry(cite), schema_version=odd, part_kind="module",
+                              module={"placeholder": "describes no real part"})
+                self.path.write_text(json.dumps(raised, indent=2) + "\n", encoding="utf-8")
+                ingest_obc.write_entry(self.path, self.entry(cite, vid=9))
+                after = json.loads(self.path.read_text())
+                self.assertEqual(after["schema_version"], odd)
+                self.assertIs(type(after["schema_version"]), type(odd))
+                self.assertEqual(after["module"], raised["module"])
+
+    def test_a_reingest_keeps_an_empty_module_block(self):
+        """`module: {}` is invalid, and says so. Dropping it and keeping part_kind
+        made the validator report a missing block that was never missing."""
+        cite = "repo:o/r@" + "a" * 40 + ":registry/registry.json"
+        raised = dict(self.entry(cite), schema_version=1, part_kind="module", module={})
+        self.path.write_text(json.dumps(raised, indent=2) + "\n", encoding="utf-8")
+        ingest_obc.write_entry(self.path, self.entry(cite, vid=9))
+        after = json.loads(self.path.read_text())
+        self.assertEqual(after["module"], {})
+        self.assertEqual(after["part_kind"], "module")
+        self.assertEqual(after["schema_version"], 1)
+
+    def test_a_reingest_does_not_raise_a_version_0_file(self):
+        cite = "repo:o/r@" + "a" * 40 + ":registry/registry.json"
+        ingest_obc.write_entry(self.path, self.entry(cite))
+        ingest_obc.write_entry(self.path, self.entry(cite, vid=9))
+        self.assertEqual(json.loads(self.path.read_text())["schema_version"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
