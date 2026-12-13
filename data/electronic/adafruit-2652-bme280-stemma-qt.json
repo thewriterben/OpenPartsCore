@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "id": "electronic/adafruit-2652-bme280-stemma-qt",
+  "namespace": "electronic",
+  "name": "Adafruit BME280 temperature, humidity and pressure sensor breakout, STEMMA QT (product 2652)",
+  "description": "Breakout carrying a Bosch BME280 with a 3.3 V regulator and level shifting, a seven-pin 0.1 inch header and two STEMMA QT sockets wired in parallel. I2C or SPI.",
+  "part_kind": "module",
+  "module": {
+    "source": {
+      "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.sch",
+      "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.sch",
+      "retrieved": "2026-12-13",
+      "note": "Pins, nets and the address jumper are read from Adafruit's Eagle schematic 'Adafruit BMP280 STEMMA QT.sch' (411,182 bytes, sha256 b4f4a4beaea8bb8c213b3b7cb3859e43d0cb7a149cb11014a18f0f1bfc1de8e3, Eagle 9.5.1) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the header silk in the board file beside it (VIN 3Vo GND SCK SDO SDI CS; header JP1 pins 1 to 7 in that order). The two STEMMA QT sockets (CONN3 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on SDI, 4 SCL on SCK. Domain vin, 3 to 5 V, is the board file's bottom silk 'VLogic/Vcc: 3-5VDC'. SDI and SCK reach the chip through a BSS138 pair (Q2) with 10K pull-ups to the VIN net, and CS through a 1N4148 (D2) with a 10K pull-up to 3.3V on the chip side, so those three pins follow VIN. SDO is wired to the chip's SDO directly with 10K (R4) to 3.3V, so it is a 3.3 V pin and is not level shifted. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. TODO(source): the regulator's output tolerance and the current available on 3Vo. I2C addresses: the board file's bottom silk says 'Default I2C Addr 0x77' (119), and solder jumper SJ1 (silk 'Addr') ties SDO to GND. That the closed jumper gives 0x76 (118) is from the pinouts page of Adafruit's guide (https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts, read 2026-12-13), which the strict citation forms cannot name."
+    },
+    "datasheet": "TODO(source): Adafruit publishes no datasheet for this board; the Bosch BME280 datasheet its guide links (BST-BME280-DS002) is not held in a citable form",
+    "chips": [
+      "electronic/bme280"
+    ],
+    "domains": [
+      {
+        "name": "vin",
+        "min_v": 3.0,
+        "max_v": 5.0
+      },
+      {
+        "name": "v3",
+        "min_v": 3.3,
+        "max_v": 3.3
+      }
+    ],
+    "pins": [
+      {
+        "name": "VIN",
+        "functions": [
+          "power_in"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "3Vo",
+        "functions": [
+          "power_out"
+        ],
+        "domain": "v3"
+      },
+      {
+        "name": "GND",
+        "functions": [
+          "ground"
+        ]
+      },
+      {
+        "name": "SCK",
+        "functions": [
+          "i2c_scl",
+          "spi_sck"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "SDO",
+        "functions": [
+          "spi_miso",
+          "address_select"
+        ],
+        "domain": "v3"
+      },
+      {
+        "name": "SDI",
+        "functions": [
+          "i2c_sda",
+          "spi_mosi"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "CS",
+        "functions": [
+          "spi_cs"
+        ],
+        "domain": "vin"
+      }
+    ],
+    "i2c": {
+      "addresses_7bit": [
+        118,
+        119
+      ],
+      "default_7bit": 119
+    }
+  },
+  "source": {
+    "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.sch",
+    "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.sch",
+    "retrieved": "2026-12-13",
+    "note": "Adafruit publishes the STEMMA QT revision of its BME280 breakout under the BMP280 board's name. The downloads page of its BME280 guide (https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/downloads, read 2026-12-13) links this repository for the 'QT version' and calls it the 'same exact PCB as the BMP280'; adafruit/Adafruit-BME280-Breakout-PCB holds only the earlier revision, which has no sockets. So the cited files say BMP280 in their names and on their silk, and the chip fitted on product 2652 is the BME280. Product number 2652 and its name are from https://www.adafruit.com/product/2652 (page title read 2026-12-13). The path is percent-encoded because the citation form allows no space; the file's name has spaces. Nothing was saved from any of these sources."
+  },
+  "attributes": {
+    "connector": "stemma_qt",
+    "pcb_outline": {
+      "x_mm": 25.4,
+      "y_mm": 17.78,
+      "holes": [
+        {
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 2.54,
+          "plated": false
+        },
+        {
+          "x_mm": 22.86,
+          "y_mm": 2.54,
+          "drill_mm": 2.54,
+          "plated": false
+        },
+        {
+          "x_mm": 2.54,
+          "y_mm": 15.24,
+          "drill_mm": 2.5,
+          "plated": true
+        },
+        {
+          "x_mm": 22.86,
+          "y_mm": 15.24,
+          "drill_mm": 2.5,
+          "plated": true
+        }
+      ],
+      "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+      "source": {
+        "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.brd",
+        "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.brd",
+        "retrieved": "2026-12-13",
+        "note": "Measured from Adafruit's Eagle board file 'Adafruit BMP280 STEMMA QT.brd' (265,198 bytes, sha256 298fc9dc2b29183778cda4863d27a83792e84cfe282ea07e38645042f2c15427, Eagle 9.6.0): the extent of the Dimension layer (20) outline, whose corners are 2.54 mm arcs; two plain holes and two plated holes (package MOUNTINGHOLE_2.5_PLATED), by their drill. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): height, with and without the header fitted."
+      }
+    }
+  }
+}

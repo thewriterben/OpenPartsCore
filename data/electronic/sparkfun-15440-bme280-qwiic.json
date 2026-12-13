@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "id": "electronic/sparkfun-15440-bme280-qwiic",
+  "namespace": "electronic",
+  "name": "SparkFun Atmospheric Sensor Breakout, BME280, Qwiic (SEN-15440)",
+  "description": "Breakout carrying a Bosch BME280 with no regulator and no level shifting: it is a 3.3 V board. Two Qwiic sockets and a four-hole header wired in parallel, plus a two-hole header for chip select and address. I2C by default.",
+  "part_kind": "module",
+  "module": {
+    "source": {
+      "citation": "repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.sch",
+      "url": "https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.sch",
+      "retrieved": "2026-12-13",
+      "note": "Pins, nets, the supply range and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_Atmospheric_Sensor.sch (727,666 bytes, sha256 fc70cffeee1624bff6d2c877abede0673397b48d2da60f98ee96b59185dad630, Eagle 9.4.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SDA SCL on header J3, ADR and CS on header J4). The two Qwiic sockets (J1 and J2, device I2C_STANDARD variant QWIIC, package JST04_1MM_RA) are on the same nets as J3: contact 1 GND, 2 3.3V, 3 SDI/SDA, 4 SCK/SCL. Net 3.3V goes straight to the chip's VDD and VDDIO: there is no regulator. Domain v3v3, 1.8 to 3.6 V, is the schematic's text 'VCC RANGE: 1.8V to 3.6V'. I2C addresses are the schematic's text: jumper JP3 sets the lowest address bit, '0x1110111 (0x77) DEFAULT' (119) or '0x1110110 (0x76)' (118); ADR is the chip's SDO, the pin that jumper drives. The schematic also says the default is I2C mode, with jumper JP2 pulling chip select up, and that JP4 connects SDA and SCL to 4.7k pull-ups."
+    },
+    "datasheet": "TODO(source): SparkFun's repository for this board holds no datasheet; the Bosch BME280 datasheet is not held in a citable form",
+    "chips": [
+      "electronic/bme280"
+    ],
+    "domains": [
+      {
+        "name": "v3v3",
+        "min_v": 1.8,
+        "max_v": 3.6
+      }
+    ],
+    "pins": [
+      {
+        "name": "3V3",
+        "functions": [
+          "power_in"
+        ],
+        "domain": "v3v3"
+      },
+      {
+        "name": "GND",
+        "functions": [
+          "ground"
+        ]
+      },
+      {
+        "name": "SDA",
+        "functions": [
+          "i2c_sda",
+          "spi_mosi"
+        ],
+        "domain": "v3v3"
+      },
+      {
+        "name": "SCL",
+        "functions": [
+          "i2c_scl",
+          "spi_sck"
+        ],
+        "domain": "v3v3"
+      },
+      {
+        "name": "ADR",
+        "functions": [
+          "spi_miso",
+          "address_select"
+        ],
+        "domain": "v3v3"
+      },
+      {
+        "name": "CS",
+        "functions": [
+          "spi_cs"
+        ],
+        "domain": "v3v3"
+      }
+    ],
+    "i2c": {
+      "addresses_7bit": [
+        118,
+        119
+      ],
+      "default_7bit": 119
+    }
+  },
+  "source": {
+    "citation": "repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.sch",
+    "url": "https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.sch",
+    "retrieved": "2026-12-13",
+    "note": "SparkFun's hardware repository for this board; its README names the product SEN-15440. The cited commit changes only the README; the hardware files date from 2019. Nothing was saved from this source."
+  },
+  "attributes": {
+    "connector": "qwiic",
+    "pcb_outline": {
+      "x_mm": 25.4,
+      "y_mm": 25.4,
+      "holes": [
+        {
+          "x_mm": 22.86,
+          "y_mm": 2.54,
+          "drill_mm": 3.302,
+          "plated": false
+        },
+        {
+          "x_mm": 2.54,
+          "y_mm": 22.86,
+          "drill_mm": 3.302,
+          "plated": false
+        },
+        {
+          "x_mm": 22.86,
+          "y_mm": 22.86,
+          "drill_mm": 3.302,
+          "plated": false
+        }
+      ],
+      "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+      "source": {
+        "citation": "repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.brd",
+        "url": "https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.brd",
+        "retrieved": "2026-12-13",
+        "note": "Measured from SparkFun's Eagle board file Hardware/Qwiic_Atmospheric_Sensor.brd (393,744 bytes, sha256 4b34fb80307cfd8d4008901a69409346b4d8c301a6afd522ce289ca682187e7c): the extent of the Dimension layer (20) outline and the three STAND-OFF holes (H1, H2, H4), by their drill. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): height."
+      }
+    }
+  }
+}

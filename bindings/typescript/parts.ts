@@ -5625,6 +5625,289 @@ export const PARTS: readonly Part[] = Object.freeze([
     }
   },
   {
+    "schema_version": 1,
+    "id": "electronic/adafruit-2652-bme280-stemma-qt",
+    "namespace": "electronic",
+    "name": "Adafruit BME280 temperature, humidity and pressure sensor breakout, STEMMA QT (product 2652)",
+    "description": "Breakout carrying a Bosch BME280 with a 3.3 V regulator and level shifting, a seven-pin 0.1 inch header and two STEMMA QT sockets wired in parallel. I2C or SPI.",
+    "part_kind": "module",
+    "module": {
+      "source": {
+        "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.sch",
+        "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.sch",
+        "retrieved": "2026-12-13",
+        "note": "Pins, nets and the address jumper are read from Adafruit's Eagle schematic 'Adafruit BMP280 STEMMA QT.sch' (411,182 bytes, sha256 b4f4a4beaea8bb8c213b3b7cb3859e43d0cb7a149cb11014a18f0f1bfc1de8e3, Eagle 9.5.1) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the header silk in the board file beside it (VIN 3Vo GND SCK SDO SDI CS; header JP1 pins 1 to 7 in that order). The two STEMMA QT sockets (CONN3 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on SDI, 4 SCL on SCK. Domain vin, 3 to 5 V, is the board file's bottom silk 'VLogic/Vcc: 3-5VDC'. SDI and SCK reach the chip through a BSS138 pair (Q2) with 10K pull-ups to the VIN net, and CS through a 1N4148 (D2) with a 10K pull-up to 3.3V on the chip side, so those three pins follow VIN. SDO is wired to the chip's SDO directly with 10K (R4) to 3.3V, so it is a 3.3 V pin and is not level shifted. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. TODO(source): the regulator's output tolerance and the current available on 3Vo. I2C addresses: the board file's bottom silk says 'Default I2C Addr 0x77' (119), and solder jumper SJ1 (silk 'Addr') ties SDO to GND. That the closed jumper gives 0x76 (118) is from the pinouts page of Adafruit's guide (https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts, read 2026-12-13), which the strict citation forms cannot name."
+      },
+      "datasheet": "TODO(source): Adafruit publishes no datasheet for this board; the Bosch BME280 datasheet its guide links (BST-BME280-DS002) is not held in a citable form",
+      "chips": [
+        "electronic/bme280"
+      ],
+      "domains": [
+        {
+          "name": "vin",
+          "min_v": 3.0,
+          "max_v": 5.0
+        },
+        {
+          "name": "v3",
+          "min_v": 3.3,
+          "max_v": 3.3
+        }
+      ],
+      "pins": [
+        {
+          "name": "VIN",
+          "functions": [
+            "power_in"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "3Vo",
+          "functions": [
+            "power_out"
+          ],
+          "domain": "v3"
+        },
+        {
+          "name": "GND",
+          "functions": [
+            "ground"
+          ]
+        },
+        {
+          "name": "SCK",
+          "functions": [
+            "i2c_scl",
+            "spi_sck"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "SDO",
+          "functions": [
+            "spi_miso",
+            "address_select"
+          ],
+          "domain": "v3"
+        },
+        {
+          "name": "SDI",
+          "functions": [
+            "i2c_sda",
+            "spi_mosi"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "CS",
+          "functions": [
+            "spi_cs"
+          ],
+          "domain": "vin"
+        }
+      ],
+      "i2c": {
+        "addresses_7bit": [
+          118,
+          119
+        ],
+        "default_7bit": 119
+      }
+    },
+    "source": {
+      "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.sch",
+      "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.sch",
+      "retrieved": "2026-12-13",
+      "note": "Adafruit publishes the STEMMA QT revision of its BME280 breakout under the BMP280 board's name. The downloads page of its BME280 guide (https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/downloads, read 2026-12-13) links this repository for the 'QT version' and calls it the 'same exact PCB as the BMP280'; adafruit/Adafruit-BME280-Breakout-PCB holds only the earlier revision, which has no sockets. So the cited files say BMP280 in their names and on their silk, and the chip fitted on product 2652 is the BME280. Product number 2652 and its name are from https://www.adafruit.com/product/2652 (page title read 2026-12-13). The path is percent-encoded because the citation form allows no space; the file's name has spaces. Nothing was saved from any of these sources."
+    },
+    "attributes": {
+      "connector": "stemma_qt",
+      "pcb_outline": {
+        "x_mm": 25.4,
+        "y_mm": 17.78,
+        "holes": [
+          {
+            "x_mm": 2.54,
+            "y_mm": 2.54,
+            "drill_mm": 2.54,
+            "plated": false
+          },
+          {
+            "x_mm": 22.86,
+            "y_mm": 2.54,
+            "drill_mm": 2.54,
+            "plated": false
+          },
+          {
+            "x_mm": 2.54,
+            "y_mm": 15.24,
+            "drill_mm": 2.5,
+            "plated": true
+          },
+          {
+            "x_mm": 22.86,
+            "y_mm": 15.24,
+            "drill_mm": 2.5,
+            "plated": true
+          }
+        ],
+        "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+        "source": {
+          "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.brd",
+          "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.brd",
+          "retrieved": "2026-12-13",
+          "note": "Measured from Adafruit's Eagle board file 'Adafruit BMP280 STEMMA QT.brd' (265,198 bytes, sha256 298fc9dc2b29183778cda4863d27a83792e84cfe282ea07e38645042f2c15427, Eagle 9.6.0): the extent of the Dimension layer (20) outline, whose corners are 2.54 mm arcs; two plain holes and two plated holes (package MOUNTINGHOLE_2.5_PLATED), by their drill. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): height, with and without the header fitted."
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "electronic/adafruit-326-oled-128x64-stemma-qt",
+    "namespace": "electronic",
+    "name": "Adafruit monochrome 0.96 inch 128x64 OLED display, STEMMA QT (product 326)",
+    "description": "Breakout carrying a 0.96 inch 128x64 OLED panel with an SSD1306 controller, a 3.3 V regulator, level shifting and a reset circuit; an eight-pin 0.1 inch header and two STEMMA QT sockets wired in parallel. I2C as shipped; SPI after opening two jumpers.",
+    "part_kind": "module",
+    "module": {
+      "source": {
+        "citation": "repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+        "url": "https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+        "retrieved": "2026-12-13",
+        "note": "Pins, nets and the addresses are read from Adafruit's Eagle schematic 'Adafruit 0.96in 128x64 OLED STEMMA QT.sch' (451,067 bytes, sha256 f27c77995ae4338737e77fe3121b43d9aed458106a229f34b706af2a23af8bcc, Eagle 9.5.0) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the board file's bottom silk (Data Clk DC Rst CS 3Vo VIN GND; header JP2 pins 1 to 8 in that order). The two STEMMA QT sockets (CONN1 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on Data, 4 SCL on Clk. Data and Clk reach the panel through a BSS138 pair (Q2) with 10K pull-ups to the VIN net; DC, Rst and CS each through a 1N4148 (D5, D4, D3) to nets named _3.3V, so all five follow VIN. Rst is also driven by a reset circuit on the board (IC5, APX803), so it need not be wired. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. Domain vin, 3 to 5 V, is NOT in either board file. It is from the power requirements page of Adafruit's guide (https://learn.adafruit.com/monochrome-oled-breakouts/power-requirements, read 2026-12-13), which says to connect Vin to a 3 to 5 V supply, and which the strict citation forms cannot name: TODO(source): a supply range in a citable document. I2C addresses: the schematic's text gives the eight-bit forms 0x7A with DC floating or high and 0x78 with DC at GND, which are 0x3D (61) and 0x3C (60); the board file's top silk says 'Addr 0x3D'. In I2C mode the DC pin is the address select (silk 'A0'), with solder jumper SJ3 to GND. Bus: the schematic's text says 'Bus default = SPI4' and the board file's silk says 'Bus default is I2C / For SPI open J1/J2'; jumpers SJ1 and SJ2 are drawn closed, which is I2C, and the guide wires the STEMMA QT revision as I2C."
+      },
+      "datasheet": "TODO(source): Adafruit publishes no datasheet for this board; no datasheet for the panel (UG-2864HSWEG01 in the schematic) or its SSD1306 controller is held in a citable form for this record",
+      "chips": [
+        "electronic/ssd1306"
+      ],
+      "domains": [
+        {
+          "name": "vin",
+          "min_v": 3.0,
+          "max_v": 5.0
+        },
+        {
+          "name": "v3",
+          "min_v": 3.3,
+          "max_v": 3.3
+        }
+      ],
+      "pins": [
+        {
+          "name": "Data",
+          "functions": [
+            "i2c_sda",
+            "spi_mosi"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "Clk",
+          "functions": [
+            "i2c_scl",
+            "spi_sck"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "DC",
+          "functions": [
+            "address_select",
+            "digital_in"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "Rst",
+          "functions": [
+            "reset"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "CS",
+          "functions": [
+            "spi_cs"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "3Vo",
+          "functions": [
+            "power_out"
+          ],
+          "domain": "v3"
+        },
+        {
+          "name": "VIN",
+          "functions": [
+            "power_in"
+          ],
+          "domain": "vin"
+        },
+        {
+          "name": "GND",
+          "functions": [
+            "ground"
+          ]
+        }
+      ],
+      "i2c": {
+        "addresses_7bit": [
+          60,
+          61
+        ],
+        "default_7bit": 61
+      }
+    },
+    "source": {
+      "citation": "repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+      "url": "https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+      "retrieved": "2026-12-13",
+      "note": "Adafruit's hardware repository for its 128x64 monochrome OLED boards; its README links product 326. The STEMMA QT revision's files are the ones cited; the repository also holds the earlier revision. Product name from https://www.adafruit.com/product/326 (page title read 2026-12-13). The path is percent-encoded because the citation form allows no space; the file's name has spaces. Nothing was saved from any of these sources."
+    },
+    "attributes": {
+      "connector": "stemma_qt",
+      "pcb_outline": {
+        "x_mm": 29.21,
+        "y_mm": 31.75,
+        "holes": [
+          {
+            "x_mm": 2.54,
+            "y_mm": 2.54,
+            "drill_mm": 2.5,
+            "plated": true
+          },
+          {
+            "x_mm": 26.67,
+            "y_mm": 2.54,
+            "drill_mm": 2.5,
+            "plated": true
+          },
+          {
+            "x_mm": 2.54,
+            "y_mm": 29.21,
+            "drill_mm": 2.5,
+            "plated": true
+          },
+          {
+            "x_mm": 26.67,
+            "y_mm": 29.21,
+            "drill_mm": 2.5,
+            "plated": true
+          }
+        ],
+        "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+        "source": {
+          "citation": "repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+          "url": "https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+          "retrieved": "2026-12-13",
+          "note": "Measured from Adafruit's Eagle board file 'Adafruit 0.96in 128x64 OLED STEMMA QT.brd' (291,290 bytes, sha256 0f3edce362179e1520a71fe477d631187fbc6f914fc569b8ba39931fe741d617, Eagle 9.6.2): the extent of the Dimension layer (20) outline, whose corners are 2.54 mm arcs, and four plated holes (package MOUNTINGHOLE_2.5_PLATED), by their drill. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The file states no board thickness and no panel height, so this is not an envelope_mm. TODO(source): height, and the position of the panel's visible area."
+        }
+      }
+    }
+  },
+  {
     "schema_version": 0,
     "id": "electronic/ads1115",
     "namespace": "electronic",
@@ -6002,6 +6285,33 @@ export const PARTS: readonly Part[] = Object.freeze([
       "connector": "bare"
     },
     "links": {}
+  },
+  {
+    "schema_version": 1,
+    "id": "electronic/lead-jst-sh-1.0-4pin",
+    "namespace": "electronic",
+    "name": "Four-way JST SH 1.0 mm lead, plug to plug (STEMMA QT / Qwiic)",
+    "description": "Generic family: a four-conductor lead with a four-position 1.0 mm pitch JST SH plug at each end, as sold for STEMMA QT and Qwiic boards. Length, wire and maker belong to a chosen listing, not to this entry.",
+    "source": {
+      "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.brd",
+      "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.brd",
+      "retrieved": "2026-12-13",
+      "note": "A lead has no maker file of its own that was found, so this entry is cited to the socket it plugs into: package JST_SH4 in Adafruit's Eagle board file 'Adafruit BMP280 STEMMA QT.brd' (sha256 298fc9dc2b29183778cda4863d27a83792e84cfe282ea07e38645042f2c15427), four signal pads at 1.0 mm pitch (x = -1.5, -0.5, 0.5 and 1.5 mm) and two mounting tabs. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The contact order 1 GND, 2 V+, 3 SDA, 4 SCL is device STEMMA_I2C variant _QT in the schematic beside it. SparkFun's Qwiic socket (package JST04_1MM_RA in sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280, Hardware/Qwiic_Atmospheric_Sensor.sch at 14709d3629313938035690e38a8976b03e06c1bb) has the same order, with contact 2 on its 3.3V net. TODO(source): that the lead is wired straight through, contact 1 to contact 1; its length, wire gauge, current rating and wire colours. None of these is in a file read here; they belong to a chosen listing."
+    },
+    "attributes": {
+      "pitch_mm": 1.0,
+      "positions": 4,
+      "contact_order": [
+        "GND",
+        "V+",
+        "SDA",
+        "SCL"
+      ],
+      "mates_with": [
+        "stemma_qt",
+        "qwiic"
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -6484,6 +6794,235 @@ export const PARTS: readonly Part[] = Object.freeze([
       "connector": "bare"
     },
     "links": {}
+  },
+  {
+    "schema_version": 1,
+    "id": "electronic/sparkfun-15440-bme280-qwiic",
+    "namespace": "electronic",
+    "name": "SparkFun Atmospheric Sensor Breakout, BME280, Qwiic (SEN-15440)",
+    "description": "Breakout carrying a Bosch BME280 with no regulator and no level shifting: it is a 3.3 V board. Two Qwiic sockets and a four-hole header wired in parallel, plus a two-hole header for chip select and address. I2C by default.",
+    "part_kind": "module",
+    "module": {
+      "source": {
+        "citation": "repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.sch",
+        "url": "https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.sch",
+        "retrieved": "2026-12-13",
+        "note": "Pins, nets, the supply range and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_Atmospheric_Sensor.sch (727,666 bytes, sha256 fc70cffeee1624bff6d2c877abede0673397b48d2da60f98ee96b59185dad630, Eagle 9.4.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SDA SCL on header J3, ADR and CS on header J4). The two Qwiic sockets (J1 and J2, device I2C_STANDARD variant QWIIC, package JST04_1MM_RA) are on the same nets as J3: contact 1 GND, 2 3.3V, 3 SDI/SDA, 4 SCK/SCL. Net 3.3V goes straight to the chip's VDD and VDDIO: there is no regulator. Domain v3v3, 1.8 to 3.6 V, is the schematic's text 'VCC RANGE: 1.8V to 3.6V'. I2C addresses are the schematic's text: jumper JP3 sets the lowest address bit, '0x1110111 (0x77) DEFAULT' (119) or '0x1110110 (0x76)' (118); ADR is the chip's SDO, the pin that jumper drives. The schematic also says the default is I2C mode, with jumper JP2 pulling chip select up, and that JP4 connects SDA and SCL to 4.7k pull-ups."
+      },
+      "datasheet": "TODO(source): SparkFun's repository for this board holds no datasheet; the Bosch BME280 datasheet is not held in a citable form",
+      "chips": [
+        "electronic/bme280"
+      ],
+      "domains": [
+        {
+          "name": "v3v3",
+          "min_v": 1.8,
+          "max_v": 3.6
+        }
+      ],
+      "pins": [
+        {
+          "name": "3V3",
+          "functions": [
+            "power_in"
+          ],
+          "domain": "v3v3"
+        },
+        {
+          "name": "GND",
+          "functions": [
+            "ground"
+          ]
+        },
+        {
+          "name": "SDA",
+          "functions": [
+            "i2c_sda",
+            "spi_mosi"
+          ],
+          "domain": "v3v3"
+        },
+        {
+          "name": "SCL",
+          "functions": [
+            "i2c_scl",
+            "spi_sck"
+          ],
+          "domain": "v3v3"
+        },
+        {
+          "name": "ADR",
+          "functions": [
+            "spi_miso",
+            "address_select"
+          ],
+          "domain": "v3v3"
+        },
+        {
+          "name": "CS",
+          "functions": [
+            "spi_cs"
+          ],
+          "domain": "v3v3"
+        }
+      ],
+      "i2c": {
+        "addresses_7bit": [
+          118,
+          119
+        ],
+        "default_7bit": 119
+      }
+    },
+    "source": {
+      "citation": "repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.sch",
+      "url": "https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.sch",
+      "retrieved": "2026-12-13",
+      "note": "SparkFun's hardware repository for this board; its README names the product SEN-15440. The cited commit changes only the README; the hardware files date from 2019. Nothing was saved from this source."
+    },
+    "attributes": {
+      "connector": "qwiic",
+      "pcb_outline": {
+        "x_mm": 25.4,
+        "y_mm": 25.4,
+        "holes": [
+          {
+            "x_mm": 22.86,
+            "y_mm": 2.54,
+            "drill_mm": 3.302,
+            "plated": false
+          },
+          {
+            "x_mm": 2.54,
+            "y_mm": 22.86,
+            "drill_mm": 3.302,
+            "plated": false
+          },
+          {
+            "x_mm": 22.86,
+            "y_mm": 22.86,
+            "drill_mm": 3.302,
+            "plated": false
+          }
+        ],
+        "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+        "source": {
+          "citation": "repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.brd",
+          "url": "https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.brd",
+          "retrieved": "2026-12-13",
+          "note": "Measured from SparkFun's Eagle board file Hardware/Qwiic_Atmospheric_Sensor.brd (393,744 bytes, sha256 4b34fb80307cfd8d4008901a69409346b4d8c301a6afd522ce289ca682187e7c): the extent of the Dimension layer (20) outline and the three STAND-OFF holes (H1, H2, H4), by their drill. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): height."
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "electronic/sparkfun-23453-oled-128x64-qwiic",
+    "namespace": "electronic",
+    "name": "SparkFun Qwiic OLED display, 1.3 inch, 128x64 (LCD-23453)",
+    "description": "Breakout carrying a 1.3 inch 128x64 OLED panel that SparkFun documents as SSD1306 driven, with no regulator: it is a 3.3 V board. Two Qwiic sockets and a four-hole header wired in parallel. I2C only.",
+    "part_kind": "module",
+    "module": {
+      "source": {
+        "citation": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.sch",
+        "url": "https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.sch",
+        "retrieved": "2026-12-13",
+        "note": "Pins, nets and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_OLED_1.3in.sch (1,005,057 bytes, sha256 cc99dd3fe23c88a3bf097a21e986d807953843935962e729da82e7bc1351fbc5, Eagle 9.6.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SCL SDA on header J3). The two Qwiic sockets (J1 and J2, device QWIIC_CONNECTOR, package JST04_1MM_RA) are on the same nets: contact 1 GND, 2 VDD, 3 SDA, 4 SCL. Net VDD goes straight to the panel's VDD and VBAT: there is no regulator. I2C addresses are the schematic's text: the D/C line sets the lowest address bit, 0 for 0x3C (60) and 1 for '0x3D (Default)' (61), through the jumper named ADDR. Domain v3v3: docs/hardware_overview.md at the same commit says 'Input voltage should not exceed 3.3V, as there is no voltage regulation', and gives no lower limit, so 3.3 V is written as both ends. TODO(source): the lowest supply voltage the panel's charge pump works at. The same page says the driver chip is the SSD1306 and that the data and clock lines have 2.2k pull-ups. The repository also holds an SH1106 datasheet beside the SSD1306 one, and does not say why."
+      },
+      "datasheet": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:docs/assets/board_files/SSD1306.pdf",
+      "chips": [
+        "electronic/ssd1306"
+      ],
+      "domains": [
+        {
+          "name": "v3v3",
+          "min_v": 3.3,
+          "max_v": 3.3
+        }
+      ],
+      "pins": [
+        {
+          "name": "3V3",
+          "functions": [
+            "power_in"
+          ],
+          "domain": "v3v3"
+        },
+        {
+          "name": "GND",
+          "functions": [
+            "ground"
+          ]
+        },
+        {
+          "name": "SCL",
+          "functions": [
+            "i2c_scl"
+          ],
+          "domain": "v3v3"
+        },
+        {
+          "name": "SDA",
+          "functions": [
+            "i2c_sda"
+          ],
+          "domain": "v3v3"
+        }
+      ],
+      "i2c": {
+        "addresses_7bit": [
+          60,
+          61
+        ],
+        "default_7bit": 61
+      }
+    },
+    "source": {
+      "citation": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.sch",
+      "url": "https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.sch",
+      "retrieved": "2026-12-13",
+      "note": "SparkFun's hardware repository for this board; its README names the product LCD-23453. The datasheet cited in the module block is the controller's, not the board's: docs/assets/board_files/SSD1306.pdf (1,876,686 bytes, sha256 d55f875357de96d8c0e92153a389acc57e8bab4db7a0687f2e0bd3362f0036f6), Solomon Systech 'SSD1306 Rev 1.1', April 2008; the I2C slave address is on its page 19 and the logic supply range (1.65 to 3.3 V) in table 12-1 on page 48. SparkFun's hardware overview links it as the datasheet. Nothing was saved from this source."
+    },
+    "attributes": {
+      "connector": "qwiic",
+      "pcb_outline": {
+        "x_mm": 35.56,
+        "y_mm": 36.83,
+        "holes": [
+          {
+            "x_mm": 2.54,
+            "y_mm": 2.54,
+            "drill_mm": 3.302,
+            "plated": false
+          },
+          {
+            "x_mm": 33.02,
+            "y_mm": 2.54,
+            "drill_mm": 3.302,
+            "plated": false
+          },
+          {
+            "x_mm": 2.54,
+            "y_mm": 34.29,
+            "drill_mm": 3.302,
+            "plated": false
+          },
+          {
+            "x_mm": 33.02,
+            "y_mm": 34.29,
+            "drill_mm": 3.302,
+            "plated": false
+          }
+        ],
+        "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+        "source": {
+          "citation": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.brd",
+          "url": "https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.brd",
+          "retrieved": "2026-12-13",
+          "note": "Measured from SparkFun's Eagle board file Hardware/Qwiic_OLED_1.3in.brd (159,135 bytes, sha256 2b544b4274e4b7049abdd823f1da822f5be284a95bf99d95a5b649739f2ac72f): the extent of the Dimension layer (20) outline and the four STAND-OFF holes (H1 to H4), by their drill. The outline is not a plain rectangle: the holes sit in rounded tabs, and x_mm and y_mm are its bounding box. The file's own origin is 5.715 mm above the box's lower edge; the hole positions here are moved to the frame stated. The file states no board thickness and no panel height, so this is not an envelope_mm. TODO(source): height."
+        }
+      }
+    }
   },
   {
     "schema_version": 0,

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "electronic/lead-jst-sh-1.0-4pin",
+  "namespace": "electronic",
+  "name": "Four-way JST SH 1.0 mm lead, plug to plug (STEMMA QT / Qwiic)",
+  "description": "Generic family: a four-conductor lead with a four-position 1.0 mm pitch JST SH plug at each end, as sold for STEMMA QT and Qwiic boards. Length, wire and maker belong to a chosen listing, not to this entry.",
+  "source": {
+    "citation": "repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.brd",
+    "url": "https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.brd",
+    "retrieved": "2026-12-13",
+    "note": "A lead has no maker file of its own that was found, so this entry is cited to the socket it plugs into: package JST_SH4 in Adafruit's Eagle board file 'Adafruit BMP280 STEMMA QT.brd' (sha256 298fc9dc2b29183778cda4863d27a83792e84cfe282ea07e38645042f2c15427), four signal pads at 1.0 mm pitch (x = -1.5, -0.5, 0.5 and 1.5 mm) and two mounting tabs. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The contact order 1 GND, 2 V+, 3 SDA, 4 SCL is device STEMMA_I2C variant _QT in the schematic beside it. SparkFun's Qwiic socket (package JST04_1MM_RA in sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280, Hardware/Qwiic_Atmospheric_Sensor.sch at 14709d3629313938035690e38a8976b03e06c1bb) has the same order, with contact 2 on its 3.3V net. TODO(source): that the lead is wired straight through, contact 1 to contact 1; its length, wire gauge, current rating and wire colours. None of these is in a file read here; they belong to a chosen listing."
+  },
+  "attributes": {
+    "pitch_mm": 1.0,
+    "positions": 4,
+    "contact_order": [
+      "GND",
+      "V+",
+      "SDA",
+      "SCL"
+    ],
+    "mates_with": [
+      "stemma_qt",
+      "qwiic"
+    ]
+  }
+}

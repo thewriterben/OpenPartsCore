@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "electronic/sparkfun-23453-oled-128x64-qwiic",
+  "namespace": "electronic",
+  "name": "SparkFun Qwiic OLED display, 1.3 inch, 128x64 (LCD-23453)",
+  "description": "Breakout carrying a 1.3 inch 128x64 OLED panel that SparkFun documents as SSD1306 driven, with no regulator: it is a 3.3 V board. Two Qwiic sockets and a four-hole header wired in parallel. I2C only.",
+  "part_kind": "module",
+  "module": {
+    "source": {
+      "citation": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.sch",
+      "url": "https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.sch",
+      "retrieved": "2026-12-13",
+      "note": "Pins, nets and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_OLED_1.3in.sch (1,005,057 bytes, sha256 cc99dd3fe23c88a3bf097a21e986d807953843935962e729da82e7bc1351fbc5, Eagle 9.6.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SCL SDA on header J3). The two Qwiic sockets (J1 and J2, device QWIIC_CONNECTOR, package JST04_1MM_RA) are on the same nets: contact 1 GND, 2 VDD, 3 SDA, 4 SCL. Net VDD goes straight to the panel's VDD and VBAT: there is no regulator. I2C addresses are the schematic's text: the D/C line sets the lowest address bit, 0 for 0x3C (60) and 1 for '0x3D (Default)' (61), through the jumper named ADDR. Domain v3v3: docs/hardware_overview.md at the same commit says 'Input voltage should not exceed 3.3V, as there is no voltage regulation', and gives no lower limit, so 3.3 V is written as both ends. TODO(source): the lowest supply voltage the panel's charge pump works at. The same page says the driver chip is the SSD1306 and that the data and clock lines have 2.2k pull-ups. The repository also holds an SH1106 datasheet beside the SSD1306 one, and does not say why."
+    },
+    "datasheet": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:docs/assets/board_files/SSD1306.pdf",
+    "chips": [
+      "electronic/ssd1306"
+    ],
+    "domains": [
+      {
+        "name": "v3v3",
+        "min_v": 3.3,
+        "max_v": 3.3
+      }
+    ],
+    "pins": [
+      {
+        "name": "3V3",
+        "functions": [
+          "power_in"
+        ],
+        "domain": "v3v3"
+      },
+      {
+        "name": "GND",
+        "functions": [
+          "ground"
+        ]
+      },
+      {
+        "name": "SCL",
+        "functions": [
+          "i2c_scl"
+        ],
+        "domain": "v3v3"
+      },
+      {
+        "name": "SDA",
+        "functions": [
+          "i2c_sda"
+        ],
+        "domain": "v3v3"
+      }
+    ],
+    "i2c": {
+      "addresses_7bit": [
+        60,
+        61
+      ],
+      "default_7bit": 61
+    }
+  },
+  "source": {
+    "citation": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.sch",
+    "url": "https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.sch",
+    "retrieved": "2026-12-13",
+    "note": "SparkFun's hardware repository for this board; its README names the product LCD-23453. The datasheet cited in the module block is the controller's, not the board's: docs/assets/board_files/SSD1306.pdf (1,876,686 bytes, sha256 d55f875357de96d8c0e92153a389acc57e8bab4db7a0687f2e0bd3362f0036f6), Solomon Systech 'SSD1306 Rev 1.1', April 2008; the I2C slave address is on its page 19 and the logic supply range (1.65 to 3.3 V) in table 12-1 on page 48. SparkFun's hardware overview links it as the datasheet. Nothing was saved from this source."
+  },
+  "attributes": {
+    "connector": "qwiic",
+    "pcb_outline": {
+      "x_mm": 35.56,
+      "y_mm": 36.83,
+      "holes": [
+        {
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 3.302,
+          "plated": false
+        },
+        {
+          "x_mm": 33.02,
+          "y_mm": 2.54,
+          "drill_mm": 3.302,
+          "plated": false
+        },
+        {
+          "x_mm": 2.54,
+          "y_mm": 34.29,
+          "drill_mm": 3.302,
+          "plated": false
+        },
+        {
+          "x_mm": 33.02,
+          "y_mm": 34.29,
+          "drill_mm": 3.302,
+          "plated": false
+        }
+      ],
+      "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+      "source": {
+        "citation": "repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.brd",
+        "url": "https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.brd",
+        "retrieved": "2026-12-13",
+        "note": "Measured from SparkFun's Eagle board file Hardware/Qwiic_OLED_1.3in.brd (159,135 bytes, sha256 2b544b4274e4b7049abdd823f1da822f5be284a95bf99d95a5b649739f2ac72f): the extent of the Dimension layer (20) outline and the four STAND-OFF holes (H1 to H4), by their drill. The outline is not a plain rectangle: the holes sit in rounded tabs, and x_mm and y_mm are its bounding box. The file's own origin is 5.715 mm above the box's lower edge; the hole positions here are moved to the frame stated. The file states no board thickness and no panel height, so this is not an envelope_mm. TODO(source): height."
+      }
+    }
+  }
+}
