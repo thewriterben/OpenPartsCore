@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "id": "electronic/adafruit-326-oled-128x64-stemma-qt",
+  "namespace": "electronic",
+  "name": "Adafruit monochrome 0.96 inch 128x64 OLED display, STEMMA QT (product 326)",
+  "description": "Breakout carrying a 0.96 inch 128x64 OLED panel with an SSD1306 controller, a 3.3 V regulator, level shifting and a reset circuit; an eight-pin 0.1 inch header and two STEMMA QT sockets wired in parallel. I2C as shipped; SPI after opening two jumpers.",
+  "part_kind": "module",
+  "module": {
+    "source": {
+      "citation": "repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+      "url": "https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+      "retrieved": "2026-12-13",
+      "note": "Pins, nets and the addresses are read from Adafruit's Eagle schematic 'Adafruit 0.96in 128x64 OLED STEMMA QT.sch' (451,067 bytes, sha256 f27c77995ae4338737e77fe3121b43d9aed458106a229f34b706af2a23af8bcc, Eagle 9.5.0) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the board file's bottom silk (Data Clk DC Rst CS 3Vo VIN GND; header JP2 pins 1 to 8 in that order). The two STEMMA QT sockets (CONN1 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on Data, 4 SCL on Clk. Data and Clk reach the panel through a BSS138 pair (Q2) with 10K pull-ups to the VIN net; DC, Rst and CS each through a 1N4148 (D5, D4, D3) to nets named _3.3V, so all five follow VIN. Rst is also driven by a reset circuit on the board (IC5, APX803), so it need not be wired. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. Domain vin, 3 to 5 V, is NOT in either board file. It is from the power requirements page of Adafruit's guide (https://learn.adafruit.com/monochrome-oled-breakouts/power-requirements, read 2026-12-13), which says to connect Vin to a 3 to 5 V supply, and which the strict citation forms cannot name: TODO(source): a supply range in a citable document. I2C addresses: the schematic's text gives the eight-bit forms 0x7A with DC floating or high and 0x78 with DC at GND, which are 0x3D (61) and 0x3C (60); the board file's top silk says 'Addr 0x3D'. In I2C mode the DC pin is the address select (silk 'A0'), with solder jumper SJ3 to GND. Bus: the schematic's text says 'Bus default = SPI4' and the board file's silk says 'Bus default is I2C / For SPI open J1/J2'; jumpers SJ1 and SJ2 are drawn closed, which is I2C, and the guide wires the STEMMA QT revision as I2C."
+    },
+    "datasheet": "TODO(source): Adafruit publishes no datasheet for this board; no datasheet for the panel (UG-2864HSWEG01 in the schematic) or its SSD1306 controller is held in a citable form for this record",
+    "chips": [
+      "electronic/ssd1306"
+    ],
+    "domains": [
+      {
+        "name": "vin",
+        "min_v": 3.0,
+        "max_v": 5.0
+      },
+      {
+        "name": "v3",
+        "min_v": 3.3,
+        "max_v": 3.3
+      }
+    ],
+    "pins": [
+      {
+        "name": "Data",
+        "functions": [
+          "i2c_sda",
+          "spi_mosi"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "Clk",
+        "functions": [
+          "i2c_scl",
+          "spi_sck"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "DC",
+        "functions": [
+          "address_select",
+          "digital_in"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "Rst",
+        "functions": [
+          "reset"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "CS",
+        "functions": [
+          "spi_cs"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "3Vo",
+        "functions": [
+          "power_out"
+        ],
+        "domain": "v3"
+      },
+      {
+        "name": "VIN",
+        "functions": [
+          "power_in"
+        ],
+        "domain": "vin"
+      },
+      {
+        "name": "GND",
+        "functions": [
+          "ground"
+        ]
+      }
+    ],
+    "i2c": {
+      "addresses_7bit": [
+        60,
+        61
+      ],
+      "default_7bit": 61
+    }
+  },
+  "source": {
+    "citation": "repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+    "url": "https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch",
+    "retrieved": "2026-12-13",
+    "note": "Adafruit's hardware repository for its 128x64 monochrome OLED boards; its README links product 326. The STEMMA QT revision's files are the ones cited; the repository also holds the earlier revision. Product name from https://www.adafruit.com/product/326 (page title read 2026-12-13). The path is percent-encoded because the citation form allows no space; the file's name has spaces. Nothing was saved from any of these sources."
+  },
+  "attributes": {
+    "connector": "stemma_qt",
+    "pcb_outline": {
+      "x_mm": 29.21,
+      "y_mm": 31.75,
+      "holes": [
+        {
+          "x_mm": 2.54,
+          "y_mm": 2.54,
+          "drill_mm": 2.5,
+          "plated": true
+        },
+        {
+          "x_mm": 26.67,
+          "y_mm": 2.54,
+          "drill_mm": 2.5,
+          "plated": true
+        },
+        {
+          "x_mm": 2.54,
+          "y_mm": 29.21,
+          "drill_mm": 2.5,
+          "plated": true
+        },
+        {
+          "x_mm": 26.67,
+          "y_mm": 29.21,
+          "drill_mm": 2.5,
+          "plated": true
+        }
+      ],
+      "frame": "Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.",
+      "source": {
+        "citation": "repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+        "url": "https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd",
+        "retrieved": "2026-12-13",
+        "note": "Measured from Adafruit's Eagle board file 'Adafruit 0.96in 128x64 OLED STEMMA QT.brd' (291,290 bytes, sha256 0f3edce362179e1520a71fe477d631187fbc6f914fc569b8ba39931fe741d617, Eagle 9.6.2): the extent of the Dimension layer (20) outline, whose corners are 2.54 mm arcs, and four plated holes (package MOUNTINGHOLE_2.5_PLATED), by their drill. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The file states no board thickness and no panel height, so this is not an envelope_mm. TODO(source): height, and the position of the panel's visible area."
+      }
+    }
+  }
+}
