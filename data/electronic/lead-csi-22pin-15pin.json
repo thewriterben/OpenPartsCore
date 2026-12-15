@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "id": "electronic/lead-csi-22pin-15pin",
+  "namespace": "electronic",
+  "name": "Camera lead, 22-pin mini to 15-pin standard CSI (Raspberry Pi Standard-Mini camera cable)",
+  "description": "Generic family: a flat flexible camera lead with the mini, 22-pin end that a Raspberry Pi 5 camera connector takes and the standard, 15-pin end that a Raspberry Pi camera takes. Length and maker belong to a chosen listing, not to this entry.",
+  "source": {
+    "citation": "repo:raspberrypi/documentation@7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79:documentation/asciidoc/accessories/camera/pinouts.adoc",
+    "url": "https://github.com/raspberrypi/documentation/blob/7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79/documentation/asciidoc/accessories/camera/pinouts.adoc",
+    "retrieved": "2026-12-14",
+    "note": "A lead has no maker file of its own that was found, so this entry is cited to the two connectors it joins, as electronic/lead-jst-sh-1.0-4pin is. Both contact tables are Raspberry Pi's pinouts.adoc (5,108 bytes, sha256 65d4922a9bc9e77bce76b15edce59c603a75a1891182e0ecb1f1d591663b73a4), streamed and read with nothing saved to disk: 'Camera connector pinout (15-pin)', which it calls compatible with Amphenol SFW15R-2STE1LF, and 'Camera connector pinout (22-pin)', compatible with Amphenol F32Q-1A7H1-11022. The tables describe the connectors on the Raspberry Pi board, not the lead, and give signal direction from the board's side. That Raspberry Pi 5 uses the mini, 22-pin connector, that all Raspberry Pi cameras use the standard, 15-pin connector, and that the lead between them is called the Standard-Mini camera cable, is install.adoc in the same folder (6,552 bytes, sha256 bef82c7176d19ae004e5ae938cd0ea9af0b55e1512e89d9cd3be93da2d989b64). TODO(source): the pitch of each end; which of the 22 contacts the lead carries to which of the 15 (the 22-pin table has D-PHY lanes 2 and 3 and the 15-pin table does not); which face the contacts are on at each end; the lead's length, thickness and bend radius; and whether a camera lead and a display lead differ. None of these is in a file read here. A seller's listing read on 2026-12-14 (Adafruit products 5819 and 5820, their product data, not a citation) calls the ends 22-pin 0.5 mm and 15-pin 1 mm and offers 300 mm and 500 mm lengths; those figures are not attributes here because no cited file holds them."
+  },
+  "attributes": {
+    "ends": [
+      {
+        "name": "mini",
+        "positions": 22,
+        "contact_order": [
+          "GND",
+          "CAM_DN0",
+          "CAM_DP0",
+          "GND",
+          "CAM_DN1",
+          "CAM_DP1",
+          "GND",
+          "CAM_CN",
+          "CAM_CP",
+          "GND",
+          "CAM_DN2",
+          "CAM_DP2",
+          "GND",
+          "CAM_DN3",
+          "CAM_DP3",
+          "GND",
+          "CAM_IO0",
+          "CAM_IO1",
+          "GND",
+          "SCL",
+          "SDA",
+          "3V3"
+        ]
+      },
+      {
+        "name": "standard",
+        "positions": 15,
+        "contact_order": [
+          "GND",
+          "CAM_DN0",
+          "CAM_DP0",
+          "GND",
+          "CAM_DN1",
+          "CAM_DP1",
+          "GND",
+          "CAM_CN",
+          "CAM_CP",
+          "GND",
+          "CAM_IO0",
+          "CAM_IO1",
+          "SCL",
+          "SDA",
+          "3V3"
+        ]
+      }
+    ],
+    "mates_with": [
+      "csi_22pin_mini",
+      "csi_15pin_standard"
+    ]
+  }
+}

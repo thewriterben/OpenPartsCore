@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "electronic/adafruit-2862-neopixel-ring-24-rgbw",
+  "namespace": "electronic",
+  "name": "Adafruit NeoPixel Ring, 24 RGBW LEDs, natural white (product 2862)",
+  "description": "A ring-shaped board of 24 addressable LEDs driven from one data line and chained through a data output pad. The board files read are Adafruit's 24-LED ring as drawn with RGB LEDs; that product 2862, the RGBW ring, is built on the same board is not stated in a file read (see the source notes).",
+  "source": {
+    "citation": "repo:adafruit/Adafruit-NeoPixel-Ring@3d43edf8f1828cdbbd85560876027ded6257eae3:Adafruit%20NeoPixel%20Ring%2024%20rev%20C.sch",
+    "url": "https://github.com/adafruit/Adafruit-NeoPixel-Ring/blob/3d43edf8f1828cdbbd85560876027ded6257eae3/Adafruit%20NeoPixel%20Ring%2024%20rev%20C.sch",
+    "retrieved": "2026-12-14",
+    "note": "Read from Adafruit's Eagle schematic 'Adafruit NeoPixel Ring 24 rev C.sch' (142,104 bytes, sha256 dc525055ceb0dd64d4da9b951cdfe83aaf082d02f32b729d0972d21c17424ba5, Eagle 9.6.2) and the board file beside it (see pcb_outline); both were streamed and parsed, and nothing was saved to disk. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The schematic has 24 LEDs, LED1 to LED24, and six single pads: JP1 goes through R1 (value 470) to LED1's DI pin; JP2 is on LED24's DO pin; JP3 and JP5 are on net VDD; JP4 and JP6 are on net GND. The board file labels them 'Data Input', 'Data Out', 'PWR +5V' (twice) and 'GND' (twice), which is where supply_voltage_v comes from. The caveat that matters: every LED in these files is device WS2812B_5050N, an RGB part, and the repository's README (2,097 bytes, sha256 5b9af1fc954c1084ef2cf6081ac599b877577d520ff9fa49ebcbe032ff4027c7) names products 1463, 1586 and 1643, not 2862. TODO(source): that product 2862 is built on this board with the same pads; the LED part fitted to it, its four channels, its white colour temperature, its current per channel, its dimming rate and its data timing. No file read here holds any of them. Adafruit's product data for 2862, read on 2026-12-14 (a web address, not a citation), names the product 'NeoPixel Ring - 24 x 5050 RGBW LEDs w/ Integrated Drivers', model 'Natural White - ~4500K', and says 65.5 mm outer diameter, about 18 mA constant current drive, 5 VDC, an 800 kHz protocol and a PWM rate of about 400 Hz; none of those is an attribute here. Not a module record: the registry has no entry for the LED, and no pin table for the RGBW board was read."
+  },
+  "attributes": {
+    "led_count": 24,
+    "supply_voltage_v": 5,
+    "pads": [
+      {
+        "label": "Data Input",
+        "refs": [
+          "JP1"
+        ]
+      },
+      {
+        "label": "Data Out",
+        "refs": [
+          "JP2"
+        ]
+      },
+      {
+        "label": "PWR +5V",
+        "refs": [
+          "JP3",
+          "JP5"
+        ]
+      },
+      {
+        "label": "GND",
+        "refs": [
+          "JP4",
+          "JP6"
+        ]
+      }
+    ],
+    "pcb_outline": {
+      "x_mm": 65.532,
+      "y_mm": 65.532,
+      "outer_diameter_mm": 65.532,
+      "inner_diameter_mm": 52.324,
+      "led_circle_diameter_mm": 58.42,
+      "led_angle_step_deg": 15,
+      "frame": "Origin at the ring's centre, seen from the LED side as the board file draws it; LED1 is on the +y axis and the LEDs are numbered clockwise.",
+      "source": {
+        "citation": "repo:adafruit/Adafruit-NeoPixel-Ring@3d43edf8f1828cdbbd85560876027ded6257eae3:Adafruit%20NeoPixel%20Ring%2024%20rev%20C.brd",
+        "url": "https://github.com/adafruit/Adafruit-NeoPixel-Ring/blob/3d43edf8f1828cdbbd85560876027ded6257eae3/Adafruit%20NeoPixel%20Ring%2024%20rev%20C.brd",
+        "retrieved": "2026-12-14",
+        "note": "Measured from Adafruit's Eagle board file 'Adafruit NeoPixel Ring 24 rev C.brd' (621,176 bytes, sha256 da5d07546cba1379e56038d9ec0ca572f54d0efaef1e7f22eecc471de653456a): on the Dimension layer (20), four quarter arcs through (32.766, 0) and (0, 32.766) about the origin, so a 65.532 mm outer circle, and one circle of radius 26.162 mm, so a 52.324 mm hole. LED1 is at (0, 29.21) and LED2 at (7.56005625, 28.214575) with rotation R345, so the LED centres are on a 58.42 mm circle at 15 degrees. The outline also has short straight stubs out to 34.5 mm at four places with rows of 0.4 mm holes beside them; they are read here as panel break-off tabs and are not in the figures, and that reading is an inference from the drawing. The two older board files in the repository ('Adafruit NeoPixel Ring 24.brd' and 'Adafruit NeoPixel Ring 24 B.brd') draw the same 26.162 mm circle; their outer outline was not checked. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): that product 2862 has this outline. Adafruit's product data for 2862 (read 2026-12-14, a web address) says 65.5 mm outer diameter, which agrees with this drawing to 0.04 mm; it gives no inner diameter."
+      }
+    }
+  }
+}

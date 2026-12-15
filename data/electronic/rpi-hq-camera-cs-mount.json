@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "electronic/rpi-hq-camera-cs-mount",
+  "namespace": "electronic",
+  "name": "Raspberry Pi High Quality Camera, C/CS mount",
+  "description": "Raspberry Pi's High Quality Camera in its C/CS-mount form: a Sony IMX477 sensor board with a lens mount and no lens, connected over CSI by the standard 15-pin camera connector. The lens is a separate part.",
+  "source": {
+    "citation": "repo:raspberrypi/documentation@7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79:documentation/asciidoc/accessories/camera/hardware-specification.adoc",
+    "url": "https://github.com/raspberrypi/documentation/blob/7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79/documentation/asciidoc/accessories/camera/hardware-specification.adoc",
+    "retrieved": "2026-12-14",
+    "note": "Raspberry Pi's own documentation repository, read at the commit named; the files were streamed and read, and nothing was saved to disk. Every attribute is the HQ Camera column of the table in hardware-specification.adoc (3,073 bytes, sha256 7d7b77aabd5ce1e8494455fe3c2ade288d2bf6db258a86c14bcb5359b93d4df0), except three. That the camera comes with either an M12 mount or a C/CS mount, and that it is built around the Sony IMX477 with 4056 x 3040 pixels, is high-quality-camera.adoc in the same folder (5,643 bytes, sha256 cae02c6cface7a37210d1398e5ef77899207eb2a0746857d7b9bc3a0189ea657); the table gives the lens mount as 'C/CS- or M12-mount' in one column for both forms. That all Raspberry Pi cameras use the standard, 15-pin connector is install.adoc (6,552 bytes, sha256 bef82c7176d19ae004e5ae938cd0ea9af0b55e1512e89d9cd3be93da2d989b64). That the connector is a Camera Serial Interface connector is pinouts.adoc (5,108 bytes, sha256 65d4922a9bc9e77bce76b15edce59c603a75a1891182e0ecb1f1d591663b73a4). The table's size, 38 x 38 x 18.4 mm excluding lens, is kept as an attribute and not as envelope_mm: the table gives one size for both mount forms, does not say which axis is which beyond the order written, and does not say whether the tripod mount or an adaptor ring is inside it. TODO(source): the mounting hole positions and sizes, the tripod mount's thread, the back focus adjustment range, the supply current, which cable is in the box, and Raspberry Pi's own product code for the C/CS form. None of these is in a file read here."
+  },
+  "attributes": {
+    "bus": "csi",
+    "connector": "csi_15pin_standard",
+    "sensor": "Sony IMX477",
+    "still_resolution_megapixels": 12.3,
+    "sensor_resolution_px": {
+      "x": 4056,
+      "y": 3040
+    },
+    "sensor_image_area": {
+      "x_mm": 6.287,
+      "y_mm": 4.712,
+      "diagonal_mm": 7.9
+    },
+    "pixel_size_um": 1.55,
+    "optical_size": "1/2.3 inch",
+    "lens_mount": "C/CS",
+    "focus": "adjustable",
+    "max_exposure_s": 670.74,
+    "size_excluding_lens": {
+      "x_mm": 38,
+      "y_mm": 38,
+      "z_mm": 18.4
+    },
+    "mass_g": 30.4
+  }
+}

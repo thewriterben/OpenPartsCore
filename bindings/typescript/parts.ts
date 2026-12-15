@@ -5764,6 +5764,66 @@ export const PARTS: readonly Part[] = Object.freeze([
   },
   {
     "schema_version": 1,
+    "id": "electronic/adafruit-2862-neopixel-ring-24-rgbw",
+    "namespace": "electronic",
+    "name": "Adafruit NeoPixel Ring, 24 RGBW LEDs, natural white (product 2862)",
+    "description": "A ring-shaped board of 24 addressable LEDs driven from one data line and chained through a data output pad. The board files read are Adafruit's 24-LED ring as drawn with RGB LEDs; that product 2862, the RGBW ring, is built on the same board is not stated in a file read (see the source notes).",
+    "source": {
+      "citation": "repo:adafruit/Adafruit-NeoPixel-Ring@3d43edf8f1828cdbbd85560876027ded6257eae3:Adafruit%20NeoPixel%20Ring%2024%20rev%20C.sch",
+      "url": "https://github.com/adafruit/Adafruit-NeoPixel-Ring/blob/3d43edf8f1828cdbbd85560876027ded6257eae3/Adafruit%20NeoPixel%20Ring%2024%20rev%20C.sch",
+      "retrieved": "2026-12-14",
+      "note": "Read from Adafruit's Eagle schematic 'Adafruit NeoPixel Ring 24 rev C.sch' (142,104 bytes, sha256 dc525055ceb0dd64d4da9b951cdfe83aaf082d02f32b729d0972d21c17424ba5, Eagle 9.6.2) and the board file beside it (see pcb_outline); both were streamed and parsed, and nothing was saved to disk. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The schematic has 24 LEDs, LED1 to LED24, and six single pads: JP1 goes through R1 (value 470) to LED1's DI pin; JP2 is on LED24's DO pin; JP3 and JP5 are on net VDD; JP4 and JP6 are on net GND. The board file labels them 'Data Input', 'Data Out', 'PWR +5V' (twice) and 'GND' (twice), which is where supply_voltage_v comes from. The caveat that matters: every LED in these files is device WS2812B_5050N, an RGB part, and the repository's README (2,097 bytes, sha256 5b9af1fc954c1084ef2cf6081ac599b877577d520ff9fa49ebcbe032ff4027c7) names products 1463, 1586 and 1643, not 2862. TODO(source): that product 2862 is built on this board with the same pads; the LED part fitted to it, its four channels, its white colour temperature, its current per channel, its dimming rate and its data timing. No file read here holds any of them. Adafruit's product data for 2862, read on 2026-12-14 (a web address, not a citation), names the product 'NeoPixel Ring - 24 x 5050 RGBW LEDs w/ Integrated Drivers', model 'Natural White - ~4500K', and says 65.5 mm outer diameter, about 18 mA constant current drive, 5 VDC, an 800 kHz protocol and a PWM rate of about 400 Hz; none of those is an attribute here. Not a module record: the registry has no entry for the LED, and no pin table for the RGBW board was read."
+    },
+    "attributes": {
+      "led_count": 24,
+      "supply_voltage_v": 5,
+      "pads": [
+        {
+          "label": "Data Input",
+          "refs": [
+            "JP1"
+          ]
+        },
+        {
+          "label": "Data Out",
+          "refs": [
+            "JP2"
+          ]
+        },
+        {
+          "label": "PWR +5V",
+          "refs": [
+            "JP3",
+            "JP5"
+          ]
+        },
+        {
+          "label": "GND",
+          "refs": [
+            "JP4",
+            "JP6"
+          ]
+        }
+      ],
+      "pcb_outline": {
+        "x_mm": 65.532,
+        "y_mm": 65.532,
+        "outer_diameter_mm": 65.532,
+        "inner_diameter_mm": 52.324,
+        "led_circle_diameter_mm": 58.42,
+        "led_angle_step_deg": 15,
+        "frame": "Origin at the ring's centre, seen from the LED side as the board file draws it; LED1 is on the +y axis and the LEDs are numbered clockwise.",
+        "source": {
+          "citation": "repo:adafruit/Adafruit-NeoPixel-Ring@3d43edf8f1828cdbbd85560876027ded6257eae3:Adafruit%20NeoPixel%20Ring%2024%20rev%20C.brd",
+          "url": "https://github.com/adafruit/Adafruit-NeoPixel-Ring/blob/3d43edf8f1828cdbbd85560876027ded6257eae3/Adafruit%20NeoPixel%20Ring%2024%20rev%20C.brd",
+          "retrieved": "2026-12-14",
+          "note": "Measured from Adafruit's Eagle board file 'Adafruit NeoPixel Ring 24 rev C.brd' (621,176 bytes, sha256 da5d07546cba1379e56038d9ec0ca572f54d0efaef1e7f22eecc471de653456a): on the Dimension layer (20), four quarter arcs through (32.766, 0) and (0, 32.766) about the origin, so a 65.532 mm outer circle, and one circle of radius 26.162 mm, so a 52.324 mm hole. LED1 is at (0, 29.21) and LED2 at (7.56005625, 28.214575) with rotation R345, so the LED centres are on a 58.42 mm circle at 15 degrees. The outline also has short straight stubs out to 34.5 mm at four places with rows of 0.4 mm holes beside them; they are read here as panel break-off tabs and are not in the figures, and that reading is an inference from the drawing. The two older board files in the repository ('Adafruit NeoPixel Ring 24.brd' and 'Adafruit NeoPixel Ring 24 B.brd') draw the same 26.162 mm circle; their outer outline was not checked. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): that product 2862 has this outline. Adafruit's product data for 2862 (read 2026-12-14, a web address) says 65.5 mm outer diameter, which agrees with this drawing to 0.04 mm; it gives no inner diameter."
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 1,
     "id": "electronic/adafruit-326-oled-128x64-stemma-qt",
     "namespace": "electronic",
     "name": "Adafruit monochrome 0.96 inch 128x64 OLED display, STEMMA QT (product 326)",
@@ -6288,6 +6348,76 @@ export const PARTS: readonly Part[] = Object.freeze([
   },
   {
     "schema_version": 1,
+    "id": "electronic/lead-csi-22pin-15pin",
+    "namespace": "electronic",
+    "name": "Camera lead, 22-pin mini to 15-pin standard CSI (Raspberry Pi Standard-Mini camera cable)",
+    "description": "Generic family: a flat flexible camera lead with the mini, 22-pin end that a Raspberry Pi 5 camera connector takes and the standard, 15-pin end that a Raspberry Pi camera takes. Length and maker belong to a chosen listing, not to this entry.",
+    "source": {
+      "citation": "repo:raspberrypi/documentation@7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79:documentation/asciidoc/accessories/camera/pinouts.adoc",
+      "url": "https://github.com/raspberrypi/documentation/blob/7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79/documentation/asciidoc/accessories/camera/pinouts.adoc",
+      "retrieved": "2026-12-14",
+      "note": "A lead has no maker file of its own that was found, so this entry is cited to the two connectors it joins, as electronic/lead-jst-sh-1.0-4pin is. Both contact tables are Raspberry Pi's pinouts.adoc (5,108 bytes, sha256 65d4922a9bc9e77bce76b15edce59c603a75a1891182e0ecb1f1d591663b73a4), streamed and read with nothing saved to disk: 'Camera connector pinout (15-pin)', which it calls compatible with Amphenol SFW15R-2STE1LF, and 'Camera connector pinout (22-pin)', compatible with Amphenol F32Q-1A7H1-11022. The tables describe the connectors on the Raspberry Pi board, not the lead, and give signal direction from the board's side. That Raspberry Pi 5 uses the mini, 22-pin connector, that all Raspberry Pi cameras use the standard, 15-pin connector, and that the lead between them is called the Standard-Mini camera cable, is install.adoc in the same folder (6,552 bytes, sha256 bef82c7176d19ae004e5ae938cd0ea9af0b55e1512e89d9cd3be93da2d989b64). TODO(source): the pitch of each end; which of the 22 contacts the lead carries to which of the 15 (the 22-pin table has D-PHY lanes 2 and 3 and the 15-pin table does not); which face the contacts are on at each end; the lead's length, thickness and bend radius; and whether a camera lead and a display lead differ. None of these is in a file read here. A seller's listing read on 2026-12-14 (Adafruit products 5819 and 5820, their product data, not a citation) calls the ends 22-pin 0.5 mm and 15-pin 1 mm and offers 300 mm and 500 mm lengths; those figures are not attributes here because no cited file holds them."
+    },
+    "attributes": {
+      "ends": [
+        {
+          "name": "mini",
+          "positions": 22,
+          "contact_order": [
+            "GND",
+            "CAM_DN0",
+            "CAM_DP0",
+            "GND",
+            "CAM_DN1",
+            "CAM_DP1",
+            "GND",
+            "CAM_CN",
+            "CAM_CP",
+            "GND",
+            "CAM_DN2",
+            "CAM_DP2",
+            "GND",
+            "CAM_DN3",
+            "CAM_DP3",
+            "GND",
+            "CAM_IO0",
+            "CAM_IO1",
+            "GND",
+            "SCL",
+            "SDA",
+            "3V3"
+          ]
+        },
+        {
+          "name": "standard",
+          "positions": 15,
+          "contact_order": [
+            "GND",
+            "CAM_DN0",
+            "CAM_DP0",
+            "GND",
+            "CAM_DN1",
+            "CAM_DP1",
+            "GND",
+            "CAM_CN",
+            "CAM_CP",
+            "GND",
+            "CAM_IO0",
+            "CAM_IO1",
+            "SCL",
+            "SDA",
+            "3V3"
+          ]
+        }
+      ],
+      "mates_with": [
+        "csi_22pin_mini",
+        "csi_15pin_standard"
+      ]
+    }
+  },
+  {
+    "schema_version": 1,
     "id": "electronic/lead-jst-sh-1.0-4pin",
     "namespace": "electronic",
     "name": "Four-way JST SH 1.0 mm lead, plug to plug (STEMMA QT / Qwiic)",
@@ -6683,6 +6813,45 @@ export const PARTS: readonly Part[] = Object.freeze([
       "connector": "hat_pi"
     },
     "links": {}
+  },
+  {
+    "schema_version": 1,
+    "id": "electronic/rpi-hq-camera-cs-mount",
+    "namespace": "electronic",
+    "name": "Raspberry Pi High Quality Camera, C/CS mount",
+    "description": "Raspberry Pi's High Quality Camera in its C/CS-mount form: a Sony IMX477 sensor board with a lens mount and no lens, connected over CSI by the standard 15-pin camera connector. The lens is a separate part.",
+    "source": {
+      "citation": "repo:raspberrypi/documentation@7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79:documentation/asciidoc/accessories/camera/hardware-specification.adoc",
+      "url": "https://github.com/raspberrypi/documentation/blob/7ac9aaa9ad2996a53be0dcd65745afc43eb5ea79/documentation/asciidoc/accessories/camera/hardware-specification.adoc",
+      "retrieved": "2026-12-14",
+      "note": "Raspberry Pi's own documentation repository, read at the commit named; the files were streamed and read, and nothing was saved to disk. Every attribute is the HQ Camera column of the table in hardware-specification.adoc (3,073 bytes, sha256 7d7b77aabd5ce1e8494455fe3c2ade288d2bf6db258a86c14bcb5359b93d4df0), except three. That the camera comes with either an M12 mount or a C/CS mount, and that it is built around the Sony IMX477 with 4056 x 3040 pixels, is high-quality-camera.adoc in the same folder (5,643 bytes, sha256 cae02c6cface7a37210d1398e5ef77899207eb2a0746857d7b9bc3a0189ea657); the table gives the lens mount as 'C/CS- or M12-mount' in one column for both forms. That all Raspberry Pi cameras use the standard, 15-pin connector is install.adoc (6,552 bytes, sha256 bef82c7176d19ae004e5ae938cd0ea9af0b55e1512e89d9cd3be93da2d989b64). That the connector is a Camera Serial Interface connector is pinouts.adoc (5,108 bytes, sha256 65d4922a9bc9e77bce76b15edce59c603a75a1891182e0ecb1f1d591663b73a4). The table's size, 38 x 38 x 18.4 mm excluding lens, is kept as an attribute and not as envelope_mm: the table gives one size for both mount forms, does not say which axis is which beyond the order written, and does not say whether the tripod mount or an adaptor ring is inside it. TODO(source): the mounting hole positions and sizes, the tripod mount's thread, the back focus adjustment range, the supply current, which cable is in the box, and Raspberry Pi's own product code for the C/CS form. None of these is in a file read here."
+    },
+    "attributes": {
+      "bus": "csi",
+      "connector": "csi_15pin_standard",
+      "sensor": "Sony IMX477",
+      "still_resolution_megapixels": 12.3,
+      "sensor_resolution_px": {
+        "x": 4056,
+        "y": 3040
+      },
+      "sensor_image_area": {
+        "x_mm": 6.287,
+        "y_mm": 4.712,
+        "diagonal_mm": 7.9
+      },
+      "pixel_size_um": 1.55,
+      "optical_size": "1/2.3 inch",
+      "lens_mount": "C/CS",
+      "focus": "adjustable",
+      "max_exposure_s": 670.74,
+      "size_excluding_lens": {
+        "x_mm": 38,
+        "y_mm": 38,
+        "z_mm": 18.4
+      },
+      "mass_g": 30.4
+    }
   },
   {
     "schema_version": 0,
