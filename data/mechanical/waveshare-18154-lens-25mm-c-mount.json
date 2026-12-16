@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "mechanical/waveshare-18154-lens-25mm-c-mount",
+  "namespace": "mechanical",
+  "name": "25mm Telephoto Lens for Pi, C-mount (Waveshare SKU 18154)",
+  "description": "Fixed focal length 25 mm C-mount lens with a manual aperture, for a 2/3 inch image format. Waveshare lists it for the Raspberry Pi High Quality Camera, which needs its C-CS adapter fitted to take it.",
+  "source": {
+    "citation": "vault:sha256:a09c5599d8b0f6fadb6278c71e374a50138aed9d033e43edd4d3f768ff73c572",
+    "url": "https://www.waveshare.com/25mm-telephoto-lens-for-pi.htm",
+    "retrieved": "2026-12-15",
+    "note": "Waveshare's product page 'Quality Industrial Telephoto Lens, 25mm Focal Length, Multi Field Angle, C-mount, Compatible with Raspberry Pi High Quality Camera', SKU 18154, part number '25mm Telephoto Lens for Pi'. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id waveshare-25mm-lens-page, 209,147 bytes); every figure here was read from that copy. The figures are the '25mm Telephoto' column of the page's six-lens comparison table; the Mount and Back focus cells span the 16mm, 25mm, 35mm and 8-50mm columns. Optical length is printed '-' for this lens. M.O.D. is printed '0.25m' and Weight '82g'. TODO(source): the page's comparison table gives no sensor-side thread size, filter thread, focus mechanism or lens drawing, and no figure for the Raspberry Pi High Quality Camera's own sensor format, so the angle of view on that camera is not recorded. First lens in the registry: it is under mechanical/ because the namespace list is closed at four and a passive threaded part is nearest to mechanical; README's row for mechanical does not name optics."
+  },
+  "attributes": {
+    "focal_length_mm": 25,
+    "aperture_as_printed": "F1.4-16",
+    "f_number_min": 1.4,
+    "f_number_max": 16,
+    "aperture_operation": "Manual aperture adjustment",
+    "image_format": "2/3 inch",
+    "mount": "C-mount",
+    "back_focus_mm": 17.53,
+    "angle_of_view": [
+      {
+        "image_format": "2/3 inch",
+        "horizontal_deg": 20.2,
+        "vertical_deg": 15.1
+      },
+      {
+        "image_format": "1/1.8 inch",
+        "horizontal_deg": 16.5,
+        "vertical_deg": 12.4
+      },
+      {
+        "image_format": "1/2 inch",
+        "horizontal_deg": 14.5,
+        "vertical_deg": 10.5
+      }
+    ],
+    "distortion_percent": 0.05,
+    "minimum_object_distance_mm": 250,
+    "body_diameter_mm": 34.0,
+    "body_length_mm": 34.0,
+    "mass_g": 82,
+    "fits": "Raspberry Pi High Quality Camera with its C-CS adapter fitted, as the page says: 'C-CS adapter required'"
+  },
+  "envelope_mm": {
+    "x": 34.0,
+    "y": 34.0,
+    "z": 34.0,
+    "source": {
+      "citation": "vault:sha256:a09c5599d8b0f6fadb6278c71e374a50138aed9d033e43edd4d3f768ff73c572",
+      "url": "https://www.waveshare.com/25mm-telephoto-lens-for-pi.htm",
+      "retrieved": "2026-12-15",
+      "note": "Printed 'Dimensions: Φ34.00 × 34.00mm' in the 25mm Telephoto column of the page's comparison table: a 34 mm diameter by 34 mm long cylinder, so its bounding box. The page does not say whether the length counts the mount thread or at what focus setting it was taken, and gives no tolerance."
+    }
+  }
+}

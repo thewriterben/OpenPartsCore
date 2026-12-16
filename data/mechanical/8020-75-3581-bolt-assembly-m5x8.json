@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "mechanical/8020-75-3581-bolt-assembly-m5x8",
+  "namespace": "mechanical",
+  "name": "75-3581 Bolt Assembly: M5 x 8.00mm Black BHSCS with Slide-In Economy T-Nut Block - Bright Zinc (80/20)",
+  "description": "A fastener sold as a pair: one M5 by 8 mm button head socket cap screw and one M5 slide-in economy T-nut block. One assembly makes one bolted point in a T-slot.",
+  "source": {
+    "citation": "vault:sha256:3bd52689b01b24637d649ed75806af31c3949f7fba2aef556f46bb71bcc86dfe",
+    "url": "https://8020.net/75-3581.html",
+    "retrieved": "2026-12-15",
+    "note": "80/20's product page for part 75-3581. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id 8020-75-3581-page, 364,237 bytes); every figure here was read from that copy. The page lists what the assembly is made of: 11-5308 'M5 x 8.00mm Button Head Socket Cap Screw (BHSCS)', quantity 1, and 14122 'M5 Slide-in Economy T-Nut Block', quantity 1. The weight is printed '0.010000' with no unit. The Series and Color rows of this copy read 'No'. TODO(source): which profile series the T-nut fits. This copy of the page does not say; '20 Series' appears on it only in the names of related products. The profile's own page says 20-2020 takes 'all 20 series fasteners', which does not by itself place this part in that series. TODO(source): the screw's thread pitch, drive size, head diameter and height, strength class and material; the T-nut's size and material; which of 'Black' and 'Bright Zinc' in the title is the finish of which piece; the unit of the weight."
+  },
+  "attributes": {
+    "maker_part_number": "75-3581",
+    "components": [
+      {
+        "maker_part_number": "11-5308",
+        "description": "M5 x 8.00mm Button Head Socket Cap Screw (BHSCS)",
+        "quantity": 1
+      },
+      {
+        "maker_part_number": "14122",
+        "description": "M5 Slide-in Economy T-Nut Block",
+        "quantity": 1
+      }
+    ],
+    "thread": "M5",
+    "screw_length_mm": 8.0,
+    "screw_head": "button head socket cap",
+    "nut_form": "slide-in economy T-nut block",
+    "esd_safe": true,
+    "weight_as_printed": "0.010000",
+    "fits_profile_series": "TODO(source)"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "electronic/adafruit-276-supply-5v-2a",
+  "namespace": "electronic",
+  "name": "5V 2A (2000mA) switching power supply - UL Listed (Adafruit 276)",
+  "description": "Mains wall supply with a regulated 5 V output at up to 2 A on a 5.5 mm outside, 2.1 mm inside barrel plug, positive tip, and a US 2-prong mains plug.",
+  "source": {
+    "citation": "vault:sha256:ed7e77248b8ff38ea1627baa4d75f7f1b440b12d533180f2e202fce1f3fb1438",
+    "url": "https://www.adafruit.com/product/276",
+    "retrieved": "2026-12-15",
+    "note": "Adafruit's product page for product 276. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id adafruit-276-supply-page, 84,910 bytes); every figure here was read from that copy. The page states the input twice and the two differ: '110 or 240 input' in the description and 'Input: 110V-220V AC' under Technical Details; both are kept as printed. The cable length is printed '1.83/72in (5')'; cable_length_mm is the 72 in figure times 25.4. TODO(source): no data sheet is linked from the page, so ripple, regulation, efficiency, input frequency and current, and the maker and model of the supply are not recorded. TODO(source): the size of the supply's body; the page gives none. TODO(source): the certificates behind 'FCC/CE certified and UL listed'; the claim is the page's, and no file number was read."
+  },
+  "attributes": {
+    "output_v": 5,
+    "output_max_a": 2,
+    "output_as_printed": [
+      "clean regulated 5V output at up to 2000mA",
+      "Output: ~5V DC up to 2A"
+    ],
+    "input_as_printed": [
+      "110 or 240 input",
+      "Input: 110V-220V AC"
+    ],
+    "mains_plug": "US 2-prong",
+    "dc_plug": {
+      "type": "coaxial barrel",
+      "outer_diameter_mm": 5.5,
+      "inner_diameter_mm": 2.1,
+      "polarity": "positive tip"
+    },
+    "cable_length_mm": 1828.8,
+    "cable_diameter_mm": 3.5,
+    "cable_conductor": "22AWG",
+    "mass_g": 76.0,
+    "approvals_as_printed": "FCC/CE certified and UL listed"
+  }
+}
