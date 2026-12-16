@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "id": "electronic/sn74ahct125",
+  "namespace": "electronic",
+  "name": "SN74AHCT125 quadruple bus buffer gate with 3-state outputs (Texas Instruments)",
+  "description": "Four independent line drivers with 3-state outputs. Each output is disabled when its output-enable (OE) input is high; when OE is low the gate passes its A input to its Y output. Inputs are TTL-voltage compatible, which is why a 5 V supplied gate is used to raise a 3.3 V logic signal to 5 V. The chip, not a seller's listing: which package a given listing ships is that listing's fact.",
+  "source": {
+    "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1",
+    "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+    "retrieved": "2026-12-15",
+    "note": "Texas Instruments data sheet 'SN54AHCT125, SN74AHCT125 quadruple bus buffer gates with 3-state outputs', SCLS264O, December 1995, revised July 2003; the copy on Adafruit's file server that Adafruit links from product 1787 (1,348,098 bytes; OpenKnowledgeCore sources.yaml id ti-sn74ahct125-datasheet). Read: page 1 (features, description, ordering table, 14-pin layout), page 2 (function table, logic diagram), page 3 (absolute maximum ratings, recommended operating conditions). Figures are the SN74AHCT125 column; the SN54AHCT125 is the same data sheet's military-temperature part and is not this entry. TODO(source): the electrical and switching characteristics (pages 4 and 5: output voltages at load, input current, supply current, propagation delays) were not read out into this entry. TODO(source): package outlines and dimensions; pages 12 to 15 and 17 to 23 of the file are drawings with no text layer and were not read. TODO(source): which package Adafruit product 1787 ships; Adafruit's product page is not archived, and the data sheet lists seven SN74AHCT125 packages. The QFN (RGY) package has a different layout on page 1 that the text extraction did not give cleanly, so only the 14-pin layout is recorded."
+  },
+  "attributes": {
+    "function": "quadruple bus buffer gate, 3-state outputs",
+    "gates": 4,
+    "inputs": "TTL-voltage compatible",
+    "output_enable": "active low, one per gate; the data sheet says to tie OE to VCC through a pullup resistor to keep the output high-impedance during power up or power down",
+    "packages_listed": {
+      "sn74ahct125": [
+        "QFN - RGY",
+        "PDIP - N",
+        "SOIC - D",
+        "SOP - NS",
+        "SSOP - DB",
+        "TSSOP - PW",
+        "TVSOP - DGV"
+      ],
+      "source": {
+        "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1",
+        "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+        "retrieved": "2026-12-15",
+        "note": "Ordering information table, the -40 to 85 degree C rows."
+      }
+    },
+    "pinout_14pin": {
+      "packages": [
+        "D",
+        "DB",
+        "DGV",
+        "N",
+        "NS",
+        "PW"
+      ],
+      "pins": [
+        {
+          "pin": 1,
+          "name": "1OE"
+        },
+        {
+          "pin": 2,
+          "name": "1A"
+        },
+        {
+          "pin": 3,
+          "name": "1Y"
+        },
+        {
+          "pin": 4,
+          "name": "2OE"
+        },
+        {
+          "pin": 5,
+          "name": "2A"
+        },
+        {
+          "pin": 6,
+          "name": "2Y"
+        },
+        {
+          "pin": 7,
+          "name": "GND"
+        },
+        {
+          "pin": 8,
+          "name": "3Y"
+        },
+        {
+          "pin": 9,
+          "name": "3A"
+        },
+        {
+          "pin": 10,
+          "name": "3OE"
+        },
+        {
+          "pin": 11,
+          "name": "4Y"
+        },
+        {
+          "pin": 12,
+          "name": "4A"
+        },
+        {
+          "pin": 13,
+          "name": "4OE"
+        },
+        {
+          "pin": 14,
+          "name": "VCC"
+        }
+      ],
+      "source": {
+        "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1",
+        "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+        "retrieved": "2026-12-15",
+        "note": "Top-view layout headed 'SN74AHCT125 . . . D, DB, DGV, N, NS, OR PW PACKAGE'. The logic diagram on page 2 gives the same numbers for pins 1 to 6 and 8 to 13."
+      }
+    },
+    "function_table": {
+      "rows": [
+        {
+          "oe": "L",
+          "a": "H",
+          "y": "H"
+        },
+        {
+          "oe": "L",
+          "a": "L",
+          "y": "L"
+        },
+        {
+          "oe": "H",
+          "a": "X",
+          "y": "Z"
+        }
+      ],
+      "source": {
+        "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=2",
+        "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+        "retrieved": "2026-12-15",
+        "note": "Function table (each buffer). Z is high impedance, X is either level."
+      }
+    },
+    "recommended_operating_conditions": {
+      "vcc_min_v": 4.5,
+      "vcc_max_v": 5.5,
+      "vih_min_v": 2,
+      "vil_max_v": 0.8,
+      "vi_min_v": 0,
+      "vi_max_v": 5.5,
+      "vo_min_v": 0,
+      "vo_max": "VCC",
+      "ioh_max_ma": -8,
+      "iol_max_ma": 8,
+      "input_transition_max_ns_per_v": 20,
+      "ta_min_c": -40,
+      "ta_max_c": 85,
+      "source": {
+        "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=3",
+        "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+        "retrieved": "2026-12-15",
+        "note": "Recommended operating conditions, the SN74AHCT125 column."
+      }
+    },
+    "absolute_maximum_ratings": {
+      "vcc_min_v": -0.5,
+      "vcc_max_v": 7,
+      "vi_min_v": -0.5,
+      "vi_max_v": 7,
+      "vo_min_v": -0.5,
+      "vo_max": "VCC + 0.5 V",
+      "input_clamp_current_ma": -20,
+      "output_clamp_current_ma": 20,
+      "continuous_output_current_ma": 25,
+      "continuous_current_through_vcc_or_gnd_ma": 50,
+      "storage_min_c": -65,
+      "storage_max_c": 150,
+      "source": {
+        "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=3",
+        "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+        "retrieved": "2026-12-15",
+        "note": "Absolute maximum ratings: stress ratings only, not operating conditions. The output clamp, continuous output and VCC or GND currents are printed with a plus-or-minus sign. The input and output voltage rows carry the data sheet's Note 1, which was not read out."
+      }
+    }
+  }
+}

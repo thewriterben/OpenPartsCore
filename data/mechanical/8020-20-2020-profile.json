@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "id": "mechanical/8020-20-2020-profile",
+  "namespace": "mechanical",
+  "name": "20-2020 20mm X 20mm T-Slotted Profile - Four Open T-Slots (80/20)",
+  "description": "Metric 20 series square aluminium T-slot profile, 20 mm by 20 mm, with four open T-slots, one on each face. Stock sold by the millimetre: the length of a piece belongs to the order or to the project that uses it, not to this entry.",
+  "source": {
+    "citation": "vault:sha256:cde2a6f595f4dafa666a42697f8ff7708cdfb2fbcaae160b06cfd54c44654e76",
+    "url": "https://8020.net/20-2020.html",
+    "retrieved": "2026-12-15",
+    "note": "80/20's product page for part 20-2020. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id 8020-20-2020-page, 468,081 bytes); every figure here was read from that copy. The page prints the maximum length as '238.188976' inches; max_length_mm is that figure times 25.4, which is 6050 mm to within 0.00001 mm. The weight is printed '0.0247 per inch' under 'Weight lbs'. 'Surface Area 1.591 Sq cm' is the page's own label and unit. The modulus of elasticity is printed '68.947.6 N / Sq mm', with two decimal points; it is kept as printed and not corrected. Drop lock is printed '2°'. TODO(source): the T-slot's opening and inside dimensions, the centre bore, corner radius and straightness or cut tolerances; the page's table gives none of them and no 80/20 drawing was archived. No envelope_mm: stock has no length of its own. The validator wants all three axes, and a made-up third would be an invented dimension, so the cross-section is in attributes.section."
+  },
+  "attributes": {
+    "maker_part_number": "20-2020",
+    "series": "20 Series",
+    "section": {
+      "x_mm": 20,
+      "y_mm": 20,
+      "t_slots": 4,
+      "t_slot_form": "open, one on each 20 mm face"
+    },
+    "material": "Aluminum",
+    "grade": "6063-T6",
+    "finish": "Anodize",
+    "color": "Clear",
+    "esd_safe": true,
+    "drop_lock_deg": 2,
+    "max_length_mm": 6050.0,
+    "stock_lengths_mm": [
+      500,
+      1000,
+      1500,
+      2000
+    ],
+    "custom_length": true,
+    "mass_lb_per_in": 0.0247,
+    "moment_of_inertia_ix_cm4": 0.6826,
+    "moment_of_inertia_iy_cm4": 0.6826,
+    "surface_area_cm2_as_labelled": 1.591,
+    "yield_strength_n_per_mm2": 172.37,
+    "modulus_of_elasticity_as_printed": "68.947.6 N / Sq mm",
+    "fastener_fit_as_printed": "The 20-2020 profile is compatible with all 20 series fasteners."
+  }
+}

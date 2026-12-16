@@ -5764,6 +5764,43 @@ export const PARTS: readonly Part[] = Object.freeze([
   },
   {
     "schema_version": 1,
+    "id": "electronic/adafruit-276-supply-5v-2a",
+    "namespace": "electronic",
+    "name": "5V 2A (2000mA) switching power supply - UL Listed (Adafruit 276)",
+    "description": "Mains wall supply with a regulated 5 V output at up to 2 A on a 5.5 mm outside, 2.1 mm inside barrel plug, positive tip, and a US 2-prong mains plug.",
+    "source": {
+      "citation": "vault:sha256:ed7e77248b8ff38ea1627baa4d75f7f1b440b12d533180f2e202fce1f3fb1438",
+      "url": "https://www.adafruit.com/product/276",
+      "retrieved": "2026-12-15",
+      "note": "Adafruit's product page for product 276. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id adafruit-276-supply-page, 84,910 bytes); every figure here was read from that copy. The page states the input twice and the two differ: '110 or 240 input' in the description and 'Input: 110V-220V AC' under Technical Details; both are kept as printed. The cable length is printed '1.83/72in (5')'; cable_length_mm is the 72 in figure times 25.4. TODO(source): no data sheet is linked from the page, so ripple, regulation, efficiency, input frequency and current, and the maker and model of the supply are not recorded. TODO(source): the size of the supply's body; the page gives none. TODO(source): the certificates behind 'FCC/CE certified and UL listed'; the claim is the page's, and no file number was read."
+    },
+    "attributes": {
+      "output_v": 5,
+      "output_max_a": 2,
+      "output_as_printed": [
+        "clean regulated 5V output at up to 2000mA",
+        "Output: ~5V DC up to 2A"
+      ],
+      "input_as_printed": [
+        "110 or 240 input",
+        "Input: 110V-220V AC"
+      ],
+      "mains_plug": "US 2-prong",
+      "dc_plug": {
+        "type": "coaxial barrel",
+        "outer_diameter_mm": 5.5,
+        "inner_diameter_mm": 2.1,
+        "polarity": "positive tip"
+      },
+      "cable_length_mm": 1828.8,
+      "cable_diameter_mm": 3.5,
+      "cable_conductor": "22AWG",
+      "mass_g": 76.0,
+      "approvals_as_printed": "FCC/CE certified and UL listed"
+    }
+  },
+  {
+    "schema_version": 1,
     "id": "electronic/adafruit-2862-neopixel-ring-24-rgbw",
     "namespace": "electronic",
     "name": "Adafruit NeoPixel Ring, 24 RGBW LEDs, natural white (product 2862)",
@@ -6966,6 +7003,182 @@ export const PARTS: readonly Part[] = Object.freeze([
   },
   {
     "schema_version": 1,
+    "id": "electronic/sn74ahct125",
+    "namespace": "electronic",
+    "name": "SN74AHCT125 quadruple bus buffer gate with 3-state outputs (Texas Instruments)",
+    "description": "Four independent line drivers with 3-state outputs. Each output is disabled when its output-enable (OE) input is high; when OE is low the gate passes its A input to its Y output. Inputs are TTL-voltage compatible, which is why a 5 V supplied gate is used to raise a 3.3 V logic signal to 5 V. The chip, not a seller's listing: which package a given listing ships is that listing's fact.",
+    "source": {
+      "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1",
+      "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+      "retrieved": "2026-12-15",
+      "note": "Texas Instruments data sheet 'SN54AHCT125, SN74AHCT125 quadruple bus buffer gates with 3-state outputs', SCLS264O, December 1995, revised July 2003; the copy on Adafruit's file server that Adafruit links from product 1787 (1,348,098 bytes; OpenKnowledgeCore sources.yaml id ti-sn74ahct125-datasheet). Read: page 1 (features, description, ordering table, 14-pin layout), page 2 (function table, logic diagram), page 3 (absolute maximum ratings, recommended operating conditions). Figures are the SN74AHCT125 column; the SN54AHCT125 is the same data sheet's military-temperature part and is not this entry. TODO(source): the electrical and switching characteristics (pages 4 and 5: output voltages at load, input current, supply current, propagation delays) were not read out into this entry. TODO(source): package outlines and dimensions; pages 12 to 15 and 17 to 23 of the file are drawings with no text layer and were not read. TODO(source): which package Adafruit product 1787 ships; Adafruit's product page is not archived, and the data sheet lists seven SN74AHCT125 packages. The QFN (RGY) package has a different layout on page 1 that the text extraction did not give cleanly, so only the 14-pin layout is recorded."
+    },
+    "attributes": {
+      "function": "quadruple bus buffer gate, 3-state outputs",
+      "gates": 4,
+      "inputs": "TTL-voltage compatible",
+      "output_enable": "active low, one per gate; the data sheet says to tie OE to VCC through a pullup resistor to keep the output high-impedance during power up or power down",
+      "packages_listed": {
+        "sn74ahct125": [
+          "QFN - RGY",
+          "PDIP - N",
+          "SOIC - D",
+          "SOP - NS",
+          "SSOP - DB",
+          "TSSOP - PW",
+          "TVSOP - DGV"
+        ],
+        "source": {
+          "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1",
+          "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+          "retrieved": "2026-12-15",
+          "note": "Ordering information table, the -40 to 85 degree C rows."
+        }
+      },
+      "pinout_14pin": {
+        "packages": [
+          "D",
+          "DB",
+          "DGV",
+          "N",
+          "NS",
+          "PW"
+        ],
+        "pins": [
+          {
+            "pin": 1,
+            "name": "1OE"
+          },
+          {
+            "pin": 2,
+            "name": "1A"
+          },
+          {
+            "pin": 3,
+            "name": "1Y"
+          },
+          {
+            "pin": 4,
+            "name": "2OE"
+          },
+          {
+            "pin": 5,
+            "name": "2A"
+          },
+          {
+            "pin": 6,
+            "name": "2Y"
+          },
+          {
+            "pin": 7,
+            "name": "GND"
+          },
+          {
+            "pin": 8,
+            "name": "3Y"
+          },
+          {
+            "pin": 9,
+            "name": "3A"
+          },
+          {
+            "pin": 10,
+            "name": "3OE"
+          },
+          {
+            "pin": 11,
+            "name": "4Y"
+          },
+          {
+            "pin": 12,
+            "name": "4A"
+          },
+          {
+            "pin": 13,
+            "name": "4OE"
+          },
+          {
+            "pin": 14,
+            "name": "VCC"
+          }
+        ],
+        "source": {
+          "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1",
+          "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+          "retrieved": "2026-12-15",
+          "note": "Top-view layout headed 'SN74AHCT125 . . . D, DB, DGV, N, NS, OR PW PACKAGE'. The logic diagram on page 2 gives the same numbers for pins 1 to 6 and 8 to 13."
+        }
+      },
+      "function_table": {
+        "rows": [
+          {
+            "oe": "L",
+            "a": "H",
+            "y": "H"
+          },
+          {
+            "oe": "L",
+            "a": "L",
+            "y": "L"
+          },
+          {
+            "oe": "H",
+            "a": "X",
+            "y": "Z"
+          }
+        ],
+        "source": {
+          "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=2",
+          "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+          "retrieved": "2026-12-15",
+          "note": "Function table (each buffer). Z is high impedance, X is either level."
+        }
+      },
+      "recommended_operating_conditions": {
+        "vcc_min_v": 4.5,
+        "vcc_max_v": 5.5,
+        "vih_min_v": 2,
+        "vil_max_v": 0.8,
+        "vi_min_v": 0,
+        "vi_max_v": 5.5,
+        "vo_min_v": 0,
+        "vo_max": "VCC",
+        "ioh_max_ma": -8,
+        "iol_max_ma": 8,
+        "input_transition_max_ns_per_v": 20,
+        "ta_min_c": -40,
+        "ta_max_c": 85,
+        "source": {
+          "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=3",
+          "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+          "retrieved": "2026-12-15",
+          "note": "Recommended operating conditions, the SN74AHCT125 column."
+        }
+      },
+      "absolute_maximum_ratings": {
+        "vcc_min_v": -0.5,
+        "vcc_max_v": 7,
+        "vi_min_v": -0.5,
+        "vi_max_v": 7,
+        "vo_min_v": -0.5,
+        "vo_max": "VCC + 0.5 V",
+        "input_clamp_current_ma": -20,
+        "output_clamp_current_ma": 20,
+        "continuous_output_current_ma": 25,
+        "continuous_current_through_vcc_or_gnd_ma": 50,
+        "storage_min_c": -65,
+        "storage_max_c": 150,
+        "source": {
+          "citation": "vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=3",
+          "url": "https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf",
+          "retrieved": "2026-12-15",
+          "note": "Absolute maximum ratings: stress ratings only, not operating conditions. The output clamp, continuous output and VCC or GND currents are printed with a plus-or-minus sign. The input and output voltage rows carry the data sheet's Note 1, which was not read out."
+        }
+      }
+    }
+  },
+  {
+    "schema_version": 1,
     "id": "electronic/sparkfun-15440-bme280-qwiic",
     "namespace": "electronic",
     "name": "SparkFun Atmospheric Sensor Breakout, BME280, Qwiic (SEN-15440)",
@@ -7817,6 +8030,142 @@ export const PARTS: readonly Part[] = Object.freeze([
     },
     "links": {
       "datasheet": "https://assets.spoolscout.com/tds-sds/creality/tds/creality-pla-hyper-tds-v1.0-2024-06.pdf"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "mechanical/8020-20-2020-profile",
+    "namespace": "mechanical",
+    "name": "20-2020 20mm X 20mm T-Slotted Profile - Four Open T-Slots (80/20)",
+    "description": "Metric 20 series square aluminium T-slot profile, 20 mm by 20 mm, with four open T-slots, one on each face. Stock sold by the millimetre: the length of a piece belongs to the order or to the project that uses it, not to this entry.",
+    "source": {
+      "citation": "vault:sha256:cde2a6f595f4dafa666a42697f8ff7708cdfb2fbcaae160b06cfd54c44654e76",
+      "url": "https://8020.net/20-2020.html",
+      "retrieved": "2026-12-15",
+      "note": "80/20's product page for part 20-2020. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id 8020-20-2020-page, 468,081 bytes); every figure here was read from that copy. The page prints the maximum length as '238.188976' inches; max_length_mm is that figure times 25.4, which is 6050 mm to within 0.00001 mm. The weight is printed '0.0247 per inch' under 'Weight lbs'. 'Surface Area 1.591 Sq cm' is the page's own label and unit. The modulus of elasticity is printed '68.947.6 N / Sq mm', with two decimal points; it is kept as printed and not corrected. Drop lock is printed '2°'. TODO(source): the T-slot's opening and inside dimensions, the centre bore, corner radius and straightness or cut tolerances; the page's table gives none of them and no 80/20 drawing was archived. No envelope_mm: stock has no length of its own. The validator wants all three axes, and a made-up third would be an invented dimension, so the cross-section is in attributes.section."
+    },
+    "attributes": {
+      "maker_part_number": "20-2020",
+      "series": "20 Series",
+      "section": {
+        "x_mm": 20,
+        "y_mm": 20,
+        "t_slots": 4,
+        "t_slot_form": "open, one on each 20 mm face"
+      },
+      "material": "Aluminum",
+      "grade": "6063-T6",
+      "finish": "Anodize",
+      "color": "Clear",
+      "esd_safe": true,
+      "drop_lock_deg": 2,
+      "max_length_mm": 6050.0,
+      "stock_lengths_mm": [
+        500,
+        1000,
+        1500,
+        2000
+      ],
+      "custom_length": true,
+      "mass_lb_per_in": 0.0247,
+      "moment_of_inertia_ix_cm4": 0.6826,
+      "moment_of_inertia_iy_cm4": 0.6826,
+      "surface_area_cm2_as_labelled": 1.591,
+      "yield_strength_n_per_mm2": 172.37,
+      "modulus_of_elasticity_as_printed": "68.947.6 N / Sq mm",
+      "fastener_fit_as_printed": "The 20-2020 profile is compatible with all 20 series fasteners."
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "mechanical/8020-75-3581-bolt-assembly-m5x8",
+    "namespace": "mechanical",
+    "name": "75-3581 Bolt Assembly: M5 x 8.00mm Black BHSCS with Slide-In Economy T-Nut Block - Bright Zinc (80/20)",
+    "description": "A fastener sold as a pair: one M5 by 8 mm button head socket cap screw and one M5 slide-in economy T-nut block. One assembly makes one bolted point in a T-slot.",
+    "source": {
+      "citation": "vault:sha256:3bd52689b01b24637d649ed75806af31c3949f7fba2aef556f46bb71bcc86dfe",
+      "url": "https://8020.net/75-3581.html",
+      "retrieved": "2026-12-15",
+      "note": "80/20's product page for part 75-3581. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id 8020-75-3581-page, 364,237 bytes); every figure here was read from that copy. The page lists what the assembly is made of: 11-5308 'M5 x 8.00mm Button Head Socket Cap Screw (BHSCS)', quantity 1, and 14122 'M5 Slide-in Economy T-Nut Block', quantity 1. The weight is printed '0.010000' with no unit. The Series and Color rows of this copy read 'No'. TODO(source): which profile series the T-nut fits. This copy of the page does not say; '20 Series' appears on it only in the names of related products. The profile's own page says 20-2020 takes 'all 20 series fasteners', which does not by itself place this part in that series. TODO(source): the screw's thread pitch, drive size, head diameter and height, strength class and material; the T-nut's size and material; which of 'Black' and 'Bright Zinc' in the title is the finish of which piece; the unit of the weight."
+    },
+    "attributes": {
+      "maker_part_number": "75-3581",
+      "components": [
+        {
+          "maker_part_number": "11-5308",
+          "description": "M5 x 8.00mm Button Head Socket Cap Screw (BHSCS)",
+          "quantity": 1
+        },
+        {
+          "maker_part_number": "14122",
+          "description": "M5 Slide-in Economy T-Nut Block",
+          "quantity": 1
+        }
+      ],
+      "thread": "M5",
+      "screw_length_mm": 8.0,
+      "screw_head": "button head socket cap",
+      "nut_form": "slide-in economy T-nut block",
+      "esd_safe": true,
+      "weight_as_printed": "0.010000",
+      "fits_profile_series": "TODO(source)"
+    }
+  },
+  {
+    "schema_version": 1,
+    "id": "mechanical/waveshare-18154-lens-25mm-c-mount",
+    "namespace": "mechanical",
+    "name": "25mm Telephoto Lens for Pi, C-mount (Waveshare SKU 18154)",
+    "description": "Fixed focal length 25 mm C-mount lens with a manual aperture, for a 2/3 inch image format. Waveshare lists it for the Raspberry Pi High Quality Camera, which needs its C-CS adapter fitted to take it.",
+    "source": {
+      "citation": "vault:sha256:a09c5599d8b0f6fadb6278c71e374a50138aed9d033e43edd4d3f768ff73c572",
+      "url": "https://www.waveshare.com/25mm-telephoto-lens-for-pi.htm",
+      "retrieved": "2026-12-15",
+      "note": "Waveshare's product page 'Quality Industrial Telephoto Lens, 25mm Focal Length, Multi Field Angle, C-mount, Compatible with Raspberry Pi High Quality Camera', SKU 18154, part number '25mm Telephoto Lens for Pi'. The page changes between requests, so the vault hash is of the one copy archived on 2026-12-15 (OpenKnowledgeCore sources.yaml id waveshare-25mm-lens-page, 209,147 bytes); every figure here was read from that copy. The figures are the '25mm Telephoto' column of the page's six-lens comparison table; the Mount and Back focus cells span the 16mm, 25mm, 35mm and 8-50mm columns. Optical length is printed '-' for this lens. M.O.D. is printed '0.25m' and Weight '82g'. TODO(source): the page's comparison table gives no sensor-side thread size, filter thread, focus mechanism or lens drawing, and no figure for the Raspberry Pi High Quality Camera's own sensor format, so the angle of view on that camera is not recorded. First lens in the registry: it is under mechanical/ because the namespace list is closed at four and a passive threaded part is nearest to mechanical; README's row for mechanical does not name optics."
+    },
+    "attributes": {
+      "focal_length_mm": 25,
+      "aperture_as_printed": "F1.4-16",
+      "f_number_min": 1.4,
+      "f_number_max": 16,
+      "aperture_operation": "Manual aperture adjustment",
+      "image_format": "2/3 inch",
+      "mount": "C-mount",
+      "back_focus_mm": 17.53,
+      "angle_of_view": [
+        {
+          "image_format": "2/3 inch",
+          "horizontal_deg": 20.2,
+          "vertical_deg": 15.1
+        },
+        {
+          "image_format": "1/1.8 inch",
+          "horizontal_deg": 16.5,
+          "vertical_deg": 12.4
+        },
+        {
+          "image_format": "1/2 inch",
+          "horizontal_deg": 14.5,
+          "vertical_deg": 10.5
+        }
+      ],
+      "distortion_percent": 0.05,
+      "minimum_object_distance_mm": 250,
+      "body_diameter_mm": 34.0,
+      "body_length_mm": 34.0,
+      "mass_g": 82,
+      "fits": "Raspberry Pi High Quality Camera with its C-CS adapter fitted, as the page says: 'C-CS adapter required'"
+    },
+    "envelope_mm": {
+      "x": 34.0,
+      "y": 34.0,
+      "z": 34.0,
+      "source": {
+        "citation": "vault:sha256:a09c5599d8b0f6fadb6278c71e374a50138aed9d033e43edd4d3f768ff73c572",
+        "url": "https://www.waveshare.com/25mm-telephoto-lens-for-pi.htm",
+        "retrieved": "2026-12-15",
+        "note": "Printed 'Dimensions: Φ34.00 × 34.00mm' in the 25mm Telephoto column of the page's comparison table: a 34 mm diameter by 34 mm long cylinder, so its bounding box. The page does not say whether the length counts the mount thread or at what focus setting it was taken, and gives no tolerance."
+      }
     }
   }
 ] as readonly Part[]);
