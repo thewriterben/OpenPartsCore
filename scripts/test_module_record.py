@@ -817,5 +817,46 @@ class Bindings(unittest.TestCase):
         self.assertIn("module?: PartModule;", header)
 
 
+def namespace_disagreements(emitters, namespaces):
+    """Where an emitter's namespace list differs from the validator's, as messages.
+
+    `emitters` maps a file's name to the list it walks. The order of a list is
+    the emitter's own (it decides the order of the generated file) and is not
+    a difference."""
+    found = []
+    for name, listed in emitters.items():
+        if len(set(listed)) != len(listed):
+            found.append(f"{name}: a namespace is listed twice: {list(listed)}")
+        if set(listed) != set(namespaces):
+            found.append(f"{name}: lists {sorted(set(listed))}, validate.NAMESPACES is {sorted(namespaces)}")
+    return found
+
+
+class EmittersAndValidatorAgree(unittest.TestCase):
+    """Each emitter walks data/ by its own copy of the namespace list. When the
+    validator gains a namespace and an emitter does not, that folder's records
+    are left out of the binding, and `--check` still passes: it compares the
+    emitter's output with the committed binding, which lacks them too."""
+
+    def test_the_emitters_list_the_validators_namespaces(self):
+        emitters = {"scripts/emit_rust.py": emit_rust.NAMESPACES, "scripts/emit_ts.py": emit_ts.NAMESPACES}
+        self.assertEqual(namespace_disagreements(emitters, validate.NAMESPACES), [])
+
+    def test_each_difference_is_named(self):
+        four = ("boards", "electronic", "mechanical", "material")
+        cases = (("a namespace the emitter lacks", four[:3], "lists ['boards', 'electronic', 'mechanical'],"),
+                 ("a namespace the validator lacks", four + ("optical",), "'optical'], validate.NAMESPACES is"),
+                 ("a namespace written twice", four + ("boards",), "listed twice"))
+        for label, listed, expected in cases:
+            with self.subTest(label):
+                found = namespace_disagreements({"scripts/emit_ts.py": listed}, set(four))
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("scripts/emit_ts.py: ", found[0])
+                self.assertIn(expected, found[0])
+
+    def test_order_is_not_a_difference(self):
+        self.assertEqual(namespace_disagreements({"x": ("material", "boards")}, {"boards", "material"}), [])
+
+
 if __name__ == "__main__":
     unittest.main()
