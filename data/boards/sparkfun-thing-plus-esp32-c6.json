@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/sparkfun-thing-plus-esp32-c6",
   "namespace": "boards",
   "name": "sparkfun-thing-plus-esp32-c6",
@@ -35,5 +35,19 @@
     "ecosystem": "Thing Plus",
     "transport": "serial"
   },
-  "links": {}
+  "links": {},
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:sparkfun_esp32c6_thing_plus",
+        "name": "SparkFun ESP32-C6 Thing Plus"
+      }
+    ]
+  }
 }

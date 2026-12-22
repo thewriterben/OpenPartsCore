@@ -153,9 +153,20 @@ pub struct Part {
     /// canonical JSON, verbatim. `Some` exactly when `part_kind` is
     /// `Some(PartKind::Module)`.
     pub module_json: Option<&'static str>,
+    /// The Arduino ids of a board (ADR-0011) as canonical JSON, verbatim.
+    /// `None` means no id is known. Where `boards` holds more than one, the
+    /// record does not say which is right: ask, never take the first.
+    pub arduino_json: Option<&'static str>,
 }
 
 '''
+
+
+def rust_json(block) -> str:
+    """An optional block as canonical JSON in an `Option<&'static str>`."""
+    if block is None:
+        return "None"
+    return "Some(%s)" % rust_str(json.dumps(block, sort_keys=True, separators=(",", ":")))
 
 
 def rust_variant(value: str) -> str:
@@ -244,11 +255,8 @@ def render_part(entry: dict) -> str:
 
     part_kind = entry.get("part_kind")
     part_kind_rs = "None" if part_kind is None else f"Some(PartKind::{rust_variant(part_kind)})"
-    module = entry.get("module")
-    module_rs = (
-        "None" if module is None
-        else "Some(%s)" % rust_str(json.dumps(module, sort_keys=True, separators=(",", ":")))
-    )
+    module_rs = rust_json(entry.get("module"))
+    arduino_rs = rust_json(entry.get("arduino"))
 
     namespace = entry["namespace"].capitalize()
     return (
@@ -264,6 +272,7 @@ def render_part(entry: dict) -> str:
         f"        attributes_json: {rust_str(attributes_json)},\n"
         f"        part_kind: {part_kind_rs},\n"
         f"        module_json: {module_rs},\n"
+        f"        arduino_json: {arduino_rs},\n"
         "    },\n"
     )
 

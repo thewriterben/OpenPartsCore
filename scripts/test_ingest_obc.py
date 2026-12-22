@@ -112,7 +112,7 @@ class WriteEntry(unittest.TestCase):
         """A wrong version is the validator's to report. Rewriting it to 0 under a
         module block replaced that report with a different one."""
         cite = "repo:o/r@" + "a" * 40 + ":registry/registry.json"
-        for odd in (True, "1", 1.0, 2):
+        for odd in (True, "1", 1.0, 99):
             with self.subTest(odd=odd):
                 raised = dict(self.entry(cite), schema_version=odd, part_kind="module",
                               module={"placeholder": "describes no real part"})
@@ -122,6 +122,20 @@ class WriteEntry(unittest.TestCase):
                 self.assertEqual(after["schema_version"], odd)
                 self.assertIs(type(after["schema_version"]), type(odd))
                 self.assertEqual(after["module"], raised["module"])
+
+    def test_a_reingest_keeps_the_arduino_ids_and_version_2(self):
+        """The ids come from a core's board list, not from registry.json (ADR-0011).
+        An empty block is wrong, and is the validator's to report."""
+        cite = "repo:o/r@" + "a" * 40 + ":registry/registry.json"
+        for block in ({"placeholder": "describes no real board"}, {}):
+            with self.subTest(block=block):
+                raised = dict(self.entry(cite), schema_version=2, arduino=block)
+                self.path.write_text(json.dumps(raised, indent=2) + "\n", encoding="utf-8")
+                ingest_obc.write_entry(self.path, self.entry(cite, vid=9))
+                after = json.loads(self.path.read_text())
+                self.assertEqual(after["arduino"], block)
+                self.assertEqual(after["schema_version"], 2)
+                self.assertEqual(after["attributes"]["usb_ids"][0]["vid"], 9)
 
     def test_a_reingest_keeps_an_empty_module_block(self):
         """`module: {}` is invalid, and says so. Dropping it and keeping part_kind

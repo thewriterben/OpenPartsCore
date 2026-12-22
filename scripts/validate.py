@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Validate all entries in data/ against the structural rules of schema versions 0 and 1.
+"""Validate all entries in data/ against the structural rules of schema versions 0 to 2.
 
 The structural rules are stdlib only: required fields, id/namespace agreement,
 citation presence, and the unit-suffix convention for length. The JSON Schema in
 schema/ remains the authoritative definition for tooling that can consume it.
 
-Schema versions (ADR-0010): an entry says which version it is written to and is
+Schema versions (ADR-0010, ADR-0011): an entry says which version it is written to and is
 judged by that version's rules alone. Version 1 is version 0 plus the module
 record: a part-level `part_kind` with a `module` block, the feature kind
-`mounting_hole`, and a bounded id. A version 0 entry may carry none of them, and
-a version this file does not know is refused rather than guessed at.
+`mounting_hole`, and a bounded id. Version 2 is version 1 plus the `arduino`
+block of a `boards` record: the board's Arduino ids. An entry may carry nothing a
+later version added, and a version this file does not know is refused rather than
+guessed at.
 
 Namespace schemas (ADR-0007): when schema/<namespace>.schema.json exists, every
 entry's `attributes` is validated against it with the jsonschema package. Only
@@ -27,13 +29,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAMESPACES = {"boards", "electronic", "mechanical", "material"}
 ID_RE = re.compile(r"^(boards|electronic|mechanical|material)/[a-z0-9][a-z0-9._-]*$")
-SCHEMA_VERSIONS = (0, 1)
+SCHEMA_VERSIONS = (0, 1, 2)
 TOP_LEVEL_KEYS = {"schema_version", "id", "namespace", "name", "description",
                   "source", "attributes", "envelope_mm", "features", "links"}
 # What version 1 adds at the top level (ADR-0010). A version 0 entry carrying
 # either is refused: an old reader would drop the key and take a module for a
 # bare part.
 V1_TOP_LEVEL_KEYS = {"part_kind", "module"}
+# What version 2 adds at the top level (ADR-0011), refused below it likewise.
+V2_TOP_LEVEL_KEYS = {"arduino"}
 # Version 1 ids are bounded, and bounded the way OpenBuildCore's project schema
 # version 1 bounds a part reference (its V1_PATTERNS["part_id"]), so every
 # version 1 record can be named from a version 1 project. A copy, held by hand:
@@ -69,6 +73,19 @@ PASSIVE_FUNCTIONS = ("ground", "no_connect")
 # safety limit and comes from no standard.
 MAX_DOMAIN_V = 1000
 MAX_CHIPS, MAX_DOMAINS, MAX_PINS, MAX_PIN_FUNCTIONS, MAX_I2C_ADDRESSES = 8, 8, 256, 4, 16
+# --- the arduino block (ADR-0011) ----------------------------------------------
+# What `arduino-cli --fqbn` takes, without board options: vendor:architecture:board.
+# The three pieces and the version are copies, held by hand, of what the build
+# planner in Accelerapp accepts (firmware/build_plan.py: _CORE_NAME, _BOARD_NAME,
+# _VERSION), so an id recorded here is one the planner can be given.
+ARDUINO_ID_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}:[a-z0-9][a-z0-9_-]{0,31}:[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+CORE_VERSION_RE = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,6}){1,3}")
+# One line with no space around it. The space is written out: a class such as
+# "whitespace" holds different characters in Python and in JavaScript, and the
+# schema carries this same pattern.
+LINE_RE = re.compile(r"[^ \x00-\x1f\x7f](?:[^\x00-\x1f\x7f]{0,198}[^ \x00-\x1f\x7f])?")
+MAX_ARDUINO_BOARDS = 16
+
 TODO_SOURCE_RE = re.compile(r"TODO\(source\)(: \S[^\r\n]*)?")
 # The largest integer every consumer reads the same: past it a JavaScript
 # reader rounds and a Rust f64 does too.
@@ -412,6 +429,21 @@ def _sized_list(v, lo, hi) -> bool:
     return isinstance(v, list) and lo <= len(v) <= hi
 
 
+def check_own_source(block, where) -> list[str]:
+    """The source a block carries for itself (ADR-0006): the entry-level one does not cover it."""
+    src = block["source"]
+    if not isinstance(src, dict):
+        return [f"{where}.source must be an object"]
+    errs = []
+    if not isinstance(src.get("citation"), str) or not src["citation"].strip():
+        errs.append(f"{where} has no citation of its own - the entry-level source does not cover it")
+    errs.extend(_closed(src, ("citation", "url", "retrieved", "note"), f"{where}.source"))
+    for k in ("url", "retrieved", "note"):
+        if k in src and not isinstance(src[k], str):
+            errs.append(f"{where}.source.{k} must be a string")
+    return errs
+
+
 def check_module(mod) -> list[str]:
     """The `module` block of a version 1 record whose part_kind is "module".
 
@@ -432,17 +464,8 @@ def check_module(mod) -> list[str]:
 
     # Its own source (ADR-0006): the pin table never comes from the document
     # the entry-level citation names.
-    src = mod.get("source")
     if "source" in mod:
-        if not isinstance(src, dict):
-            errs.append("module.source must be an object")
-        else:
-            if not isinstance(src.get("citation"), str) or not src["citation"].strip():
-                errs.append("module has no citation of its own - the entry-level source does not cover it")
-            errs.extend(_closed(src, ("citation", "url", "retrieved", "note"), "module.source"))
-            for k in ("url", "retrieved", "note"):
-                if k in src and not isinstance(src[k], str):
-                    errs.append(f"module.source.{k} must be a string")
+        errs.extend(check_own_source(mod, "module"))
 
     # Checked on every run, strict or not: this is the one place a marker is
     # allowed to stand in for a citation, so its two shapes are the whole rule.
@@ -560,6 +583,65 @@ def check_module(mod) -> list[str]:
 
 
 # --- reading a file ------------------------------------------------------------
+
+def check_arduino(block) -> list[str]:
+    """The `arduino` block of a version 2 board record (ADR-0011).
+
+    The ids one Arduino core's board list gives this very board. More than one
+    means the board is sold in variants the record does not tell apart, so each
+    then says what sets it apart, and none is marked as the usual one: whoever
+    reads the list has to ask which board is on the bench.
+    """
+    if not isinstance(block, dict):
+        return ["arduino must be an object"]
+    errs = _closed(block, ("source", "core_version", "boards"), "arduino")
+    for field in ("source", "core_version", "boards"):
+        if field not in block:
+            errs.append(f"arduino.{field} is missing")
+    if "source" in block:
+        errs.extend(check_own_source(block, "arduino"))
+    if "core_version" in block:
+        v = block["core_version"]
+        if not isinstance(v, str) or not CORE_VERSION_RE.fullmatch(v):
+            errs.append("arduino.core_version must be a version string of two to four numbers, like \"4.0.0\"")
+    if "boards" not in block:
+        return errs
+    boards = block["boards"]
+    if not _sized_list(boards, 1, MAX_ARDUINO_BOARDS):
+        errs.append(f"arduino.boards must be a list of 1 to {MAX_ARDUINO_BOARDS} - "
+                    "leave the arduino block out when no id is known")
+        return errs
+    ids, differences = [], []
+    for i, b in enumerate(boards):
+        where = f"arduino.boards[{i}]"
+        if not isinstance(b, dict):
+            errs.append(f"{where} must be an object")
+            continue
+        errs.extend(_closed(b, ("id", "name", "told_apart_by"), where))
+        if isinstance(b.get("id"), str) and ARDUINO_ID_RE.fullmatch(b["id"]):
+            ids.append(b["id"])
+        else:
+            errs.append(f"{where}.id must be vendor:architecture:board, without board options")
+        if not isinstance(b.get("name"), str) or not LINE_RE.fullmatch(b["name"]):
+            errs.append(f"{where}.name must be the board list's own name for it, one line of up to 200 characters")
+        if "told_apart_by" in b:
+            if len(boards) == 1:
+                errs.append(f"{where}.told_apart_by has nothing to tell apart - the record lists one id")
+            if isinstance(b["told_apart_by"], str) and LINE_RE.fullmatch(b["told_apart_by"]):
+                differences.append(b["told_apart_by"])
+            else:
+                errs.append(f"{where}.told_apart_by must be one line of up to 200 characters")
+        elif len(boards) > 1:
+            errs.append(f"{where}.told_apart_by is missing - a record with more than one id "
+                        "says what tells each apart")
+    if len(set(ids)) != len(ids):
+        errs.append("arduino.boards lists an id twice")
+    if len({i.rsplit(":", 1)[0] for i in ids}) > 1:
+        errs.append("arduino.boards names more than one core - the block has one source and one core_version")
+    if len(set(differences)) != len(differences):
+        errs.append("arduino.boards gives two ids the same told_apart_by, which tells nothing apart")
+    return errs
+
 
 class _Refused(ValueError):
     """A JSON text this registry does not accept, though a parser would."""
@@ -721,10 +803,18 @@ def check_entry(e: dict, folder: str, strict: bool = False) -> list[str]:
             if "part_kind" not in e:
                 errs.append("a module block needs part_kind 'module'")
             errs.extend(check_module(e["module"]))
+    # What version 2 adds (ADR-0011), refused below it the same way.
+    if "arduino" in e:
+        if version < 2:
+            errs.append(f"['arduino'] need schema_version 2 (ADR-0011); this entry says {version}")
+        else:
+            if e["namespace"] != "boards":
+                errs.append("arduino is defined for the boards namespace only (ADR-0011)")
+            errs.extend(check_arduino(e["arduino"]))
     # The schema says additionalProperties:false at the top level; this is
     # where that is enforced, since a new key is exactly how a fact arrives
     # without its own source.
-    extra = set(e) - TOP_LEVEL_KEYS - V1_TOP_LEVEL_KEYS
+    extra = set(e) - TOP_LEVEL_KEYS - V1_TOP_LEVEL_KEYS - V2_TOP_LEVEL_KEYS
     if extra:
         errs.append(f"unknown top-level keys {sorted(extra)} - a new fact needs a schema field and an ADR")
     # unit-suffix convention: numeric leaf keys about length must end in _mm
@@ -750,9 +840,9 @@ def is_module(e) -> bool:
 def check_references(entries) -> list[tuple[Path, str]]:
     """The rules that need every entry at once. `entries` is [(path, entry)].
 
-    An id names one record, and a module's chip is a record that exists, is
-    not the module itself and is not another module. Neither can be seen from
-    inside one file.
+    An id names one record; a module's chip is a record that exists, is not the
+    module itself and is not another module; and an Arduino id is one board's.
+    None of these can be seen from inside one file.
     """
     out: list[tuple[Path, str]] = []
     by_id: dict[str, list] = {}
@@ -778,6 +868,20 @@ def check_references(entries) -> list[tuple[Path, str]]:
                 out.append((path, f"module.chips names '{chip}', which is not a record in this registry"))
             elif any(is_module(t) for _, t in by_id[chip]):
                 out.append((path, f"module.chips names '{chip}', which is itself a module - a chip reference names the bare part"))
+    # A record lists the ids of its own board. The same id on two records means
+    # one of them borrowed a sibling's, which is what leaving the block out is for.
+    claims: dict[str, dict] = {}
+    for path, e in entries:
+        block = e.get("arduino")
+        boards = block.get("boards") if isinstance(block, dict) else None
+        for b in boards if isinstance(boards, list) else []:
+            if isinstance(b, dict) and isinstance(b.get("id"), str):
+                claims.setdefault(b["id"], {})[path] = str(e.get("id"))
+    for aid, holders in claims.items():
+        if len(holders) > 1:
+            names = ", ".join(sorted(holders.values()))
+            for path in holders:
+                out.append((path, f"Arduino id '{aid}' is listed by {len(holders)} records ({names}) - it is one board's"))
     return out
 
 

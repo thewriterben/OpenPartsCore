@@ -186,7 +186,7 @@ class VersionSwitch(unittest.TestCase):
         self.refused(e, "a mounting_hole is a cylinder_mm")
 
     def test_a_version_nobody_knows_is_refused_not_guessed(self):
-        for bad in (2, -1, 99):
+        for bad in (3, -1, 99):
             e = module()
             e["schema_version"] = bad
             errs = check(e)
@@ -746,8 +746,9 @@ class SchemaAndValidatorAgree(unittest.TestCase):
         pin = self.mod["pins"]["items"]
         self.assertEqual(pin["properties"]["functions"]["items"]["enum"], list(validate.PIN_FUNCTIONS))
         self.assertEqual(pin["if"]["properties"]["functions"]["contains"]["enum"], list(validate.PASSIVE_FUNCTIONS))
-        self.assertEqual(set(props) - {"part_kind", "module"}, validate.TOP_LEVEL_KEYS)
+        self.assertEqual(set(props) - {"part_kind", "module", "arduino"}, validate.TOP_LEVEL_KEYS)
         self.assertEqual({"part_kind", "module"}, validate.V1_TOP_LEVEL_KEYS)
+        self.assertEqual({"arduino"}, validate.V2_TOP_LEVEL_KEYS)
 
     def test_the_patterns_are_the_same_patterns(self):
         def anchored(regex):
@@ -813,7 +814,7 @@ class Bindings(unittest.TestCase):
         header = emit_ts.render_header()
         for value in validate.PIN_FUNCTIONS + validate.FEATURE_KINDS_V1 + validate.PART_KINDS:
             self.assertIn(f'"{value}"', header)
-        self.assertIn("schema_version: 0 | 1;", header)
+        self.assertIn("schema_version: 0 | 1 | 2;", header)
         self.assertIn("module?: PartModule;", header)
 
 

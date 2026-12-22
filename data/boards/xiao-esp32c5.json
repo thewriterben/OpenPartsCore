@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/xiao-esp32c5",
   "namespace": "boards",
   "name": "xiao-esp32c5",
@@ -35,5 +35,19 @@
     "ecosystem": "XIAO",
     "transport": "serial"
   },
-  "links": {}
+  "links": {},
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip. The USB ids disagree: 303a:1001 here, 2886:0067 in the list."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:XIAO_ESP32C5",
+        "name": "XIAO_ESP32C5"
+      }
+    ]
+  }
 }
