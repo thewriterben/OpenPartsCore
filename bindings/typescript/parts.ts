@@ -30,7 +30,7 @@ export interface FeatureAccess {
 
 export interface PartFeature {
   id: string;
-  /** "mounting_hole" is schema version 1 only, and always a cylinder (ADR-0010). */
+  /** "mounting_hole" needs schema version 1 or later, and is always a cylinder (ADR-0010). */
   kind: "board" | "connector" | "switch" | "card_slot" | "antenna" | "optic" | "component" | "mounting_hole";
   box_mm?: { min_mm: [number, number, number]; max_mm: [number, number, number] };
   cylinder_mm?: { axis: Axis; base_mm: [number, number, number]; length_mm: number; diameter_mm: number };
@@ -106,8 +106,26 @@ export interface PartModule {
   i2c?: { addresses_7bit: number[]; default_7bit?: number };
 }
 
+/** One id an Arduino core gives a board, as arduino-cli takes it: vendor:architecture:board (ADR-0011). */
+export interface ArduinoBoard {
+  id: string;
+  /** The board list's own name for it. */
+  name: string;
+  /** What sets this variant apart. Present exactly when the record lists more than one id. */
+  told_apart_by?: string;
+}
+
+/** The Arduino ids of a board (ADR-0011). Absent means none is known. */
+export interface PartArduino {
+  /** The board list the ids were read from. Its own citation (ADR-0006). */
+  source: { citation: string; url?: string; retrieved?: string; note?: string };
+  core_version: string;
+  /** In no order of preference. With more than one, ask which board it is; never take the first. */
+  boards: ArduinoBoard[];
+}
+
 export interface Part {
-  schema_version: 0 | 1;
+  schema_version: 0 | 1 | 2;
   id: string;
   namespace: Namespace;
   name: string;
@@ -119,11 +137,12 @@ export interface Part {
   links?: Record<string, string>;
   part_kind?: PartKind;
   module?: PartModule;
+  arduino?: PartArduino;
 }
 
 export const PARTS: readonly Part[] = Object.freeze([
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/adafruit-feather-esp32s3-tft",
     "namespace": "boards",
     "name": "adafruit-feather-esp32s3-tft",
@@ -159,10 +178,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "Feather",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:adafruit_feather_esp32s3_tft",
+          "name": "Adafruit Feather ESP32-S3 TFT"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/adafruit-qtpy-esp32s3",
     "namespace": "boards",
     "name": "adafruit-qtpy-esp32s3",
@@ -195,7 +228,27 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "QT Py",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip. The board is sold with two memory layouts and this record does not say which. The USB id recorded here, 239a:8143, is the one the list gives the 4 MB entry; it gives the 8 MB entry 239a:8119."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:adafruit_qtpy_esp32s3_nopsram",
+          "name": "Adafruit QT Py ESP32-S3 No PSRAM",
+          "told_apart_by": "8 MB flash, no PSRAM"
+        },
+        {
+          "id": "esp32:esp32:adafruit_qtpy_esp32s3_n4r2",
+          "name": "Adafruit QT Py ESP32-S3 (4M Flash 2M PSRAM)",
+          "told_apart_by": "4 MB flash, 2 MB PSRAM"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -333,7 +386,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/arduino-nano-esp32",
     "namespace": "boards",
     "name": "arduino-nano-esp32",
@@ -366,7 +419,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "Nano",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:nano_nora",
+          "name": "Arduino Nano ESP32"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -635,7 +702,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/cyd-esp32-2432s028r",
     "namespace": "boards",
     "name": "cyd-esp32-2432s028r",
@@ -670,10 +737,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "Cheap Yellow Display",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:jczn_2432s028r",
+          "name": "ESP32-2432S028R CYD"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/dfrobot-firebeetle2-esp32s3",
     "namespace": "boards",
     "name": "dfrobot-firebeetle2-esp32s3",
@@ -720,6 +801,20 @@ export const PARTS: readonly Part[] = Object.freeze([
     },
     "links": {
       "model_3d": "sha256:6c2fa63dd92cb8555d65828c2c9446dc758f0537b32f36a6e4fcfdf2bef0a3c9"
+    },
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:dfrobot_firebeetle2_esp32s3",
+          "name": "DFRobot Firebeetle 2 ESP32-S3"
+        }
+      ]
     }
   },
   {
@@ -902,7 +997,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/esp32-cam",
     "namespace": "boards",
     "name": "esp32-cam",
@@ -933,7 +1028,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "ESP32-CAM",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:esp32cam",
+          "name": "AI Thinker ESP32-CAM"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -1222,7 +1331,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/heltec-wifi-lora-32-v3",
     "namespace": "boards",
     "name": "heltec-wifi-lora-32-v3",
@@ -1257,7 +1366,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "WiFi LoRa 32",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:heltec_wifi_lora_32_V3",
+          "name": "Heltec WiFi LoRa 32(V3)"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -1333,7 +1456,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/lilygo-t-beam",
     "namespace": "boards",
     "name": "lilygo-t-beam",
@@ -1367,7 +1490,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "T-Beam",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:t-beam",
+          "name": "T-Beam"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -3986,7 +4123,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/lilygo-t-deck",
     "namespace": "boards",
     "name": "lilygo-t-deck",
@@ -4029,7 +4166,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "T-Deck",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:lilygo_tdeck",
+          "name": "LilyGo T-Deck"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -4078,7 +4229,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/lilygo-t-display-s3",
     "namespace": "boards",
     "name": "lilygo-t-display-s3",
@@ -4111,10 +4262,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "T-Display",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:lilygo_t_display_s3",
+          "name": "LilyGo T-Display-S3"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/lilygo-t-lora-pager",
     "namespace": "boards",
     "name": "lilygo-t-lora-pager",
@@ -4156,10 +4321,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "T-Lora",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:tlora_pager",
+          "name": "LilyGo-T-LoRa-Pager"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/m5stack-atom-s3",
     "namespace": "boards",
     "name": "m5stack-atom-s3",
@@ -4192,10 +4371,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "M5 Atom",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:m5stack_atoms3",
+          "name": "M5AtomS3"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/m5stack-cardputer",
     "namespace": "boards",
     "name": "m5stack-cardputer",
@@ -4234,10 +4427,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "Cardputer",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:m5stack_cardputer",
+          "name": "M5Cardputer"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/m5stack-core2",
     "namespace": "boards",
     "name": "m5stack-core2",
@@ -4274,7 +4481,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "M5 Core",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:m5stack_core2",
+          "name": "M5Core2"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -4311,7 +4532,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/m5stack-tab5",
     "namespace": "boards",
     "name": "m5stack-tab5",
@@ -4353,7 +4574,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "Tab",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:m5stack_tab5",
+          "name": "M5Tab5"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -5321,7 +5556,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/sparkfun-thing-plus-esp32-c6",
     "namespace": "boards",
     "name": "sparkfun-thing-plus-esp32-c6",
@@ -5357,7 +5592,21 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "Thing Plus",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:sparkfun_esp32c6_thing_plus",
+          "name": "SparkFun ESP32-C6 Thing Plus"
+        }
+      ]
+    }
   },
   {
     "schema_version": 0,
@@ -5436,7 +5685,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     "links": {}
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/waveshare-esp32-s3-touch-lcd-2.1",
     "namespace": "boards",
     "name": "waveshare-esp32-s3-touch-lcd-2.1",
@@ -5471,10 +5720,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "ESP32-S3 Touch LCD",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip. The USB ids disagree: 303a:8135 here, 303a:8242 in the list, which gives that id to other Waveshare boards as well."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:waveshare_esp32_s3_touch_lcd_21",
+          "name": "Waveshare ESP32-S3-Touch-LCD-2.1"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/xiao-esp32c5",
     "namespace": "boards",
     "name": "xiao-esp32c5",
@@ -5510,10 +5773,24 @@ export const PARTS: readonly Part[] = Object.freeze([
       "ecosystem": "XIAO",
       "transport": "serial"
     },
-    "links": {}
+    "links": {},
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip. The USB ids disagree: 303a:1001 here, 2886:0067 in the list."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:XIAO_ESP32C5",
+          "name": "XIAO_ESP32C5"
+        }
+      ]
+    }
   },
   {
-    "schema_version": 0,
+    "schema_version": 2,
     "id": "boards/xiao-esp32s3",
     "namespace": "boards",
     "name": "xiao-esp32s3",
@@ -5565,6 +5842,20 @@ export const PARTS: readonly Part[] = Object.freeze([
     },
     "links": {
       "model_3d": "sha256:870ad45c7af5d92324cec4c6ae65fbf86e3b049d5a97ab9ffd9039ebd73455dd"
+    },
+    "arduino": {
+      "source": {
+        "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+        "retrieved": "2026-12-21",
+        "note": "Matched by product name and chip."
+      },
+      "core_version": "4.0.0",
+      "boards": [
+        {
+          "id": "esp32:esp32:XIAO_ESP32S3",
+          "name": "XIAO_ESP32S3"
+        }
+      ]
     }
   },
   {

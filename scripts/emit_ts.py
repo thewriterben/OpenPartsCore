@@ -55,7 +55,7 @@ export interface FeatureAccess {{
 
 export interface PartFeature {{
   id: string;
-  /** "mounting_hole" is schema version 1 only, and always a cylinder (ADR-0010). */
+  /** "mounting_hole" needs schema version 1 or later, and is always a cylinder (ADR-0010). */
   kind: {feature_kinds};
   box_mm?: {{ min_mm: [number, number, number]; max_mm: [number, number, number] }};
   cylinder_mm?: {{ axis: Axis; base_mm: [number, number, number]; length_mm: number; diameter_mm: number }};
@@ -105,6 +105,24 @@ export interface PartModule {{
   i2c?: {{ addresses_7bit: number[]; default_7bit?: number }};
 }}
 
+/** One id an Arduino core gives a board, as arduino-cli takes it: vendor:architecture:board (ADR-0011). */
+export interface ArduinoBoard {{
+  id: string;
+  /** The board list's own name for it. */
+  name: string;
+  /** What sets this variant apart. Present exactly when the record lists more than one id. */
+  told_apart_by?: string;
+}}
+
+/** The Arduino ids of a board (ADR-0011). Absent means none is known. */
+export interface PartArduino {{
+  /** The board list the ids were read from. Its own citation (ADR-0006). */
+  source: {{ citation: string; url?: string; retrieved?: string; note?: string }};
+  core_version: string;
+  /** In no order of preference. With more than one, ask which board it is; never take the first. */
+  boards: ArduinoBoard[];
+}}
+
 export interface Part {{
   schema_version: {schema_versions};
   id: string;
@@ -118,6 +136,7 @@ export interface Part {{
   links?: Record<string, string>;
   part_kind?: PartKind;
   module?: PartModule;
+  arduino?: PartArduino;
 }}
 
 export const PARTS: readonly Part[] = Object.freeze("""

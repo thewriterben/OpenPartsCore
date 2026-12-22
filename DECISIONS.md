@@ -216,3 +216,39 @@ Pin functions, named from the module's side (`uart_tx` is the pin the module tra
 - **The schema is the weaker statement.** JSON Schema cannot say that a domain is used, that a default is one of the addresses, that names are unique without case, or that a chip exists, and it accepts `1.0` as an integer. `validate.py` is the gate; the schema's `$comment` lists what only the validator enforces.
 
 Generating Oh-Ben-Claw's registry file from these records is the other half of the plan's item F4 and is not part of this change.
+
+---
+
+## ADR-0011 - Schema version 2: a board may list its Arduino board ids
+
+**Date:** 2026-12-21
+**Status:** accepted
+
+**Context.** Compiling a sketch needs the id `arduino-cli` calls the board by: `vendor:architecture:board`, for example `esp32:esp32:XIAO_ESP32S3`. Accelerapp's build planner takes that id from its caller, because no record here holds one, and its design document (`docs/FIRMWARE_BUILD_PLAN.md`) carries a `TODO(source)` for a cited table. The id is not in Oh-Ben-Claw's registry either, so it cannot come through the ingest, and `attributes` is rewritten on every ingest. A wrong id is not a cosmetic error: it can build for the wrong flash size or memory, and the build still succeeds.
+
+**Options.**
+1. *A table outside the records.* One file to cite, but a second place that names boards, kept in step by hand.
+2. *One id per board.* Simple to read, and wrong for a board sold in variants: somebody has to choose, and the choice then looks like a fact.
+3. *A block on the board record, listing every id the core's list gives it.* A reader with more than one has to ask.
+
+**Decision.** Option 3, as schema version 2: version 1 plus one optional block, `arduino`, in the `boards` namespace. Under ADR-0010 an entry is judged by its own version's rules, so a new field is a new version, and only the records that gain ids move to it.
+
+- **`source`** is the block's own (ADR-0006): the board list, at a commit.
+- **`core_version`** is the release whose list was read. Ids belong to a release; another one may differ.
+- **`boards`** lists `id` and `name` (the list's own), one to 16. An id carries no board options.
+- **More than one id has no default.** Each must then say what tells it apart (`told_apart_by`), and nothing marks one as usual. A tool that finds more than one asks which board is on the bench. With one id, `told_apart_by` is refused: there is nothing to tell apart.
+- **No entry of its own, no block.** A board the list does not name gets no id, even when a sibling's or a generic one would compile. Absent means unknown; the caller still gives an id by hand. The validator refuses the same id on two records, which is what borrowing looks like.
+
+**The first ids.** Nineteen records carry 20 ids, read from `boards.txt` of Espressif's ESP32 core 4.0.0 and matched by product name and chip. A second reader matched all 71 board records against the list without seeing the first result, and found the same 20.
+
+- `boards/adafruit-qtpy-esp32s3` has two: 8 MB flash without PSRAM, and 4 MB flash with 2 MB PSRAM. The record does not say which board it means.
+- Two records disagree with the list about USB ids: `boards/waveshare-esp32-s3-touch-lcd-2.1` and `boards/xiao-esp32c5`. The name and the chip agree, so the id stands, and the block's note states the disagreement. Which side is right is not settled here.
+- No entry of their own: `boards/xiao-esp32s3-sense`, `boards/lilygo-t-deck-plus`, `boards/lilygo-t-camera-plus-s3` and other ESP32 boards. The records for a bare Espressif chip have only the list's generic "Dev Module" entries, which are not a board.
+- Boards of other cores (AVR, RP2040, STM32, Teensy, nRF and so on) have no block because their board lists were not read. That is a gap, not a finding.
+
+**Consequences.**
+- **An id does not settle the board options.** Some entries have options that matter: `t-beam` and `tlora_pager` have one that picks the radio. The block does not record options.
+- **One core per record.** The block has one `source` and one `core_version`, so its ids share one `vendor:architecture`. A board that two cores support needs a change here.
+- **Copied patterns.** The id and version patterns are hand-held copies of the ones in Accelerapp's build planner, so an id valid here is one it accepts. Nothing checks them against each other across the two repositories.
+- **The schema is the weaker statement.** It cannot say that ids are unique, that they share a core, or that two `told_apart_by` differ. `validate.py` does.
+- A later core release means reading its list again and changing `source`, `core_version` and the ids together.

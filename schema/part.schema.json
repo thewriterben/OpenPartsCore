@@ -2,15 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "openpartscore/part.schema.json",
   "title": "Part",
-  "description": "One canonical part entry. Length fields are millimetres and end in _mm; other units are named in the field key. An entry says which schema_version it is written to and is read by that version's rules alone (ADR-0010): version 1 is version 0 plus part_kind, the module block, the feature kind mounting_hole and a bounded id.",
-  "$comment": "scripts/validate.py is the gate and enforces rules this schema cannot state. Reading: a key may not appear twice in one object; numbers are finite and integers stay within 2^53; nesting stops at 32 levels; no string holds half of a surrogate pair and no key is __proto__; schema_version is an integer, not 1.0 and not a boolean. Sources: every source is a string or an object, its citation a string and its retrieved a real date (format: date in this schema is an annotation, not a check). Patterns: the validator matches whole strings, where the $ in this schema's patterns lets some engines accept a final line break. Module block: module.datasheet is a recognised citation form or a TODO(source) marker; every pin's domain is one of module.domains and every domain is used by a pin; a domain name is declared once; min_v <= max_v; pin names are unique without regard to case; i2c.default_7bit is one of addresses_7bit, and i2c needs an i2c_sda and an i2c_scl pin. Across files: an id names one record; each of module.chips is a record that exists, is not the module itself and is not another module. scripts/test_module_record.py holds this schema's lists equal to the validator's.",
+  "description": "One canonical part entry. Length fields are millimetres and end in _mm; other units are named in the field key. An entry says which schema_version it is written to and is read by that version's rules alone (ADR-0010): version 1 is version 0 plus part_kind, the module block, the feature kind mounting_hole and a bounded id; version 2 is version 1 plus the arduino block of a boards entry (ADR-0011).",
+  "$comment": "scripts/validate.py is the gate and enforces rules this schema cannot state. Reading: a key may not appear twice in one object; numbers are finite and integers stay within 2^53; nesting stops at 32 levels; no string holds half of a surrogate pair and no key is __proto__; schema_version is an integer, not 1.0 and not a boolean. Sources: every source is a string or an object, its citation a string and its retrieved a real date (format: date in this schema is an annotation, not a check). Patterns: the validator matches whole strings, where the $ in this schema's patterns lets some engines accept a final line break. Module block: module.datasheet is a recognised citation form or a TODO(source) marker; every pin's domain is one of module.domains and every domain is used by a pin; a domain name is declared once; min_v <= max_v; pin names are unique without regard to case; i2c.default_7bit is one of addresses_7bit, and i2c needs an i2c_sda and an i2c_scl pin. Arduino block: an id is listed once, all ids share one vendor:architecture, and no two told_apart_by are the same. Across files: an id names one record; each of module.chips is a record that exists, is not the module itself and is not another module; an Arduino id is listed by one record. scripts/test_module_record.py and scripts/test_arduino_boards.py hold this schema's lists equal to the validator's.",
   "type": "object",
   "required": ["schema_version", "id", "namespace", "name", "source"],
   "properties": {
-    "schema_version": { "type": "integer", "enum": [0, 1], "description": "Which version of this schema the entry is written to. Read first; a version a reader does not know is refused, not guessed at (ADR-0010)." },
+    "schema_version": { "type": "integer", "enum": [0, 1, 2], "description": "Which version of this schema the entry is written to. Read first; a version a reader does not know is refused, not guessed at (ADR-0010)." },
     "id": {
       "type": "string",
-      "description": "Stable id, '<namespace>/<slug>'. In a version 1 entry the slug is at most 64 characters, the bound OpenBuildCore's project schema version 1 puts on a part reference.",
+      "description": "Stable id, '<namespace>/<slug>'. From version 1 the slug is at most 64 characters, the bound OpenBuildCore's project schema version 1 puts on a part reference.",
       "pattern": "^(boards|electronic|mechanical|material)/[a-z0-9][a-z0-9._-]*$"
     },
     "namespace": { "enum": ["boards", "electronic", "mechanical", "material"] },
@@ -21,6 +21,7 @@
       "description": "Version 1, electronic namespace only (ADR-0010). 'module' means a board sold to be wired into a project that carries one or more chips, and it requires the module block. Absent means the kind is not stated; it never means 'a bare chip'."
     },
     "module": { "$ref": "#/$defs/module" },
+    "arduino": { "$ref": "#/$defs/arduino" },
     "source": {
       "type": "object",
       "description": "Where every value in this entry comes from. Uncited entries are invalid.",
@@ -104,6 +105,44 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "arduino": {
+      "type": "object",
+      "description": "The ids one Arduino core's board list gives this very board (ADR-0011): what arduino-cli takes as --fqbn. Absent means no id is known, never that the board has none. A board without an entry of its own has no block; a sibling's id is not borrowed.",
+      "required": ["source", "core_version", "boards"],
+      "properties": {
+        "source": {
+          "type": "object",
+          "description": "The board list the ids were read from. Its own citation (ADR-0006).",
+          "required": ["citation"],
+          "properties": {
+            "citation": { "type": "string", "pattern": "\\S" },
+            "url": { "type": "string" },
+            "retrieved": { "type": "string", "format": "date" },
+            "note": { "type": "string", "description": "How the ids were matched to this board and what the list does not settle. It explains the citation and never replaces it." }
+          },
+          "additionalProperties": false
+        },
+        "core_version": { "type": "string", "pattern": "^[0-9]{1,6}(?:\\.[0-9]{1,6}){1,3}$", "description": "The core release whose list was read. Another release may name the board differently." },
+        "boards": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "description": "Every id the list gives this board, in no order of preference. With more than one, nothing here says which is right: a reader asks which board is on the bench and never takes the first.",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}:[a-z0-9][a-z0-9_-]{0,31}:[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", "description": "vendor:architecture:board, without board options." },
+              "name": { "type": "string", "pattern": "^[^ \\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]{0,198}[^ \\x00-\\x1f\\x7f])?$", "description": "The board list's own name for this id." },
+              "told_apart_by": { "type": "string", "pattern": "^[^ \\x00-\\x1f\\x7f](?:[^\\x00-\\x1f\\x7f]{0,198}[^ \\x00-\\x1f\\x7f])?$", "description": "What sets this variant apart from the others listed. Required when there is more than one id, refused when there is one." }
+            },
+            "additionalProperties": false
+          },
+          "if": { "minItems": 2 },
+          "then": { "items": { "required": ["told_apart_by"] } },
+          "else": { "items": { "not": { "required": ["told_apart_by"] } } }
+        }
+      },
+      "additionalProperties": false
+    },
     "vec3_mm": {
       "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3
     },
@@ -113,7 +152,7 @@
       "required": ["id", "kind", "source"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["board", "connector", "switch", "card_slot", "antenna", "optic", "component", "mounting_hole"], "description": "mounting_hole is version 1 only and is always a cylinder_mm: the axis is the screw's, the diameter the hole's (ADR-0010)." },
+        "kind": { "enum": ["board", "connector", "switch", "card_slot", "antenna", "optic", "component", "mounting_hole"], "description": "mounting_hole needs version 1 or later and is always a cylinder_mm: the axis is the screw's, the diameter the hole's (ADR-0010)." },
         "box_mm": {
           "type": "object",
           "required": ["min_mm", "max_mm"],
@@ -246,6 +285,11 @@
       "if": { "required": ["part_kind"] },
       "then": { "required": ["module"], "properties": { "namespace": { "const": "electronic" } } }
     },
-    { "if": { "required": ["module"] }, "then": { "required": ["part_kind"] } }
+    { "if": { "required": ["module"] }, "then": { "required": ["part_kind"] } },
+    {
+      "$comment": "The arduino block is version 2 and the boards namespace only (ADR-0011).",
+      "if": { "required": ["arduino"] },
+      "then": { "properties": { "schema_version": { "const": 2 }, "namespace": { "const": "boards" } } }
+    }
   ]
 }

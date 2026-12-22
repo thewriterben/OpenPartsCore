@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/lilygo-t-lora-pager",
   "namespace": "boards",
   "name": "lilygo-t-lora-pager",
@@ -41,5 +41,19 @@
     "ecosystem": "T-Lora",
     "transport": "serial"
   },
-  "links": {}
+  "links": {},
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:tlora_pager",
+        "name": "LilyGo-T-LoRa-Pager"
+      }
+    ]
+  }
 }

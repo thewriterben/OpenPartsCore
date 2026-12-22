@@ -75,8 +75,11 @@ def slug(name: str) -> str:
 # upstream alone would delete it silently, which is how a cited envelope would
 # vanish between two runs that both reported "unchanged". The same holds for
 # a module record (ADR-0010): upstream lists an accessory's name and bus, never
-# its pins, so `part_kind` and `module` are added here and must survive.
-PRESERVED_KEYS = ("envelope_mm", "features", "links", "part_kind", "module")
+# its pins, so `part_kind` and `module` are added here and must survive. So are
+# a board's Arduino ids (ADR-0011), read from a core's own board list.
+PRESERVED_KEYS = ("envelope_mm", "features", "links", "part_kind", "module", "arduino")
+# Kept whatever they hold: an empty or a wrong one is the validator's to report.
+KEPT_AS_WRITTEN = ("part_kind", "module", "arduino")
 
 
 def write_entry(path: Path, entry: dict) -> bool:
@@ -91,16 +94,15 @@ def write_entry(path: Path, entry: dict) -> bool:
         except json.JSONDecodeError:
             existing = {}
         for key in PRESERVED_KEYS:
-            # part_kind and module are kept whatever they hold. An empty or a
-            # wrong one is the validator's to report; dropping one of the pair
-            # here would change what it reports.
-            if key in existing and (existing[key] or key in ("part_kind", "module")):
+            # Dropping an empty block here, or one of the part_kind and module
+            # pair, would change what the validator reports.
+            if key in existing and (existing[key] or key in KEPT_AS_WRITTEN):
                 entry[key] = existing[key]
         # The ingest writes the oldest schema version, because upstream facts
-        # need nothing newer. A file raised by hand to carry a module block
-        # or a mounting hole stays raised: lowering the version under those
+        # need nothing newer. A file raised by hand to carry a module block,
+        # a mounting hole or Arduino ids stays raised: lowering the version under those
         # fields would turn a valid record into one the validator refuses.
-        # A version this script does not understand (true, "1", 2) is kept
+        # A version this script does not understand (true, "1", 99) is kept
         # as written for the same reason: the validator then reports the
         # version, not a consequence of rewriting it.
         if "schema_version" in existing:

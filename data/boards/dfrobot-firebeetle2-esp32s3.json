@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/dfrobot-firebeetle2-esp32s3",
   "namespace": "boards",
   "name": "dfrobot-firebeetle2-esp32s3",
@@ -46,5 +46,19 @@
   },
   "links": {
     "model_3d": "sha256:6c2fa63dd92cb8555d65828c2c9446dc758f0537b32f36a6e4fcfdf2bef0a3c9"
+  },
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:dfrobot_firebeetle2_esp32s3",
+        "name": "DFRobot Firebeetle 2 ESP32-S3"
+      }
+    ]
   }
 }

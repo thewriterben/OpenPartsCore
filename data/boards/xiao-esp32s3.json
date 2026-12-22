@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/xiao-esp32s3",
   "namespace": "boards",
   "name": "xiao-esp32s3",
@@ -51,5 +51,19 @@
   },
   "links": {
     "model_3d": "sha256:870ad45c7af5d92324cec4c6ae65fbf86e3b049d5a97ab9ffd9039ebd73455dd"
+  },
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:XIAO_ESP32S3",
+        "name": "XIAO_ESP32S3"
+      }
+    ]
   }
 }

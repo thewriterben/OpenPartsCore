@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/arduino-nano-esp32",
   "namespace": "boards",
   "name": "arduino-nano-esp32",
@@ -32,5 +32,19 @@
     "ecosystem": "Nano",
     "transport": "serial"
   },
-  "links": {}
+  "links": {},
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:nano_nora",
+        "name": "Arduino Nano ESP32"
+      }
+    ]
+  }
 }

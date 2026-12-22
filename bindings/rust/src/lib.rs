@@ -94,6 +94,10 @@ pub struct Part {
     /// canonical JSON, verbatim. `Some` exactly when `part_kind` is
     /// `Some(PartKind::Module)`.
     pub module_json: Option<&'static str>,
+    /// The Arduino ids of a board (ADR-0011) as canonical JSON, verbatim.
+    /// `None` means no id is known. Where `boards` holds more than one, the
+    /// record does not say which is right: ask, never take the first.
+    pub arduino_json: Option<&'static str>,
 }
 
 pub const PARTS: &[Part] = &[
@@ -109,6 +113,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"featherwing\",\"stemma_qt\"],\"ecosystem\":\"Feather\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, 1.14\\\" ST7789 240x135 TFT, LiPo charge (CircuitPython VID/PID)\",\"pid\":33053,\"vid\":9114}],\"vendor\":\"Adafruit\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:adafruit_feather_esp32s3_tft\",\"name\":\"Adafruit Feather ESP32-S3 TFT\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/adafruit-qtpy-esp32s3",
@@ -122,6 +127,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"stemma_qt\"],\"ecosystem\":\"QT Py\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz (CircuitPython VID/PID; Arduino mode = 0x303a:0x1001)\",\"pid\":33091,\"vid\":9114}],\"vendor\":\"Adafruit\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:adafruit_qtpy_esp32s3_nopsram\",\"name\":\"Adafruit QT Py ESP32-S3 No PSRAM\",\"told_apart_by\":\"8 MB flash, no PSRAM\"},{\"id\":\"esp32:esp32:adafruit_qtpy_esp32s3_n4r2\",\"name\":\"Adafruit QT Py ESP32-S3 (4M Flash 2M PSRAM)\",\"told_apart_by\":\"4 MB flash, 2 MB PSRAM\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The board is sold with two memory layouts and this record does not say which. The USB id recorded here, 239a:8143, is the one the list gives the 4 MB entry; it gives the 8 MB entry 239a:8119.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/arduino-leonardo",
@@ -135,6 +141,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Leonardo\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega32U4 @ 16 MHz (native USB)\",\"pid\":54,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/arduino-mega",
@@ -148,6 +155,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Mega\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega2560 @ 16 MHz\",\"pid\":66,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/arduino-nano",
@@ -161,6 +169,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega328P @ 16 MHz (CH340 USB-UART)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/arduino-nano-33-ble",
@@ -174,6 +183,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"sensor_read\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"nRF52840 ARM Cortex-M4F @ 64 MHz (BLE, IMU)\",\"pid\":32858,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/arduino-nano-esp32",
@@ -187,6 +197,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 (u-blox NORA-W106) Xtensa LX7 dual-core @ 240 MHz, Nano form factor\",\"pid\":112,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:nano_nora\",\"name\":\"Arduino Nano ESP32\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/arduino-nano-every",
@@ -200,6 +211,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nano\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega4809 @ 20 MHz\",\"pid\":88,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/arduino-uno",
@@ -213,6 +225,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Uno\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"AVR ATmega328P @ 16 MHz (legacy)\",\"pid\":1,\"vid\":9025},{\"architecture\":\"AVR ATmega328P @ 16 MHz\",\"pid\":67,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/arduino-uno-q",
@@ -226,6 +239,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Uno\",\"transport\":\"bridge\",\"usb_ids\":[{\"architecture\":\"Arduino Uno Q / ATmega328P\",\"pid\":120,\"vid\":9025}],\"vendor\":\"Arduino\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/beaglebone-black",
@@ -239,6 +253,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"can\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"BeagleBone\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"TI AM3358 ARM Cortex-A8 @ 1 GHz\",\"pid\":260,\"vid\":7531}],\"vendor\":\"BeagleBoard\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/coral-dev-board-mini",
@@ -252,6 +267,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"camera_capture\",\"edge_tpu\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"Coral\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"MediaTek MT8167S quad Cortex-A35 + Google Edge TPU, 4 TOPS, 2 GB LPDDR3 (AArch64)\",\"pid\":42151,\"vid\":1317}],\"vendor\":\"Google\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/coral-usb-accelerator",
@@ -265,6 +281,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"edge_tpu\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Coral\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Google Edge TPU ASIC, 4 TOPS @ 2 W (USB 3.0 coprocessor)\",\"pid\":37634,\"vid\":6353}],\"vendor\":\"Google\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/cp2102",
@@ -278,6 +295,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Silicon Labs CP2102 USB-UART bridge\",\"pid\":60000,\"vid\":4292}],\"vendor\":\"Silicon Labs\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/cp2102n",
@@ -291,6 +309,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Silicon Labs CP2102N USB-UART bridge\",\"pid\":60016,\"vid\":4292}],\"vendor\":\"Silicon Labs\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/cyd-esp32-2432s028r",
@@ -304,6 +323,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Cheap Yellow Display\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 'Cheap Yellow Display' (ESP32-2432S028R): ILI9341 320x240 + XPT2046 resistive touch, microSD (CH340; shared VID/PID)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"Sunton\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:jczn_2432s028r\",\"name\":\"ESP32-2432S028R CYD\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/dfrobot-firebeetle2-esp32s3",
@@ -317,6 +337,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"battery\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"FireBeetle\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz, LiPo charge, onboard GDI (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"DFRobot\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:dfrobot_firebeetle2_esp32s3\",\"name\":\"DFRobot Firebeetle 2 ESP32-S3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/emakefun-esp32-s3-cam",
@@ -330,6 +351,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"battery\",\"ble\",\"camera_capture\",\"gpio\",\"microsd\",\"psram\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3-CAM\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3R8 LX7 dual-core @ 240 MHz, OV2640/OV3660 camera, microSD, 8 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Emakefun\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32",
@@ -343,6 +365,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 Xtensa LX6 @ 240 MHz (CH340)\",\"pid\":21972,\"vid\":6790}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-c3",
@@ -356,6 +379,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-C3\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C3 RISC-V single-core @ 160 MHz (native USB)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-c5",
@@ -369,6 +393,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"wifi\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-C5\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C5 RISC-V single-core @ 240 MHz (dual-band 2.4/5 GHz Wi-Fi 6, BLE 5, 802.15.4; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-c6",
@@ -382,6 +407,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"wifi\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-C6\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C6 RISC-V single-core @ 160 MHz (Wi-Fi 6, BLE 5, 802.15.4; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-cam",
@@ -395,6 +421,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"gpio\",\"microsd\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-CAM\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 + OV2640 camera, microSD (AI-Thinker; flashed via external USB-UART; VID/PID is a common CH340 programmer)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"AI-Thinker\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:esp32cam\",\"name\":\"AI Thinker ESP32-CAM\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/esp32-h2",
@@ -408,6 +435,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-H2\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-H2 RISC-V single-core @ 96 MHz (BLE 5, 802.15.4, no Wi-Fi; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-p4",
@@ -421,6 +449,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"camera_capture\",\"display\",\"gpio\",\"i2c\",\"nn_accel\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-P4\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-P4 dual-core RISC-V @ 400 MHz (AI vector ext., MIPI-CSI/DSI, no radio; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-s3",
@@ -434,6 +463,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_sample\",\"camera_capture\",\"gpio\",\"sensor_read\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 (CP2102 USB-UART)\",\"pid\":60000,\"vid\":4292},{\"architecture\":\"ESP32-S3 (CH343 USB-UART)\",\"pid\":21971,\"vid\":6790},{\"architecture\":\"ESP32-S3 Xtensa LX7 @ 240 MHz (native USB)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-s3-cam",
@@ -447,6 +477,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"camera_capture\",\"gpio\",\"i2c\",\"microsd\",\"psram\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 + OV2640/OV5640 camera, microSD, PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/esp32-s3-wroom-cam",
@@ -460,6 +491,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"camera_capture\",\"gpio\",\"microsd\",\"psram\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3-CAM\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3-WROOM-1 LX7 dual-core @ 240 MHz, OV2640/OV5640 camera, microSD, 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Unbranded\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/flipper-zero",
@@ -473,6 +505,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"ibutton\",\"infrared\",\"nfc\",\"rfid\",\"subghz\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Flipper Zero\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"STM32WB55 ARM Cortex-M4 @ 64 MHz (multi-tool; USB CDC)\",\"pid\":22336,\"vid\":1155}],\"vendor\":\"Flipper Devices\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/ftdi-ft231x",
@@ -486,6 +519,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"FTDI FT231X USB-UART bridge\",\"pid\":24597,\"vid\":1027}],\"vendor\":\"FTDI\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/ftdi-ft232",
@@ -499,6 +533,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[],\"connectors\":[\"bare\"],\"ecosystem\":\"USB-UART\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"FTDI FT232 USB-UART bridge\",\"pid\":24577,\"vid\":1027}],\"vendor\":\"FTDI\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/heltec-wifi-lora-32-v3",
@@ -512,6 +547,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"lora\",\"mesh\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"WiFi LoRa 32\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 + SX1262 LoRa + 0.96\\\" OLED (Meshtastic-compatible; native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Heltec\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:heltec_wifi_lora_32_V3\",\"name\":\"Heltec WiFi LoRa 32(V3)\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/jetson-nano",
@@ -525,6 +561,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"cuda\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Jetson\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"NVIDIA Tegra X1 quad-core ARM Cortex-A57 @ 1.43 GHz (128-core Maxwell GPU)\",\"pid\":28704,\"vid\":2389}],\"vendor\":\"NVIDIA\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/jetson-orin-nano",
@@ -538,6 +575,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"cuda\",\"gpio\",\"i2c\",\"pwm\",\"spi\",\"tensor_rt\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Jetson\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"NVIDIA Jetson Orin Nano: 6-core Arm Cortex-A78AE + 1024-core Ampere GPU w/ tensor cores, 67 TOPS (AArch64)\",\"pid\":28704,\"vid\":2389}],\"vendor\":\"NVIDIA\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/lilygo-t-beam",
@@ -551,6 +589,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"gps\",\"i2c\",\"lora\",\"mesh\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Beam\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32 + SX1276/SX1262 LoRa + NEO-6M GPS (Meshtastic-compatible; CP210x; shared VID/PID)\",\"pid\":60000,\"vid\":4292}],\"vendor\":\"LILYGO\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:t-beam\",\"name\":\"T-Beam\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/lilygo-t-camera-plus-s3",
@@ -564,6 +603,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"camera_capture\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"psram\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Camera\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz, OV2640 camera, 1.3\\\" ST7789V 240x240 touch TFT, mic + speaker, microSD, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/lilygo-t-deck",
@@ -577,6 +617,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"keyboard\",\"lora\",\"microsd\",\"psram\",\"spi\",\"touch\",\"trackball\",\"wifi\"],\"connectors\":[\"bare\",\"grove\"],\"ecosystem\":\"T-Deck\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz + SX1262 LoRa, 2.8\\\" IPS touch, keyboard/trackball, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:lilygo_tdeck\",\"name\":\"LilyGo T-Deck\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/lilygo-t-deck-plus",
@@ -590,6 +631,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"display\",\"gpio\",\"gps\",\"i2c\",\"keyboard\",\"lora\",\"microsd\",\"psram\",\"spi\",\"touch\",\"trackball\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Deck\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz + SX1262 LoRa + GNSS, 2.8\\\" IPS touch, keyboard/trackball, 2000 mAh (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/lilygo-t-display-s3",
@@ -603,6 +645,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Display\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 LX7 dual-core @ 240 MHz, 1.9\\\" ST7789 320x170 LCD, 16 MB flash / 8 MB PSRAM (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:lilygo_t_display_s3\",\"name\":\"LilyGo T-Display-S3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/lilygo-t-lora-pager",
@@ -616,6 +659,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"battery\",\"ble\",\"display\",\"gpio\",\"gps\",\"i2c\",\"imu\",\"keyboard\",\"lora\",\"mesh\",\"microsd\",\"nfc\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"T-Lora\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 @ 240 MHz + SX1262 LoRa, keyboard + rotary encoder, GPS, NFC, IMU (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"LILYGO\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:tlora_pager\",\"name\":\"LilyGo-T-LoRa-Pager\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/m5stack-atom-s3",
@@ -629,6 +673,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"wifi\"],\"connectors\":[\"grove\"],\"ecosystem\":\"M5 Atom\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 @ 240 MHz, 0.85\\\" LCD, compact (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"M5Stack\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_atoms3\",\"name\":\"M5AtomS3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/m5stack-cardputer",
@@ -642,6 +687,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"infrared\",\"keyboard\",\"microsd\",\"spi\",\"wifi\"],\"connectors\":[\"grove\"],\"ecosystem\":\"Cardputer\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"M5StampS3 (ESP32-S3) @ 240 MHz, 56-key keyboard, 1.14\\\" ST7789, mic + speaker, IR TX (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"M5Stack\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_cardputer\",\"name\":\"M5Cardputer\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/m5stack-core2",
@@ -655,6 +701,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"display\",\"gpio\",\"i2c\",\"imu\",\"microsd\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"grove\",\"mbus\"],\"ecosystem\":\"M5 Core\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-D0WDQ6 @ 240 MHz, 2.0\\\" ILI9342C touch LCD, MPU6886 IMU (CP2104; shared VID/PID)\",\"pid\":60000,\"vid\":4292}],\"vendor\":\"M5Stack\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_core2\",\"name\":\"M5Core2\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/m5stack-module-llm",
@@ -668,6 +715,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"ethernet\",\"npu\"],\"connectors\":[\"mbus\"],\"ecosystem\":\"Module\",\"transport\":\"bridge\",\"usb_ids\":[{\"architecture\":\"AXera AX630C dual Cortex-A53 @ 1.2 GHz + 3.2 TOPS NPU, 4 GB LPDDR4, 32 GB eMMC (CH340N; shared VID/PID)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"M5Stack\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/m5stack-tab5",
@@ -681,6 +729,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"audio_sample\",\"battery\",\"ble\",\"camera_capture\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"nn_accel\",\"psram\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"grove\",\"mbus\"],\"ecosystem\":\"Tab\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-P4 dual RISC-V @ 400 MHz + ESP32-C6 radio co-proc; 5\\\" 1280x720 MIPI-DSI touch, 2MP camera (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"M5Stack\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_tab5\",\"name\":\"M5Tab5\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/nanopi-neo3",
@@ -694,6 +743,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"NanoPi\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"Rockchip RK3328 quad-core ARM Cortex-A53 @ 1.5 GHz (AArch64)\",\"pid\":13068,\"vid\":8711}],\"vendor\":\"FriendlyELEC\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/nrf52840-dk",
@@ -707,6 +757,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"nRF DK\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Nordic nRF52840 ARM Cortex-M4F @ 64 MHz (BLE 5.0)\",\"pid\":4117,\"vid\":4966}],\"vendor\":\"Nordic Semiconductor\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/nucleo-f401re",
@@ -720,6 +771,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 84 MHz (STM32F401RE)\",\"pid\":14155,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/nucleo-f411re",
@@ -733,6 +785,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 100 MHz (STM32F411RE)\",\"pid\":14158,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/nucleo-g474re",
@@ -746,6 +799,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 170 MHz (STM32G474RE, HRTIM)\",\"pid\":14156,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/nucleo-h743zi",
@@ -759,6 +813,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-144\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M7 @ 480 MHz (STM32H743ZI)\",\"pid\":14157,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/nucleo-l476rg",
@@ -772,6 +827,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Nucleo-64\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M4 @ 80 MHz (STM32L476RG, ultra-low-power)\",\"pid\":14159,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/oak-d-lite",
@@ -785,6 +841,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"vpu\"],\"connectors\":[\"bare\"],\"ecosystem\":\"OAK\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Intel Movidius Myriad X VPU, 1.4 TOPS; 12.3MP RGB + 2x 480p stereo depth (USB 3)\",\"pid\":9349,\"vid\":999}],\"vendor\":\"Luxonis\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/opencircuitcore-sensor-node",
@@ -798,6 +855,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"mounting_holes\":[{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H1\",\"x_mm\":3.5,\"y_mm\":17.0},{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H2\",\"x_mm\":40.5,\"y_mm\":17.0},{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H3\",\"x_mm\":3.5,\"y_mm\":48.5},{\"footprint\":\"MountingHole_3.2mm_M3\",\"frame\":\"KiCad board frame (y down from the top edge); features use the STEP frame, y negated\",\"ref\":\"H4\",\"x_mm\":40.5,\"y_mm\":48.5}],\"outline_mm\":{\"x\":44.0,\"y\":52.0},\"thickness_mm\":1.6}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/pimoroni-presto",
@@ -811,6 +869,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_output\",\"battery\",\"ble\",\"display\",\"gpio\",\"i2c\",\"microsd\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"qwiic\"],\"ecosystem\":\"Presto\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2350 dual Cortex-M33 @ 150 MHz + RM2 Wi-Fi/BLE, 4\\\" 480x480 IPS touch (MicroPython VID/PID; shared)\",\"pid\":5,\"vid\":11914}],\"vendor\":\"Pimoroni\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/radxa-rock-5b",
@@ -824,6 +883,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ethernet\",\"gpio\",\"i2c\",\"npu\",\"pwm\",\"spi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"ROCK\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"Rockchip RK3588 octa-core (4x Cortex-A76 + 4x Cortex-A55), Mali-G610, 6 TOPS NPU (AArch64)\",\"pid\":13578,\"vid\":8711}],\"vendor\":\"Radxa\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/rak4631",
@@ -837,6 +897,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"gpio\",\"i2c\",\"lora\",\"mesh\",\"nfc\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"WisBlock\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"Nordic nRF52840 + Semtech SX1262 LoRa (RAKwireless WisBlock core; Meshtastic-compatible; Adafruit nRF52 UF2 bootloader VID/PID, shared \\u2014 selected by name)\",\"pid\":41,\"vid\":9114}],\"vendor\":\"RAKwireless\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/raspberry-pi-4",
@@ -850,6 +911,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"Raspberry Pi\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"BCM2711 quad-core ARM Cortex-A72 @ 1.8 GHz (AArch64)\",\"pid\":2071,\"vid\":8457}],\"vendor\":\"Raspberry Pi\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/raspberry-pi-5",
@@ -863,6 +925,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"camera_capture\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"hat_pi\"],\"ecosystem\":\"Raspberry Pi\",\"transport\":\"native\",\"usb_ids\":[{\"architecture\":\"BCM2712 quad-core ARM Cortex-A76 @ 2.4 GHz (AArch64)\",\"pid\":2080,\"vid\":8457}],\"vendor\":\"Raspberry Pi\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico",
@@ -876,6 +939,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2040 dual-core ARM Cortex-M0+ @ 133 MHz\",\"pid\":3,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico-w",
@@ -889,6 +953,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2040 dual-core ARM Cortex-M0+ @ 133 MHz (Wi-Fi)\",\"pid\":10,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico2",
@@ -902,6 +967,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2350 dual-core ARM Cortex-M33 @ 150 MHz\",\"pid\":4,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico2-w",
@@ -915,6 +981,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"pwm\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Pico\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"RP2350 dual-core ARM Cortex-M33 @ 150 MHz + CYW43439 (Wi-Fi 4, BLE 5.2; SDK CDC id shared with pico-w)\",\"pid\":10,\"vid\":11914}],\"vendor\":\"Raspberry Pi\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/sipeed-6plus1-mic-array",
@@ -928,6 +995,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_sample\",\"gpio\"],\"connectors\":[\"bare\"],\"ecosystem\":\"MaixSense\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"STM32F103 @ 72 MHz, 6+1 MEMS microphone array with USB audio (UAC1)\",\"pid\":254,\"vid\":11012}],\"vendor\":\"Sipeed\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/sparkfun-thing-plus-esp32-c6",
@@ -941,6 +1009,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"microsd\",\"spi\",\"thread\",\"wifi\"],\"connectors\":[\"featherwing\",\"qwiic\"],\"ecosystem\":\"Thing Plus\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C6 RISC-V @ 160 MHz (Wi-Fi 6, BLE 5, 802.15.4; CH340 USB-UART; shared VID/PID)\",\"pid\":29987,\"vid\":6790}],\"vendor\":\"SparkFun\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:sparkfun_esp32c6_thing_plus\",\"name\":\"SparkFun ESP32-C6 Thing Plus\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/stm32h7-discovery",
@@ -954,6 +1023,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"dac\",\"flash\",\"gpio\",\"i2c\",\"pwm\",\"rtt\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Discovery\",\"transport\":\"probe\",\"usb_ids\":[{\"architecture\":\"ARM Cortex-M7 @ 480 MHz (STM32H750, external flash)\",\"pid\":14168,\"vid\":1155}],\"vendor\":\"STMicroelectronics\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/teensy-4.1",
@@ -967,6 +1037,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"analog_write\",\"can\",\"gpio\",\"i2c\",\"pwm\",\"spi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"Teensy\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"NXP i.MX RT1062 ARM Cortex-M7 @ 600 MHz\",\"pid\":1155,\"vid\":5824}],\"vendor\":\"PJRC\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "boards/waveshare-esp32-s3-touch-lcd-2.1",
@@ -980,6 +1051,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"audio_sample\",\"ble\",\"display\",\"gpio\",\"i2c\",\"spi\",\"touch\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"ESP32-S3 Touch LCD\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, 2.1\\\" round touch LCD, I2S speaker\",\"pid\":33077,\"vid\":12346}],\"vendor\":\"Waveshare\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:waveshare_esp32_s3_touch_lcd_21\",\"name\":\"Waveshare ESP32-S3-Touch-LCD-2.1\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The USB ids disagree: 303a:8135 here, 303a:8242 in the list, which gives that id to other Waveshare boards as well.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/xiao-esp32c5",
@@ -993,6 +1065,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"battery\",\"ble\",\"gpio\",\"i2c\",\"spi\",\"thread\",\"wifi\",\"zigbee\"],\"connectors\":[\"bare\"],\"ecosystem\":\"XIAO\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-C5 RISC-V @ 240 MHz, dual-band 2.4/5 GHz Wi-Fi 6, BLE 5, 802.15.4 (native USB; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Seeed Studio\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:XIAO_ESP32C5\",\"name\":\"XIAO_ESP32C5\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The USB ids disagree: 303a:1001 here, 2886:0067 in the list.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/xiao-esp32s3",
@@ -1006,6 +1079,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"ble\",\"gpio\",\"i2c\",\"sensor_read\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"XIAO\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3R8 Xtensa LX7 dual-core @ 240 MHz, 8 MB PSRAM / 8 MB flash, Wi-Fi + BLE 5.0 (native USB)\",\"pid\":86,\"vid\":10374},{\"architecture\":\"ESP32-S3R8 Xtensa LX7 dual-core @ 240 MHz, 8 MB PSRAM / 8 MB flash, Wi-Fi + BLE 5.0 (native USB-Serial-JTAG; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Seeed Studio\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:XIAO_ESP32S3\",\"name\":\"XIAO_ESP32S3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
     },
     Part {
         id: "boards/xiao-esp32s3-sense",
@@ -1019,6 +1093,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"analog_read\",\"audio_sample\",\"ble\",\"camera_capture\",\"gpio\",\"i2c\",\"sensor_read\",\"spi\",\"wifi\"],\"connectors\":[\"bare\"],\"ecosystem\":\"XIAO\",\"transport\":\"serial\",\"usb_ids\":[{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, OV2640 camera, PDM microphone\",\"pid\":32854,\"vid\":10374},{\"architecture\":\"ESP32-S3 Xtensa LX7 dual-core @ 240 MHz, OV2640 camera, PDM microphone (native USB-Serial-JTAG; shared VID/PID)\",\"pid\":4097,\"vid\":12346}],\"vendor\":\"Seeed Studio\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/adafruit-2652-bme280-stemma-qt",
@@ -1032,6 +1107,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"connector\":\"stemma_qt\",\"pcb_outline\":{\"frame\":\"Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.\",\"holes\":[{\"drill_mm\":2.54,\"plated\":false,\"x_mm\":2.54,\"y_mm\":2.54},{\"drill_mm\":2.54,\"plated\":false,\"x_mm\":22.86,\"y_mm\":2.54},{\"drill_mm\":2.5,\"plated\":true,\"x_mm\":2.54,\"y_mm\":15.24},{\"drill_mm\":2.5,\"plated\":true,\"x_mm\":22.86,\"y_mm\":15.24}],\"source\":{\"citation\":\"repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.brd\",\"note\":\"Measured from Adafruit's Eagle board file 'Adafruit BMP280 STEMMA QT.brd' (265,198 bytes, sha256 298fc9dc2b29183778cda4863d27a83792e84cfe282ea07e38645042f2c15427, Eagle 9.6.0): the extent of the Dimension layer (20) outline, whose corners are 2.54 mm arcs; two plain holes and two plated holes (package MOUNTINGHOLE_2.5_PLATED), by their drill. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): height, with and without the header fitted.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.brd\"},\"x_mm\":25.4,\"y_mm\":17.78}}",
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/bme280\"],\"datasheet\":\"TODO(source): Adafruit publishes no datasheet for this board; the Bosch BME280 datasheet its guide links (BST-BME280-DS002) is not held in a citable form\",\"domains\":[{\"max_v\":5.0,\"min_v\":3.0,\"name\":\"vin\"},{\"max_v\":3.3,\"min_v\":3.3,\"name\":\"v3\"}],\"i2c\":{\"addresses_7bit\":[118,119],\"default_7bit\":119},\"pins\":[{\"domain\":\"vin\",\"functions\":[\"power_in\"],\"name\":\"VIN\"},{\"domain\":\"v3\",\"functions\":[\"power_out\"],\"name\":\"3Vo\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"domain\":\"vin\",\"functions\":[\"i2c_scl\",\"spi_sck\"],\"name\":\"SCK\"},{\"domain\":\"v3\",\"functions\":[\"spi_miso\",\"address_select\"],\"name\":\"SDO\"},{\"domain\":\"vin\",\"functions\":[\"i2c_sda\",\"spi_mosi\"],\"name\":\"SDI\"},{\"domain\":\"vin\",\"functions\":[\"spi_cs\"],\"name\":\"CS\"}],\"source\":{\"citation\":\"repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.sch\",\"note\":\"Pins, nets and the address jumper are read from Adafruit's Eagle schematic 'Adafruit BMP280 STEMMA QT.sch' (411,182 bytes, sha256 b4f4a4beaea8bb8c213b3b7cb3859e43d0cb7a149cb11014a18f0f1bfc1de8e3, Eagle 9.5.1) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the header silk in the board file beside it (VIN 3Vo GND SCK SDO SDI CS; header JP1 pins 1 to 7 in that order). The two STEMMA QT sockets (CONN3 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on SDI, 4 SCL on SCK. Domain vin, 3 to 5 V, is the board file's bottom silk 'VLogic/Vcc: 3-5VDC'. SDI and SCK reach the chip through a BSS138 pair (Q2) with 10K pull-ups to the VIN net, and CS through a 1N4148 (D2) with a 10K pull-up to 3.3V on the chip side, so those three pins follow VIN. SDO is wired to the chip's SDO directly with 10K (R4) to 3.3V, so it is a 3.3 V pin and is not level shifted. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. TODO(source): the regulator's output tolerance and the current available on 3Vo. I2C addresses: the board file's bottom silk says 'Default I2C Addr 0x77' (119), and solder jumper SJ1 (silk 'Addr') ties SDO to GND. That the closed jumper gives 0x76 (118) is from the pinouts page of Adafruit's guide (https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts, read 2026-12-13), which the strict citation forms cannot name.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.sch\"}}"),
+        arduino_json: None,
     },
     Part {
         id: "electronic/adafruit-276-supply-5v-2a",
@@ -1045,6 +1121,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"approvals_as_printed\":\"FCC/CE certified and UL listed\",\"cable_conductor\":\"22AWG\",\"cable_diameter_mm\":3.5,\"cable_length_mm\":1828.8,\"dc_plug\":{\"inner_diameter_mm\":2.1,\"outer_diameter_mm\":5.5,\"polarity\":\"positive tip\",\"type\":\"coaxial barrel\"},\"input_as_printed\":[\"110 or 240 input\",\"Input: 110V-220V AC\"],\"mains_plug\":\"US 2-prong\",\"mass_g\":76.0,\"output_as_printed\":[\"clean regulated 5V output at up to 2000mA\",\"Output: ~5V DC up to 2A\"],\"output_max_a\":2,\"output_v\":5}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/adafruit-2862-neopixel-ring-24-rgbw",
@@ -1058,6 +1135,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"led_count\":24,\"pads\":[{\"label\":\"Data Input\",\"refs\":[\"JP1\"]},{\"label\":\"Data Out\",\"refs\":[\"JP2\"]},{\"label\":\"PWR +5V\",\"refs\":[\"JP3\",\"JP5\"]},{\"label\":\"GND\",\"refs\":[\"JP4\",\"JP6\"]}],\"pcb_outline\":{\"frame\":\"Origin at the ring's centre, seen from the LED side as the board file draws it; LED1 is on the +y axis and the LEDs are numbered clockwise.\",\"inner_diameter_mm\":52.324,\"led_angle_step_deg\":15,\"led_circle_diameter_mm\":58.42,\"outer_diameter_mm\":65.532,\"source\":{\"citation\":\"repo:adafruit/Adafruit-NeoPixel-Ring@3d43edf8f1828cdbbd85560876027ded6257eae3:Adafruit%20NeoPixel%20Ring%2024%20rev%20C.brd\",\"note\":\"Measured from Adafruit's Eagle board file 'Adafruit NeoPixel Ring 24 rev C.brd' (621,176 bytes, sha256 da5d07546cba1379e56038d9ec0ca572f54d0efaef1e7f22eecc471de653456a): on the Dimension layer (20), four quarter arcs through (32.766, 0) and (0, 32.766) about the origin, so a 65.532 mm outer circle, and one circle of radius 26.162 mm, so a 52.324 mm hole. LED1 is at (0, 29.21) and LED2 at (7.56005625, 28.214575) with rotation R345, so the LED centres are on a 58.42 mm circle at 15 degrees. The outline also has short straight stubs out to 34.5 mm at four places with rows of 0.4 mm holes beside them; they are read here as panel break-off tabs and are not in the figures, and that reading is an inference from the drawing. The two older board files in the repository ('Adafruit NeoPixel Ring 24.brd' and 'Adafruit NeoPixel Ring 24 B.brd') draw the same 26.162 mm circle; their outer outline was not checked. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): that product 2862 has this outline. Adafruit's product data for 2862 (read 2026-12-14, a web address) says 65.5 mm outer diameter, which agrees with this drawing to 0.04 mm; it gives no inner diameter.\",\"retrieved\":\"2026-12-14\",\"url\":\"https://github.com/adafruit/Adafruit-NeoPixel-Ring/blob/3d43edf8f1828cdbbd85560876027ded6257eae3/Adafruit%20NeoPixel%20Ring%2024%20rev%20C.brd\"},\"x_mm\":65.532,\"y_mm\":65.532},\"supply_voltage_v\":5}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/adafruit-326-oled-128x64-stemma-qt",
@@ -1071,6 +1149,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"connector\":\"stemma_qt\",\"pcb_outline\":{\"frame\":\"Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.\",\"holes\":[{\"drill_mm\":2.5,\"plated\":true,\"x_mm\":2.54,\"y_mm\":2.54},{\"drill_mm\":2.5,\"plated\":true,\"x_mm\":26.67,\"y_mm\":2.54},{\"drill_mm\":2.5,\"plated\":true,\"x_mm\":2.54,\"y_mm\":29.21},{\"drill_mm\":2.5,\"plated\":true,\"x_mm\":26.67,\"y_mm\":29.21}],\"source\":{\"citation\":\"repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd\",\"note\":\"Measured from Adafruit's Eagle board file 'Adafruit 0.96in 128x64 OLED STEMMA QT.brd' (291,290 bytes, sha256 0f3edce362179e1520a71fe477d631187fbc6f914fc569b8ba39931fe741d617, Eagle 9.6.2): the extent of the Dimension layer (20) outline, whose corners are 2.54 mm arcs, and four plated holes (package MOUNTINGHOLE_2.5_PLATED), by their drill. The path is percent-encoded because the citation form allows no space; the file's name has spaces. The file states no board thickness and no panel height, so this is not an envelope_mm. TODO(source): height, and the position of the panel's visible area.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.brd\"},\"x_mm\":29.21,\"y_mm\":31.75}}",
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/ssd1306\"],\"datasheet\":\"TODO(source): Adafruit publishes no datasheet for this board; no datasheet for the panel (UG-2864HSWEG01 in the schematic) or its SSD1306 controller is held in a citable form for this record\",\"domains\":[{\"max_v\":5.0,\"min_v\":3.0,\"name\":\"vin\"},{\"max_v\":3.3,\"min_v\":3.3,\"name\":\"v3\"}],\"i2c\":{\"addresses_7bit\":[60,61],\"default_7bit\":61},\"pins\":[{\"domain\":\"vin\",\"functions\":[\"i2c_sda\",\"spi_mosi\"],\"name\":\"Data\"},{\"domain\":\"vin\",\"functions\":[\"i2c_scl\",\"spi_sck\"],\"name\":\"Clk\"},{\"domain\":\"vin\",\"functions\":[\"address_select\",\"digital_in\"],\"name\":\"DC\"},{\"domain\":\"vin\",\"functions\":[\"reset\"],\"name\":\"Rst\"},{\"domain\":\"vin\",\"functions\":[\"spi_cs\"],\"name\":\"CS\"},{\"domain\":\"v3\",\"functions\":[\"power_out\"],\"name\":\"3Vo\"},{\"domain\":\"vin\",\"functions\":[\"power_in\"],\"name\":\"VIN\"},{\"functions\":[\"ground\"],\"name\":\"GND\"}],\"source\":{\"citation\":\"repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch\",\"note\":\"Pins, nets and the addresses are read from Adafruit's Eagle schematic 'Adafruit 0.96in 128x64 OLED STEMMA QT.sch' (451,067 bytes, sha256 f27c77995ae4338737e77fe3121b43d9aed458106a229f34b706af2a23af8bcc, Eagle 9.5.0) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the board file's bottom silk (Data Clk DC Rst CS 3Vo VIN GND; header JP2 pins 1 to 8 in that order). The two STEMMA QT sockets (CONN1 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on Data, 4 SCL on Clk. Data and Clk reach the panel through a BSS138 pair (Q2) with 10K pull-ups to the VIN net; DC, Rst and CS each through a 1N4148 (D5, D4, D3) to nets named _3.3V, so all five follow VIN. Rst is also driven by a reset circuit on the board (IC5, APX803), so it need not be wired. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. Domain vin, 3 to 5 V, is NOT in either board file. It is from the power requirements page of Adafruit's guide (https://learn.adafruit.com/monochrome-oled-breakouts/power-requirements, read 2026-12-13), which says to connect Vin to a 3 to 5 V supply, and which the strict citation forms cannot name: TODO(source): a supply range in a citable document. I2C addresses: the schematic's text gives the eight-bit forms 0x7A with DC floating or high and 0x78 with DC at GND, which are 0x3D (61) and 0x3C (60); the board file's top silk says 'Addr 0x3D'. In I2C mode the DC pin is the address select (silk 'A0'), with solder jumper SJ3 to GND. Bus: the schematic's text says 'Bus default = SPI4' and the board file's silk says 'Bus default is I2C / For SPI open J1/J2'; jumpers SJ1 and SJ2 are drawn closed, which is I2C, and the guide wires the STEMMA QT revision as I2C.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch\"}}"),
+        arduino_json: None,
     },
     Part {
         id: "electronic/ads1115",
@@ -1084,6 +1163,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"analog_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":72}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/aht20",
@@ -1097,6 +1177,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":56}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/bme280",
@@ -1110,6 +1191,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":118}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/bmp388",
@@ -1123,6 +1205,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":119}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/bno055",
@@ -1136,6 +1219,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"imu\",\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"stemma_qt\",\"default_i2c_addr\":40}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/c-0603",
@@ -1149,6 +1233,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"body_length_mm\":1.6,\"body_width_mm\":0.8,\"mounting\":\"smd\",\"package\":\"0603 (1608 metric)\",\"terminals\":2}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/dht11",
@@ -1162,6 +1247,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"gpio\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/dht22",
@@ -1175,6 +1261,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"gpio\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[\"esp32-s3\",\"nanopi-neo3\",\"raspberry-pi-4\",\"raspberry-pi-5\",\"waveshare-esp32-s3-touch-lcd-2.1\",\"xiao-esp32s3-sense\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/ds18b20",
@@ -1188,6 +1275,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"onewire\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/dynamixel-xm430-w350",
@@ -1201,6 +1289,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"actuate\"],\"gear_ratio\":353.5,\"mass_g\":82,\"operating_temp_max_c\":80,\"operating_temp_min_c\":-5,\"position_sensor\":\"contactless absolute encoder, 12-bit over 360 degrees\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/esp32-s3-wroom-1",
@@ -1214,6 +1303,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"capabilities\":[\"ble\",\"wifi\"],\"ecosystem\":\"ESP32-S3\",\"strapping_pins\":{\"gpios\":[0,3,45,46],\"source\":{\"citation\":\"vault:sha256:27d71971da07c280c6068d08c74720d1a25b8f20cf8494dc1765bdd28d40d435#page=13\",\"note\":\"Datasheet v1.8, Chapter 4 Boot Configurations on page 13 (strapping pins GPIO0, GPIO3, GPIO45, GPIO46); USB_D- / USB_D+ on GPIO19 / GPIO20 (module pads 13, 14) are from the pin description table on page 11. Entered from: Espressif ESP32-S3-WROOM-1/1U Datasheet, section 'Strapping Pins' (GPIO0, GPIO3, GPIO45, GPIO46 sampled at reset to set boot mode, ROM log, VDD_SPI voltage and JTAG source). USB_D- / USB_D+ are GPIO19 / GPIO20 per the pin description table (module pads 13, 14). A design that drives a sensor bus on any of these pins is refused by OpenCircuitCore scripts/make_firmware.py.\",\"retrieved\":\"2026-11-06\",\"url\":\"https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf\"},\"usb_gpios\":[19,20]},\"vendor\":\"Espressif\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/grove-vision-ai-v2",
@@ -1227,6 +1317,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"camera_capture\",\"nn_accel\"],\"compatible_boards\":[],\"connector\":\"grove\",\"default_i2c_addr\":98}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/ili9341",
@@ -1240,6 +1331,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"spi\",\"capabilities\":[\"display\"],\"compatible_boards\":[\"cyd-esp32-2432s028r\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/ina260",
@@ -1253,6 +1345,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":64}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/inmp441",
@@ -1266,6 +1359,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2s\",\"capabilities\":[\"audio_sample\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/lead-csi-22pin-15pin",
@@ -1279,6 +1373,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"ends\":[{\"contact_order\":[\"GND\",\"CAM_DN0\",\"CAM_DP0\",\"GND\",\"CAM_DN1\",\"CAM_DP1\",\"GND\",\"CAM_CN\",\"CAM_CP\",\"GND\",\"CAM_DN2\",\"CAM_DP2\",\"GND\",\"CAM_DN3\",\"CAM_DP3\",\"GND\",\"CAM_IO0\",\"CAM_IO1\",\"GND\",\"SCL\",\"SDA\",\"3V3\"],\"name\":\"mini\",\"positions\":22},{\"contact_order\":[\"GND\",\"CAM_DN0\",\"CAM_DP0\",\"GND\",\"CAM_DN1\",\"CAM_DP1\",\"GND\",\"CAM_CN\",\"CAM_CP\",\"GND\",\"CAM_IO0\",\"CAM_IO1\",\"SCL\",\"SDA\",\"3V3\"],\"name\":\"standard\",\"positions\":15}],\"mates_with\":[\"csi_22pin_mini\",\"csi_15pin_standard\"]}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/lead-jst-sh-1.0-4pin",
@@ -1292,6 +1387,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"contact_order\":[\"GND\",\"V+\",\"SDA\",\"SCL\"],\"mates_with\":[\"stemma_qt\",\"qwiic\"],\"pitch_mm\":1.0,\"positions\":4}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/lsm6ds3",
@@ -1305,6 +1401,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":106}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/max17048",
@@ -1318,6 +1415,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":54}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/max31855",
@@ -1331,6 +1429,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"spi\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/max98357a",
@@ -1344,6 +1443,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2s\",\"capabilities\":[\"audio_output\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/mcp23017",
@@ -1357,6 +1457,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"gpio\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":33}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/mcp4725",
@@ -1370,6 +1471,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"dac\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":96}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/mpu6050",
@@ -1383,6 +1485,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":104}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/ov2640",
@@ -1396,6 +1499,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"sccb\",\"capabilities\":[\"camera_capture\"],\"compatible_boards\":[\"esp32-cam\",\"esp32-s3-cam\",\"xiao-esp32s3-sense\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/pca9685",
@@ -1409,6 +1513,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"actuate\",\"pwm\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":64}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/pcf8574",
@@ -1422,6 +1527,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"gpio\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":32}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/pinheader-2.54-1x04",
@@ -1435,6 +1541,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"mounting\":\"tht\",\"orientation\":\"vertical\",\"pins\":4,\"pitch_mm\":2.54,\"rows\":1}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/pinheader-2.54-1x06",
@@ -1448,6 +1555,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"mounting\":\"tht\",\"orientation\":\"vertical\",\"pins\":6,\"pitch_mm\":2.54,\"rows\":1}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/r-0603",
@@ -1461,6 +1569,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"body_length_mm\":1.6,\"body_width_mm\":0.8,\"mounting\":\"smd\",\"package\":\"0603 (1608 metric)\",\"terminals\":2}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/rpi-ai-camera-imx500",
@@ -1474,6 +1583,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"csi\",\"capabilities\":[\"camera_capture\",\"npu\"],\"compatible_boards\":[\"raspberry-pi-4\",\"raspberry-pi-5\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/rpi-ai-hat-plus-13t",
@@ -1487,6 +1597,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"pcie\",\"capabilities\":[\"hailo\"],\"compatible_boards\":[\"raspberry-pi-5\"],\"connector\":\"hat_pi\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/rpi-ai-hat-plus-2",
@@ -1500,6 +1611,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"pcie\",\"capabilities\":[\"hailo\"],\"compatible_boards\":[\"raspberry-pi-5\"],\"connector\":\"hat_pi\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/rpi-hq-camera-cs-mount",
@@ -1513,6 +1625,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"csi\",\"connector\":\"csi_15pin_standard\",\"focus\":\"adjustable\",\"lens_mount\":\"C/CS\",\"mass_g\":30.4,\"max_exposure_s\":670.74,\"optical_size\":\"1/2.3 inch\",\"pixel_size_um\":1.55,\"sensor\":\"Sony IMX477\",\"sensor_image_area\":{\"diagonal_mm\":7.9,\"x_mm\":6.287,\"y_mm\":4.712},\"sensor_resolution_px\":{\"x\":4056,\"y\":3040},\"size_excluding_lens\":{\"x_mm\":38,\"y_mm\":38,\"z_mm\":18.4},\"still_resolution_megapixels\":12.3}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/scd41",
@@ -1526,6 +1639,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"qwiic\",\"default_i2c_addr\":98}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/sg90",
@@ -1539,6 +1653,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"pwm\",\"capabilities\":[\"actuate\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/sgp40",
@@ -1552,6 +1667,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"qwiic\",\"default_i2c_addr\":89}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/sht31",
@@ -1565,6 +1681,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":68}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/sim7600",
@@ -1578,6 +1695,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"uart\",\"capabilities\":[\"cellular\",\"gps\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/sn74ahct125",
@@ -1591,6 +1709,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"absolute_maximum_ratings\":{\"continuous_current_through_vcc_or_gnd_ma\":50,\"continuous_output_current_ma\":25,\"input_clamp_current_ma\":-20,\"output_clamp_current_ma\":20,\"source\":{\"citation\":\"vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=3\",\"note\":\"Absolute maximum ratings: stress ratings only, not operating conditions. The output clamp, continuous output and VCC or GND currents are printed with a plus-or-minus sign. The input and output voltage rows carry the data sheet's Note 1, which was not read out.\",\"retrieved\":\"2026-12-15\",\"url\":\"https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf\"},\"storage_max_c\":150,\"storage_min_c\":-65,\"vcc_max_v\":7,\"vcc_min_v\":-0.5,\"vi_max_v\":7,\"vi_min_v\":-0.5,\"vo_max\":\"VCC + 0.5 V\",\"vo_min_v\":-0.5},\"function\":\"quadruple bus buffer gate, 3-state outputs\",\"function_table\":{\"rows\":[{\"a\":\"H\",\"oe\":\"L\",\"y\":\"H\"},{\"a\":\"L\",\"oe\":\"L\",\"y\":\"L\"},{\"a\":\"X\",\"oe\":\"H\",\"y\":\"Z\"}],\"source\":{\"citation\":\"vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=2\",\"note\":\"Function table (each buffer). Z is high impedance, X is either level.\",\"retrieved\":\"2026-12-15\",\"url\":\"https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf\"}},\"gates\":4,\"inputs\":\"TTL-voltage compatible\",\"output_enable\":\"active low, one per gate; the data sheet says to tie OE to VCC through a pullup resistor to keep the output high-impedance during power up or power down\",\"packages_listed\":{\"sn74ahct125\":[\"QFN - RGY\",\"PDIP - N\",\"SOIC - D\",\"SOP - NS\",\"SSOP - DB\",\"TSSOP - PW\",\"TVSOP - DGV\"],\"source\":{\"citation\":\"vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1\",\"note\":\"Ordering information table, the -40 to 85 degree C rows.\",\"retrieved\":\"2026-12-15\",\"url\":\"https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf\"}},\"pinout_14pin\":{\"packages\":[\"D\",\"DB\",\"DGV\",\"N\",\"NS\",\"PW\"],\"pins\":[{\"name\":\"1OE\",\"pin\":1},{\"name\":\"1A\",\"pin\":2},{\"name\":\"1Y\",\"pin\":3},{\"name\":\"2OE\",\"pin\":4},{\"name\":\"2A\",\"pin\":5},{\"name\":\"2Y\",\"pin\":6},{\"name\":\"GND\",\"pin\":7},{\"name\":\"3Y\",\"pin\":8},{\"name\":\"3A\",\"pin\":9},{\"name\":\"3OE\",\"pin\":10},{\"name\":\"4Y\",\"pin\":11},{\"name\":\"4A\",\"pin\":12},{\"name\":\"4OE\",\"pin\":13},{\"name\":\"VCC\",\"pin\":14}],\"source\":{\"citation\":\"vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=1\",\"note\":\"Top-view layout headed 'SN74AHCT125 . . . D, DB, DGV, N, NS, OR PW PACKAGE'. The logic diagram on page 2 gives the same numbers for pins 1 to 6 and 8 to 13.\",\"retrieved\":\"2026-12-15\",\"url\":\"https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf\"}},\"recommended_operating_conditions\":{\"input_transition_max_ns_per_v\":20,\"ioh_max_ma\":-8,\"iol_max_ma\":8,\"source\":{\"citation\":\"vault:sha256:67eafdb96c78e46821cd5e51b0e9e0bb0eeed3ee0edaf94a1858f64ecd8107c3#page=3\",\"note\":\"Recommended operating conditions, the SN74AHCT125 column.\",\"retrieved\":\"2026-12-15\",\"url\":\"https://cdn-shop.adafruit.com/product-files/1787/1787AHC125.pdf\"},\"ta_max_c\":85,\"ta_min_c\":-40,\"vcc_max_v\":5.5,\"vcc_min_v\":4.5,\"vi_max_v\":5.5,\"vi_min_v\":0,\"vih_min_v\":2,\"vil_max_v\":0.8,\"vo_max\":\"VCC\",\"vo_min_v\":0}}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/sparkfun-15440-bme280-qwiic",
@@ -1604,6 +1723,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"connector\":\"qwiic\",\"pcb_outline\":{\"frame\":\"Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.\",\"holes\":[{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":22.86,\"y_mm\":2.54},{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":2.54,\"y_mm\":22.86},{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":22.86,\"y_mm\":22.86}],\"source\":{\"citation\":\"repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.brd\",\"note\":\"Measured from SparkFun's Eagle board file Hardware/Qwiic_Atmospheric_Sensor.brd (393,744 bytes, sha256 4b34fb80307cfd8d4008901a69409346b4d8c301a6afd522ce289ca682187e7c): the extent of the Dimension layer (20) outline and the three STAND-OFF holes (H1, H2, H4), by their drill. The file states no board thickness and no component height, so this is not an envelope_mm. TODO(source): height.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.brd\"},\"x_mm\":25.4,\"y_mm\":25.4}}",
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/bme280\"],\"datasheet\":\"TODO(source): SparkFun's repository for this board holds no datasheet; the Bosch BME280 datasheet is not held in a citable form\",\"domains\":[{\"max_v\":3.6,\"min_v\":1.8,\"name\":\"v3v3\"}],\"i2c\":{\"addresses_7bit\":[118,119],\"default_7bit\":119},\"pins\":[{\"domain\":\"v3v3\",\"functions\":[\"power_in\"],\"name\":\"3V3\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_sda\",\"spi_mosi\"],\"name\":\"SDA\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_scl\",\"spi_sck\"],\"name\":\"SCL\"},{\"domain\":\"v3v3\",\"functions\":[\"spi_miso\",\"address_select\"],\"name\":\"ADR\"},{\"domain\":\"v3v3\",\"functions\":[\"spi_cs\"],\"name\":\"CS\"}],\"source\":{\"citation\":\"repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.sch\",\"note\":\"Pins, nets, the supply range and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_Atmospheric_Sensor.sch (727,666 bytes, sha256 fc70cffeee1624bff6d2c877abede0673397b48d2da60f98ee96b59185dad630, Eagle 9.4.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SDA SCL on header J3, ADR and CS on header J4). The two Qwiic sockets (J1 and J2, device I2C_STANDARD variant QWIIC, package JST04_1MM_RA) are on the same nets as J3: contact 1 GND, 2 3.3V, 3 SDI/SDA, 4 SCK/SCL. Net 3.3V goes straight to the chip's VDD and VDDIO: there is no regulator. Domain v3v3, 1.8 to 3.6 V, is the schematic's text 'VCC RANGE: 1.8V to 3.6V'. I2C addresses are the schematic's text: jumper JP3 sets the lowest address bit, '0x1110111 (0x77) DEFAULT' (119) or '0x1110110 (0x76)' (118); ADR is the chip's SDO, the pin that jumper drives. The schematic also says the default is I2C mode, with jumper JP2 pulling chip select up, and that JP4 connects SDA and SCL to 4.7k pull-ups.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.sch\"}}"),
+        arduino_json: None,
     },
     Part {
         id: "electronic/sparkfun-23453-oled-128x64-qwiic",
@@ -1617,6 +1737,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"connector\":\"qwiic\",\"pcb_outline\":{\"frame\":\"Origin at the minimum x and y corner of the outline's bounding box, seen from the top side as the board file draws it; x and y along the file's axes.\",\"holes\":[{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":2.54,\"y_mm\":2.54},{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":33.02,\"y_mm\":2.54},{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":2.54,\"y_mm\":34.29},{\"drill_mm\":3.302,\"plated\":false,\"x_mm\":33.02,\"y_mm\":34.29}],\"source\":{\"citation\":\"repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.brd\",\"note\":\"Measured from SparkFun's Eagle board file Hardware/Qwiic_OLED_1.3in.brd (159,135 bytes, sha256 2b544b4274e4b7049abdd823f1da822f5be284a95bf99d95a5b649739f2ac72f): the extent of the Dimension layer (20) outline and the four STAND-OFF holes (H1 to H4), by their drill. The outline is not a plain rectangle: the holes sit in rounded tabs, and x_mm and y_mm are its bounding box. The file's own origin is 5.715 mm above the box's lower edge; the hole positions here are moved to the frame stated. The file states no board thickness and no panel height, so this is not an envelope_mm. TODO(source): height.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.brd\"},\"x_mm\":35.56,\"y_mm\":36.83}}",
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/ssd1306\"],\"datasheet\":\"repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:docs/assets/board_files/SSD1306.pdf\",\"domains\":[{\"max_v\":3.3,\"min_v\":3.3,\"name\":\"v3v3\"}],\"i2c\":{\"addresses_7bit\":[60,61],\"default_7bit\":61},\"pins\":[{\"domain\":\"v3v3\",\"functions\":[\"power_in\"],\"name\":\"3V3\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_scl\"],\"name\":\"SCL\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_sda\"],\"name\":\"SDA\"}],\"source\":{\"citation\":\"repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.sch\",\"note\":\"Pins, nets and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_OLED_1.3in.sch (1,005,057 bytes, sha256 cc99dd3fe23c88a3bf097a21e986d807953843935962e729da82e7bc1351fbc5, Eagle 9.6.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SCL SDA on header J3). The two Qwiic sockets (J1 and J2, device QWIIC_CONNECTOR, package JST04_1MM_RA) are on the same nets: contact 1 GND, 2 VDD, 3 SDA, 4 SCL. Net VDD goes straight to the panel's VDD and VBAT: there is no regulator. I2C addresses are the schematic's text: the D/C line sets the lowest address bit, 0 for 0x3C (60) and 1 for '0x3D (Default)' (61), through the jumper named ADDR. Domain v3v3: docs/hardware_overview.md at the same commit says 'Input voltage should not exceed 3.3V, as there is no voltage regulation', and gives no lower limit, so 3.3 V is written as both ends. TODO(source): the lowest supply voltage the panel's charge pump works at. The same page says the driver chip is the SSD1306 and that the data and clock lines have 2.2k pull-ups. The repository also holds an SH1106 datasheet beside the SSD1306 one, and does not say why.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.sch\"}}"),
+        arduino_json: None,
     },
     Part {
         id: "electronic/ssd1306",
@@ -1630,6 +1751,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":60}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/tb6612fng",
@@ -1643,6 +1765,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"gpio\",\"capabilities\":[\"actuate\"],\"compatible_boards\":[],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/vl53l1x",
@@ -1656,6 +1779,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"i2c\",\"capabilities\":[\"sensor_read\"],\"compatible_boards\":[],\"connector\":\"stemma_qt\",\"default_i2c_addr\":41}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "electronic/xpt2046",
@@ -1669,6 +1793,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"bus\":\"spi\",\"capabilities\":[\"touch\"],\"compatible_boards\":[\"cyd-esp32-2432s028r\"],\"connector\":\"bare\",\"default_i2c_addr\":null}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "material/creality-cr-petg",
@@ -1682,6 +1807,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"identity\":{\"diameter_mm\":1.75,\"form\":\"filament\",\"net_weight_kg\":1.0,\"polymer\":\"PETG\",\"product\":\"CR-PETG\",\"source\":\"vault:sha256:49e55cafc43612a1a684b77810b38a1fdedaa7053a016afa2d4f45ea01f6f443\",\"vendor\":\"Creality\"},\"normalised\":{\"ambient_temp_c\":{\"as_printed\":\"Normal-60\\u2103\",\"max\":60,\"min\":null,\"page\":2},\"bed_temp_c\":{\"max\":100,\"min\":60,\"page\":2},\"charpy_impact_xy_kj_m2\":{\"page\":1,\"standard\":\"ASTM D256\",\"value\":14},\"density_g_cm3\":{\"at_c\":21.5,\"page\":1,\"standard\":\"ASTM D792\",\"tolerance\":0.1,\"value\":1.27},\"elongation_at_break_xy_pct\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":10.5},\"elongation_at_break_z_pct\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":5.6},\"flexural_modulus_xy_mpa\":{\"page\":1,\"standard\":\"ASTM D790\",\"value\":1800},\"flexural_strength_xy_mpa\":{\"page\":1,\"standard\":\"ASTM D790\",\"value\":68},\"heat_deflection_c\":{\"label_in_document\":\"GTT(Glass-transition temperature)\",\"load_mpa\":0.45,\"page\":1,\"standard\":\"ASTM D648\",\"value\":70},\"melt_flow_rate_g_10min\":{\"condition\":\"210 \\u00b0C, 2.16 kg\",\"label_in_document\":\"Vicat Softening Temperature\",\"max\":20,\"min\":18,\"page\":1},\"note\":\"Typed values derived from attributes.tds by transcription only; no unit conversion was applied. Each value names its page in the cited document. Two keys are named by their test criteria rather than the document's row label; see attributes.review.\",\"nozzle_temp_c\":{\"max\":250,\"min\":230,\"page\":2},\"print_speed_mm_s\":{\"max\":80,\"min\":40,\"page\":2},\"retraction_mm\":{\"label_in_document\":\"Pumping Distance\",\"max\":8,\"min\":3,\"page\":2},\"sample_print_bed_c\":{\"page\":1,\"value\":70},\"sample_print_infill_pct\":{\"page\":1,\"value\":100},\"sample_print_nozzle_c\":{\"page\":1,\"value\":240},\"sample_print_speed_mm_s\":{\"page\":1,\"value\":60},\"shrinkage_note\":\"The TDS says 'low shrinkage advantage of PLA' (page 1) and gives no number. A value must come from a calibration measurement in the studio ledger.\",\"shrinkage_pct\":null,\"source\":\"vault:sha256:ea0b2c0f7431f523d4a2615a34181b836102ac6018e55cfe035fbabb1f6328bb\",\"tensile_strength_xy_mpa\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":46.55},\"tensile_strength_z_mpa\":{\"page\":1,\"standard\":\"ASTM D638\",\"value\":11.5}},\"review\":{\"flags\":[\"document row 'GTT(Glass-transition temperature)' cites ASTM D648 / ISO 75-2 at 0.45 MPa, which is a heat-deflection test; recorded as heat_deflection_c, not Tg\",\"document row 'Vicat Softening Temperature' has condition 210 \\u00b0C / 2.16 kg and unit g/10 min, which is a melt index; recorded as melt_flow_rate_g_10min; no Vicat value is available\",\"TDS gives no filament diameter; 1.75 mm comes from the store page title\",\"mirror copy: the PDF was archived from SpoolScout's asset host, not from creality.com; Creality publishes no TDS download page as of 2026-11-06\"],\"status\":\"proposed\"},\"spool_rfid\":{\"maxTemp\":270,\"minTemp\":220,\"name\":\"CR-PETG\",\"note\":\"Fields as reported by the printer for CFS box MF003 slots 2 and 3 on 2026-11-06 (two spools, same tag data). 'pressure' is the field name on the tag data; believed to be the pressure-advance value of the Creality profile; not interpreted here.\",\"pressure\":0.07,\"rfid\":\"06001\",\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\",\"type\":\"PETG\",\"vendor\":\"Creality\"},\"tds\":{\"issued\":\"not printed in the document; the mirror file name says 2021-11\",\"mechanical\":[{\"item\":\"Tensile strength (X-Y)\",\"page\":1,\"parameter\":\"46.55 MPa\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Tensile strength (Z)\",\"page\":1,\"parameter\":\"11.5MPa\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Elongation at break (X-Y)\",\"page\":1,\"parameter\":\"10.5%\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Elongation at break (Z)\",\"page\":1,\"parameter\":\"5.6%\",\"testing_criteria\":\"ASTM D638 (ISO 527, GB/T 1040)\"},{\"item\":\"Bending strength (X-Y)\",\"page\":1,\"parameter\":\"68MPa\",\"testing_criteria\":\"ASTMD790 (ISO 178, GB/T 9341)\"},{\"item\":\"Bending modulus (X-Y)\",\"page\":1,\"parameter\":\"1800(MPa\",\"testing_criteria\":\"ASTMD790 (ISO 178, GB/T 9341)\"},{\"item\":\"Charpy impact strength (X-Y)\",\"page\":1,\"parameter\":\"14kJ/m2\",\"testing_criteria\":\"ASTM D256 (ISO 179, GB/T 1043)\"}],\"physical\":[{\"item\":\"Density\",\"page\":1,\"parameter\":\"1.27 \\u00b10.1 (g/cm3 at 21.5\\u02daC)\",\"testing_criteria\":\"ASTM D792 (ISO 1183, GB/T 1033)\"},{\"item\":\"GTT(Glass-transition temperature)\",\"page\":1,\"parameter\":\"70\\u00b0C (@0.45Mpa)\",\"testing_criteria\":\"ASTM D648(ISO 75-2, GB/T 1634)\"},{\"item\":\"Vicat Softening Temperature\",\"page\":1,\"parameter\":\"18-20 (g/10 min)\",\"testing_criteria\":\"210\\u00b0C, 2.16 kg\"}],\"recommended_printing_parameters\":{\"Ambient Temperature\":\"Normal-60\\u2103\",\"Hotbed Temperature\":\"60-100\\u2103\",\"Print Speed\":\"40-80mm/s\",\"Print Temperature\":\"230-250\\u2103\",\"Pumping Distance\":\"3-8mm\",\"page\":2},\"sample_print_conditions\":{\"Hot Bed Temperature\":\"70\\u2103\",\"Infill\":\"100%\",\"Nozzle Temperature\":\"240\\u2103\",\"PrintingSpeed\":\"60mm/s\",\"page\":1},\"source\":\"vault:sha256:ea0b2c0f7431f523d4a2615a34181b836102ac6018e55cfe035fbabb1f6328bb\",\"storage\":{\"page\":2,\"text\":\"Dry and ventilated environment; not high temperature, sunny or humid conditions; use a dry box if not used up within a short time after opening.\"},\"title\":\"CR-PETG Filament Technical Data Sheet\",\"version\":\"1.0\"}}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "material/creality-ender-fast-pla",
@@ -1695,6 +1821,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"identity\":{\"diameter_mm\":1.75,\"form\":\"filament\",\"item_numbers\":{\"Black\":\"3301010398\",\"Green\":\"3301010429\",\"Light Blue\":\"3301010431\",\"Orange\":\"3301010430\",\"White\":\"3301010397\"},\"net_weight_kg\":1.0,\"polymer\":\"PLA\",\"product\":\"Ender Fast PLA\",\"source\":\"vault:sha256:ed30c451ea1a8d90ef3ecbd9c7518151fc8b6f4f10f77023448685a3a40873bb\",\"vendor\":\"Creality\"},\"marketing_claims\":{\"note\":\"Store page text, not test data. Kept only so the claim can be traced; not a property.\",\"print_speed\":\"300mm/s, Fast and Stable\",\"source\":\"vault:sha256:16b71e5e3ecc0bfc8079d86735aa28487d5c6aa02c9e83567fadea21eeabb024\"},\"normalised\":{\"note\":\"Only printer-reported values. No TDS exists; nothing here is a measured property.\",\"nozzle_temp_c\":{\"basis\":\"RFID tag minTemp/maxTemp as read by the CFS\",\"max\":240,\"min\":190},\"shrinkage_note\":\"No vendor number. A value must come from a calibration measurement in the studio ledger.\",\"shrinkage_pct\":null,\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\"},\"review\":{\"flags\":[\"no vendor TDS as of 2026-11-06; density, Tg, Vicat, tensile and flexural values are absent on purpose, never zero\",\"aggregator sites quote density 1.19-1.25 g/cm3 and Vicat 62.3 \\u00b0C for this product; unverifiable, not recorded\",\"the mvip.creality.com page lists five item numbers; the UK store page lists more colours (3301010432, 3301010434, 3301010437, 3301010444) without naming them in extractable text\"],\"status\":\"proposed\"},\"spool_rfid\":{\"maxTemp\":240,\"minTemp\":190,\"name\":\"ENDER FAST PLA\",\"note\":\"Fields as reported by the printer for CFS box MF003 slot 1 on 2026-11-06. 'pressure' is the field name on the tag data; believed to be the pressure-advance value of the Creality profile; not interpreted here.\",\"pressure\":0.04,\"rfid\":\"09002\",\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\",\"type\":\"PLA\",\"vendor\":\"Creality\"}}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "material/creality-hyper-pla",
@@ -1708,6 +1835,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"identity\":{\"diameter_mm\":1.75,\"form\":\"filament\",\"net_weight_kg\":1.0,\"polymer\":\"PLA\",\"product\":\"Hyper PLA\",\"source\":\"vault:sha256:4a249560d43238426ef1a9a8e9fce98a91a4ef100f6b13db9d9c3230ffbb750e\",\"vendor\":\"Creality\"},\"normalised\":{\"ambient_temp_c\":{\"max\":50,\"min\":0,\"page\":2},\"bed_temp_c\":{\"max\":60,\"min\":25,\"page\":2},\"charpy_impact_z_kj_m2\":{\"page\":1,\"standard\":\"ISO 179\",\"value\":8.83},\"density_g_cm3\":{\"at_c\":21.5,\"page\":1,\"standard\":\"ASTM D792\",\"tolerance\":0.1,\"value\":1.24},\"elongation_at_break_xy_pct\":{\"page\":1,\"standard\":\"ISO 527\",\"value\":6.3},\"flexural_modulus_xy_mpa\":{\"page\":1,\"standard\":\"ISO 179 as printed; ISO 179 is the Charpy standard, so this is probably a document typo for ISO 178\",\"value\":2490.17},\"flexural_strength_xy_mpa\":{\"page\":1,\"standard\":\"ISO 178\",\"value\":92.38},\"glass_transition_c\":{\"method\":\"DSC 10 \\u00b0C/min\",\"page\":1,\"value\":62},\"melt_flow_rate_g_10min\":{\"condition\":\"190 \\u00b0C, 2.16 kg\",\"max\":5,\"min\":3,\"page\":1},\"note\":\"Typed values derived from attributes.tds by transcription only; no unit conversion was applied. Each value names its page in the cited document.\",\"nozzle_temp_c\":{\"max\":230,\"min\":190,\"page\":2},\"print_speed_mm_s\":{\"max\":600,\"min\":40,\"page\":2},\"retraction_mm\":{\"label_in_document\":\"Pumping Distance\",\"max\":5,\"min\":1,\"page\":2},\"sample_print_bed_c\":{\"page\":1,\"value\":60},\"sample_print_infill_pct\":{\"page\":1,\"value\":100},\"sample_print_nozzle_c\":{\"page\":1,\"value\":220},\"sample_print_speed_mm_s\":{\"page\":1,\"value\":300},\"shrinkage_note\":\"The TDS states 'low shrinkage rate' (page 1) and gives no number. A value must come from a calibration measurement in the studio ledger.\",\"shrinkage_pct\":null,\"source\":\"vault:sha256:aff153a93c869fc70737cf70062380de0e4155ca31914698569599e49dfdf3bb\",\"tensile_modulus_xy_mpa\":{\"page\":1,\"standard\":\"ISO 527\",\"value\":1146.06},\"tensile_strength_xy_mpa\":{\"page\":1,\"standard\":\"ISO 527\",\"value\":52.99},\"vicat_softening_c\":{\"page\":1,\"standard\":\"ASTM D1525\",\"tolerance\":0.5,\"value\":62.3}},\"review\":{\"flags\":[\"flexural_modulus standard printed as ISO 179 (Charpy) in the document\",\"TDS gives no filament diameter; 1.75 mm comes from the store page title\",\"mirror copy: the PDF was archived from SpoolScout's asset host, not from creality.com; Creality publishes no TDS download page as of 2026-11-06\"],\"status\":\"proposed\"},\"spool_rfid\":{\"maxTemp\":240,\"minTemp\":190,\"name\":\"Hyper PLA\",\"note\":\"Fields as reported by the printer for CFS box MF003 slot 0 on 2026-11-06. 'pressure' is the field name on the tag data; believed to be the pressure-advance value of the Creality profile; not interpreted here.\",\"pressure\":0.044,\"rfid\":\"01001\",\"source\":\"vault:sha256:57315add7410f0920d49e4a18742383210ced6a161841438d5683655b43c1d57\",\"type\":\"PLA\",\"vendor\":\"Creality\"},\"tds\":{\"issued\":\"not printed in the document; the mirror file name says 2024-06\",\"mechanical\":[{\"item\":\"Tensile strength (X-Y)\",\"page\":1,\"parameter\":\"52.99 (MPa)\",\"testing_criteria\":\"ISO 527, GB/T 1040\"},{\"item\":\"Tensile modulus (X-Y)\",\"page\":1,\"parameter\":\"1146.06 (Mpa)\",\"testing_criteria\":\"ISO 527, GB/T 1040\"},{\"item\":\"Elongation at break (X-Y)\",\"page\":1,\"parameter\":\"6.3 (%)\",\"testing_criteria\":\"ISO 527, GB/T 1040\"},{\"item\":\"Bending strength (X-Y)\",\"page\":1,\"parameter\":\"92.38 (MPa)\",\"testing_criteria\":\"ISO 178, GB/T 9341\"},{\"item\":\"Bending modulus (X-Y)\",\"page\":1,\"parameter\":\"2490.17 (MPa)\",\"testing_criteria\":\"ISO 179, GB/T 1043\"},{\"item\":\"Charpy impact strength (Z)\",\"page\":1,\"parameter\":\"8.83 (kJ/m2)\",\"testing_criteria\":\"ISO 179, GB/T 1043\"}],\"physical\":[{\"item\":\"Density\",\"page\":1,\"parameter\":\"1.24 \\u00b10.1 (g/cm3 at 21.5\\u02daC)\",\"testing_criteria\":\"ASTM D792 (ISO 1183, GB/T 1033)\"},{\"item\":\"Glass transition temperature\",\"page\":1,\"parameter\":\"62 (\\u00b0C)\",\"testing_criteria\":\"DSC, 10\\u00b0C/min\"},{\"item\":\"Vicat Softening temperature\",\"page\":1,\"parameter\":\"62.3 \\u00b10.5 (\\u02daC)\",\"testing_criteria\":\"ASTM D1525 (ISO 306 GB/T 1633)\"},{\"item\":\"Melt index\",\"page\":1,\"parameter\":\"3-5 (g/10 min)\",\"testing_criteria\":\"190\\u00b0C, 2.16kg\"}],\"recommended_printing_conditions\":{\"Ambient Temperature\":\"0-50\\u00b0C\",\"Hotbed Temperature\":\"25-60\\u00b0C\",\"Print Speed\":\"40-600mm/s\",\"Print Temperature\":\"190-230\\u00b0C\",\"Pumping Distance\":\"1-5mm\",\"page\":2},\"sample_print_conditions\":{\"Hot Bed Temperature\":\"60\\u00b0C\",\"Infill\":\"100%\",\"Nozzle Temperature\":\"220\\u00b0C\",\"PrintingSpeed\":\"300mm/s\",\"page\":1},\"source\":\"vault:sha256:aff153a93c869fc70737cf70062380de0e4155ca31914698569599e49dfdf3bb\",\"storage\":{\"page\":3,\"text\":\"Dry and ventilated environment; not high temperature, sunny or humid conditions; use a dry box if not used up within a short time after opening.\"},\"title\":\"Hyper-PLA Filament Technical Data Sheet\",\"version\":\"1.0\"}}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "mechanical/8020-20-2020-profile",
@@ -1721,6 +1849,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"color\":\"Clear\",\"custom_length\":true,\"drop_lock_deg\":2,\"esd_safe\":true,\"fastener_fit_as_printed\":\"The 20-2020 profile is compatible with all 20 series fasteners.\",\"finish\":\"Anodize\",\"grade\":\"6063-T6\",\"maker_part_number\":\"20-2020\",\"mass_lb_per_in\":0.0247,\"material\":\"Aluminum\",\"max_length_mm\":6050.0,\"modulus_of_elasticity_as_printed\":\"68.947.6 N / Sq mm\",\"moment_of_inertia_ix_cm4\":0.6826,\"moment_of_inertia_iy_cm4\":0.6826,\"section\":{\"t_slot_form\":\"open, one on each 20 mm face\",\"t_slots\":4,\"x_mm\":20,\"y_mm\":20},\"series\":\"20 Series\",\"stock_lengths_mm\":[500,1000,1500,2000],\"surface_area_cm2_as_labelled\":1.591,\"yield_strength_n_per_mm2\":172.37}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "mechanical/8020-75-3581-bolt-assembly-m5x8",
@@ -1734,6 +1863,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"components\":[{\"description\":\"M5 x 8.00mm Button Head Socket Cap Screw (BHSCS)\",\"maker_part_number\":\"11-5308\",\"quantity\":1},{\"description\":\"M5 Slide-in Economy T-Nut Block\",\"maker_part_number\":\"14122\",\"quantity\":1}],\"esd_safe\":true,\"fits_profile_series\":\"TODO(source)\",\"maker_part_number\":\"75-3581\",\"nut_form\":\"slide-in economy T-nut block\",\"screw_head\":\"button head socket cap\",\"screw_length_mm\":8.0,\"thread\":\"M5\",\"weight_as_printed\":\"0.010000\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
     Part {
         id: "mechanical/waveshare-18154-lens-25mm-c-mount",
@@ -1747,6 +1877,7 @@ pub const PARTS: &[Part] = &[
         attributes_json: "{\"angle_of_view\":[{\"horizontal_deg\":20.2,\"image_format\":\"2/3 inch\",\"vertical_deg\":15.1},{\"horizontal_deg\":16.5,\"image_format\":\"1/1.8 inch\",\"vertical_deg\":12.4},{\"horizontal_deg\":14.5,\"image_format\":\"1/2 inch\",\"vertical_deg\":10.5}],\"aperture_as_printed\":\"F1.4-16\",\"aperture_operation\":\"Manual aperture adjustment\",\"back_focus_mm\":17.53,\"body_diameter_mm\":34.0,\"body_length_mm\":34.0,\"distortion_percent\":0.05,\"f_number_max\":16,\"f_number_min\":1.4,\"fits\":\"Raspberry Pi High Quality Camera with its C-CS adapter fitted, as the page says: 'C-CS adapter required'\",\"focal_length_mm\":25,\"image_format\":\"2/3 inch\",\"mass_g\":82,\"minimum_object_distance_mm\":250,\"mount\":\"C-mount\"}",
         part_kind: None,
         module_json: None,
+        arduino_json: None,
     },
 ];
 

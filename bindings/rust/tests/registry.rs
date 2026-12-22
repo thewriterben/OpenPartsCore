@@ -103,6 +103,23 @@ fn an_envelope_is_present_only_where_it_was_sourced() {
 }
 
 #[test]
+fn arduino_ids_are_on_boards_and_say_when_to_ask() {
+    // ADR-0011: with more than one id the record does not say which is right,
+    // so each must say what tells it apart.
+    let mut with_ids = 0;
+    for part in PARTS {
+        let Some(json) = part.arduino_json else { continue };
+        with_ids += 1;
+        assert_eq!(part.namespace, Namespace::Boards, "{}", part.id);
+        let ids = json.matches("\"id\":").count();
+        let differences = json.matches("\"told_apart_by\":").count();
+        assert!(ids > 0, "{}: a block without an id", part.id);
+        assert_eq!(differences, if ids > 1 { ids } else { 0 }, "{}", part.id);
+    }
+    assert!(with_ids > 0, "no board carries an Arduino id");
+}
+
+#[test]
 fn a_module_kind_and_a_module_block_come_together() {
     // ADR-0010: `part_kind: None` means the record does not say what it is, so
     // nothing may infer a module from a block or a block from a kind. This

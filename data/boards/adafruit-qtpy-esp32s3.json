@@ -1,5 +1,5 @@
 {
-  "schema_version": 0,
+  "schema_version": 2,
   "id": "boards/adafruit-qtpy-esp32s3",
   "namespace": "boards",
   "name": "adafruit-qtpy-esp32s3",
@@ -32,5 +32,25 @@
     "ecosystem": "QT Py",
     "transport": "serial"
   },
-  "links": {}
+  "links": {},
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-21",
+      "note": "Matched by product name and chip. The board is sold with two memory layouts and this record does not say which. The USB id recorded here, 239a:8143, is the one the list gives the 4 MB entry; it gives the 8 MB entry 239a:8119."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:adafruit_qtpy_esp32s3_nopsram",
+        "name": "Adafruit QT Py ESP32-S3 No PSRAM",
+        "told_apart_by": "8 MB flash, no PSRAM"
+      },
+      {
+        "id": "esp32:esp32:adafruit_qtpy_esp32s3_n4r2",
+        "name": "Adafruit QT Py ESP32-S3 (4M Flash 2M PSRAM)",
+        "told_apart_by": "4 MB flash, 2 MB PSRAM"
+      }
+    ]
+  }
 }
