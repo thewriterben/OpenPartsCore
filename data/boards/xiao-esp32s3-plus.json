@@ -1,0 +1,132 @@
+{
+  "schema_version": 2,
+  "id": "boards/xiao-esp32s3-plus",
+  "namespace": "boards",
+  "name": "xiao-esp32s3-plus",
+  "description": "ESP32-S3R8 Xtensa LX7 dual-core, up to 240 MHz, 8 MB PSRAM / 16 MB flash, Wi-Fi + BLE 5.0",
+  "source": {
+    "citation": "repo:Seeed-Studio/wiki-documents@571a88d9558ee50f0d51e3ced9342fc8cfd3225e:sites/en/docs/Sensor/SeeedStudio_XIAO/SeeedStudio_XIAO_ESP32S3/XIAO_ESP32S3_Getting_Started.md",
+    "url": "https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/",
+    "retrieved": "2026-12-22",
+    "note": "comparison_table_as_printed is the XIAO ESP32-S3 Plus column of the page's hardware comparison table, as printed: markup removed, one string per line break, a cell that spans the columns counted for this one. A cell that prints only '/' is left out: Built-in Sensors; Power Consumption; Power Consumption. description and each usb_ids architecture are worded from the Processor, Memory and Wireless rows. usb_ids are the vid and pid lines of the board list entry cited in arduino.source, in decimal; that list does not say which USB mode gives which pair. Read by script from the cited file; nothing was measured on a module. TODO(source): envelope_mm. The table's Dimensions row gives '21 x 17.8mm' and no third figure, and the page links a KiCad project and DXF outlines for this module that were not read. capabilities, connectors and transport are absent: no source read for this record states them in the form the sibling XIAO records use."
+  },
+  "attributes": {
+    "usb_ids": [
+      {
+        "vid": 10374,
+        "pid": 99,
+        "architecture": "ESP32-S3R8 Xtensa LX7 dual-core, up to 240 MHz, 8 MB PSRAM / 16 MB flash, Wi-Fi + BLE 5.0"
+      },
+      {
+        "vid": 10374,
+        "pid": 32867,
+        "architecture": "ESP32-S3R8 Xtensa LX7 dual-core, up to 240 MHz, 8 MB PSRAM / 16 MB flash, Wi-Fi + BLE 5.0"
+      }
+    ],
+    "vendor": "Seeed Studio",
+    "ecosystem": "XIAO",
+    "product_page_as_printed": "https://www.seeedstudio.com/Seeed-Studio-XIAO-ESP32S3-Plus-p-6361.html",
+    "comparison_table_as_printed": [
+      {
+        "label": "Processor",
+        "value": [
+          "ESP32-S3R8",
+          "Xtensa LX7 dual-core, 32-bit processor that operates at up to 240 MHz"
+        ]
+      },
+      {
+        "label": "Wireless",
+        "value": [
+          "Complete 2.4GHz Wi-Fi subsystem",
+          "Bluetooth Low Energy 5.0 / Bluetooth Mesh"
+        ]
+      },
+      {
+        "label": "Memory",
+        "value": [
+          "On-chip 8MB PSRAM & 16MB Flash"
+        ]
+      },
+      {
+        "label": "Interface",
+        "value": [
+          "2x UART",
+          "1x IIC",
+          "1x IIS",
+          "2x SPI",
+          "18x GPIOs (PWM)",
+          "9x ADC",
+          "1x User LED",
+          "1x Charge LED",
+          "1x B2B Connector",
+          "1x Reset button",
+          "1x Boot button"
+        ]
+      },
+      {
+        "label": "Dimensions",
+        "value": [
+          "21 x 17.8mm"
+        ]
+      },
+      {
+        "label": "Power(Typ.)",
+        "value": [
+          "Input voltage (Type-C): 5V",
+          "Input voltage (BAT): 3.7V"
+        ]
+      },
+      {
+        "label": "Power Consumption",
+        "value": [
+          "Circuit operating Voltage:",
+          "- Type-C: 5V@28mA",
+          "- BAT: 3.8V@35mA",
+          "Charging current:",
+          "100mA(Fast) / 0.9mA(Trickle)"
+        ]
+      },
+      {
+        "label": "Low Power Consumption Model(Typ.) (Supply Power: 3.8V)",
+        "value": [
+          "Modem-sleep Mode: 3.8V/31.6 mA",
+          "Light-sleep Mode: 3.8V/2.45 mA",
+          "Deep Sleep Mode: 3.8V/33.51 μA"
+        ]
+      },
+      {
+        "label": "Wi-Fi Enabled Power Consumption(Typ.)",
+        "value": [
+          "Active Mode: 81 mA"
+        ]
+      },
+      {
+        "label": "BLE Enabled Power Consumption(Typ.)",
+        "value": [
+          "Active Mode: 101 mA"
+        ]
+      },
+      {
+        "label": "Working Temperature",
+        "value": [
+          "-20°C ~ 65°C"
+        ]
+      }
+    ]
+  },
+  "links": {},
+  "arduino": {
+    "source": {
+      "citation": "repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt",
+      "retrieved": "2026-12-22",
+      "note": "Matched by product name and chip: entry XIAO_ESP32S3_Plus, name XIAO_ESP32S3_PLUS, build.mcu esp32s3, build.flash_size 16MB. Seeed's page for the module (this record's source) tells a XIAO ESP32-S3 Plus user to select XIAO_ESP32S3_PLUS. The entry's vid and pid lines are this record's usb_ids."
+    },
+    "core_version": "4.0.0",
+    "boards": [
+      {
+        "id": "esp32:esp32:XIAO_ESP32S3_Plus",
+        "name": "XIAO_ESP32S3_PLUS"
+      }
+    ]
+  }
+}

@@ -1,0 +1,993 @@
+{
+  "schema_version": 1,
+  "id": "boards/xiao-robot-board",
+  "namespace": "boards",
+  "name": "xiao-robot-board",
+  "description": "XIAO Robot Board V1.0 (Seeed Studio, SKU 100025987): a carrier board powered by a XIAO ESP32-S3 Plus, with dual DC motor drivers with encoder feedback, four servo channels, a 6-axis IMU, Grove expansion and onboard battery management.",
+  "source": {
+    "citation": "repo:Seeed-Studio/wiki-documents@571a88d9558ee50f0d51e3ced9342fc8cfd3225e:sites/en/docs/Sensor/SeeedStudio_XIAO_Gadgets/xiao_robot_kit/getting_started_with_xiao_robot_kit.md",
+    "url": "https://wiki.seeedstudio.com/xiao_robot_kit_getting_started/",
+    "retrieved": "2026-12-22",
+    "note": "specification_as_printed is the 'XIAO Robot Board' rows of the page's specification table and pin_mapping_as_printed is its pin table, as printed: markup removed, one string per line break. The page warns that a 'Dxx' label is not a GPIO number, so both columns are kept. The Dimensions row reads '65 × 72 × 10 mm' and does not say what each figure covers: 65 matches one side of the outline in the board file (68.5 x 65.0 mm, see features), 72 matches neither side, and 10 is not explained. No numeric field is taken from that row and envelope_mm is absent. The page does not print the SKU, which is in attributes.datasheet. controller names this registry's record for the XIAO ESP32-S3 Plus, which the specification table, the datasheet, the board file's U3 name. The Espressif board list cited by that record has no entry for this board, so this record has no arduino block and no usb_ids of its own. Read by script from the cited files; nothing was measured on a board. TODO(source): the assembled height, by a caliper reading on a board. TODO(source): the mass."
+  },
+  "attributes": {
+    "vendor": "Seeed Studio",
+    "ecosystem": "XIAO",
+    "controller": "boards/xiao-esp32s3-plus",
+    "specification_as_printed": [
+      {
+        "specification": "Main Controller",
+        "details": [
+          "Seeed Studio XIAO ESP32-S3 Plus"
+        ]
+      },
+      {
+        "specification": "Processor",
+        "details": [
+          "ESP32-S3R8, Xtensa LX7 Dual-Core 32-bit Processor, up to 240 MHz"
+        ]
+      },
+      {
+        "specification": "PSRAM",
+        "details": [
+          "8 MB"
+        ]
+      },
+      {
+        "specification": "Flash",
+        "details": [
+          "16 MB"
+        ]
+      },
+      {
+        "specification": "Wireless Connectivity",
+        "details": [
+          "2.4 GHz Wi-Fi (802.11 b/g/n), Bluetooth LE 5.0"
+        ]
+      },
+      {
+        "specification": "Motor Drivers",
+        "details": [
+          "2 × GC9112 H-Bridge Drivers"
+        ]
+      },
+      {
+        "specification": "DC Motor Channels",
+        "details": [
+          "2 × Independent 5V DC Motor Channels"
+        ]
+      },
+      {
+        "specification": "Motor Interfaces",
+        "details": [
+          "2 × 2-Pin Standard DC Motor Ports",
+          "2 × 6-Pin Encoder Motor Ports"
+        ]
+      },
+      {
+        "specification": "Encoder Feedback",
+        "details": [
+          "2 × Quadrature Encoder Interfaces (A/B, 3.3V Logic)"
+        ]
+      },
+      {
+        "specification": "PWM Servo Interfaces",
+        "details": [
+          "4 × PWM Servo Ports (5V Power, 3.3V Signal)"
+        ]
+      },
+      {
+        "specification": "Onboard IMU",
+        "details": [
+          "LSM6DS3TR-C 6-Axis IMU (3-Axis Accelerometer + 3-Axis Gyroscope)"
+        ]
+      },
+      {
+        "specification": "Grove Expansion",
+        "details": [
+          "2 × I²C",
+          "1 × UART",
+          "1 × RGB"
+        ]
+      },
+      {
+        "specification": "USB Interfaces",
+        "details": [
+          "2 × USB-C (Main Board and XIAO)"
+        ]
+      },
+      {
+        "specification": "Power Input",
+        "details": [
+          "5V USB-C / 7.4V (2S) LiPo Battery"
+        ]
+      },
+      {
+        "specification": "Battery Connector",
+        "details": [
+          "JST-PH 2.0, 2-Pin"
+        ]
+      },
+      {
+        "specification": "Battery Charging",
+        "details": [
+          "Onboard Battery Charging via Main USB-C"
+        ]
+      },
+      {
+        "specification": "Power Management",
+        "details": [
+          "Integrated DC-DC Conversion and Power Source Management"
+        ]
+      },
+      {
+        "specification": "Power Switch",
+        "details": [
+          "1 × ON/OFF Slide Switch"
+        ]
+      },
+      {
+        "specification": "Onboard Buttons",
+        "details": [
+          "1 × User Button",
+          "1 × Reset Button"
+        ]
+      },
+      {
+        "specification": "Status Indicators",
+        "details": [
+          "1 × Power LED",
+          "1 × Charging LED"
+        ]
+      },
+      {
+        "specification": "Development Environment",
+        "details": [
+          "Arduino / ESP-IDF"
+        ]
+      },
+      {
+        "specification": "Dimensions",
+        "details": [
+          "65 × 72 × 10 mm"
+        ]
+      }
+    ],
+    "pin_mapping_as_printed": [
+      {
+        "function": "SERVO3",
+        "pin": "D0",
+        "gpio": "GPIO1",
+        "note": "Servo 3"
+      },
+      {
+        "function": "M1 PWM1",
+        "pin": "D1",
+        "gpio": "GPIO2",
+        "note": "Motor 1 drive"
+      },
+      {
+        "function": "M1 PWM2",
+        "pin": "D2",
+        "gpio": "GPIO3",
+        "note": "Motor 1 drive"
+      },
+      {
+        "function": "M1 Encoder A",
+        "pin": "D3",
+        "gpio": "GPIO4",
+        "note": "Motor 1 encoder A"
+      },
+      {
+        "function": "I²C SDA",
+        "pin": "D4",
+        "gpio": "GPIO5",
+        "note": "on-board IMU"
+      },
+      {
+        "function": "I²C SCL",
+        "pin": "D5",
+        "gpio": "GPIO6",
+        "note": "on-board IMU"
+      },
+      {
+        "function": "UART TX",
+        "pin": "D6",
+        "gpio": "GPIO43",
+        "note": "Grove UART TX"
+      },
+      {
+        "function": "UART RX",
+        "pin": "D7",
+        "gpio": "GPIO44",
+        "note": "Grove UART RX"
+      },
+      {
+        "function": "SERVO4",
+        "pin": "D8",
+        "gpio": "GPIO7",
+        "note": "Servo 4"
+      },
+      {
+        "function": "SERVO2",
+        "pin": "D9",
+        "gpio": "GPIO8",
+        "note": "Servo 2"
+      },
+      {
+        "function": "M2 Encoder B",
+        "pin": "D10",
+        "gpio": "GPIO9",
+        "note": "Motor 2 encoder B"
+      },
+      {
+        "function": "KEY",
+        "pin": "D11",
+        "gpio": "GPIO38",
+        "note": "User button"
+      },
+      {
+        "function": "IMU Heater PWM",
+        "pin": "D12",
+        "gpio": "GPIO39",
+        "note": "Drives the heater resistor next to the IMU"
+      },
+      {
+        "function": "RGB",
+        "pin": "D13",
+        "gpio": "GPIO40",
+        "note": "Grove RGB / Digital"
+      },
+      {
+        "function": "M1 Encoder B",
+        "pin": "D14",
+        "gpio": "GPIO41",
+        "note": "Motor 1 encoder B"
+      },
+      {
+        "function": "SERVO1",
+        "pin": "D15",
+        "gpio": "GPIO42",
+        "note": "Servo 1"
+      },
+      {
+        "function": "ADC",
+        "pin": "D16",
+        "gpio": "GPIO10",
+        "note": "On-board ADC"
+      },
+      {
+        "function": "M2 Encoder A",
+        "pin": "D17",
+        "gpio": "GPIO13",
+        "note": "Motor 2 encoder A"
+      },
+      {
+        "function": "M2 PWM2",
+        "pin": "D18",
+        "gpio": "GPIO12",
+        "note": "Motor 2 drive"
+      },
+      {
+        "function": "M2 PWM1",
+        "pin": "D19",
+        "gpio": "GPIO11",
+        "note": "Motor 2 drive"
+      }
+    ],
+    "imu_as_printed": "The IMU is on the board: SDA = D4, SCL = D5, address 0x6A.",
+    "datasheet": {
+      "source": {
+        "citation": "vault:sha256:2b255117e3a9187de3ad558d4dfb0207fc8348fa83746d0af12d734ce08a41c1#page=1",
+        "retrieved": "2026-12-22",
+        "note": "Seeed's product datasheet for this SKU: a PDF of 6 pages and 3141693 bytes, with the sha256 cited. The values are page 1's text as printed. Its text gives no dimension, voltage or connector type; the port names on page 5 are part of an image and are not transcribed. TODO(source): the address the PDF is published at. The copy read was a local file, and the one link in it is resource_link_as_printed."
+      },
+      "heading_as_printed": "INDUSTRIAL PRODUCT DATASHEET",
+      "title_as_printed": "XIAO Robot Board",
+      "sku": "100025987",
+      "updated_as_printed": "2026-11-30 14:56:48",
+      "summary_as_printed": "Powered by XIAO ESP32-S3 Plus, the XIAO Robot Board integrates dual DC motor drivers with encoder feedback, four servo channels, a 6-axis IMU, Grove expansion, and onboard battery management.",
+      "resource_link_as_printed": "https://www.seeedstudio.com/XIAO-Robot-Board-p-7055.html"
+    },
+    "board_file": {
+      "source": {
+        "citation": "vault:sha256:cdc6f1b7149f5da0341eefe01a183c04df0714dc33dceedc7cce1490e8a894f6",
+        "url": "https://files.seeedstudio.com/wiki/xiao_gadgets_xiao_robot_kit/Getting_Started/Resources/XIAO_Robot_Board_V1_0_KICAD_261111.zip",
+        "retrieved": "2026-12-22",
+        "note": "Read by script from the file 'XIAO_Robot_Board_V1_0/XIAO Robot Board_V1.0.kicad_pcb' (3546218 bytes) inside Seeed's archive at url (1430376 bytes, sha256 479dfc167bdf4759843e66c70e327618d4e92345ce2941594dc481fb2254c266); nothing was measured on a board. thickness_mm is (general (thickness 1.6)), the laminate as designed. origin_mm is a footprint's anchor in the features frame, which is not necessarily the part's centre; every part listed is on F.Cu. nets maps a pad to its net exactly as the file writes it: '{slash}' stands for '/' inside a label, and one net is written with a leading space (' VBUS_EN'). A pad with no net, or one the file names 'unconnected-(...)', is left out. through gives, for a pad on a 'Net-(...)' net, each two-pad part on that net and the net on that part's other pad, GND left out. parts is a selection (U3 is the module) and other_parts names further parts by reference and value; the file holds 307 footprints in all."
+      },
+      "file_name": "XIAO Robot Board_V1.0.kicad_pcb",
+      "thickness_mm": 1.6,
+      "copper_layers": 2,
+      "parts": [
+        {
+          "ref": "U3",
+          "value": "XIAO-ESP32-S3-Plus-SMD",
+          "footprint": "Seeed_Studio_XIAO_Series:XIAO-ESP32-S3-Plus-SMD",
+          "origin_mm": [
+            56.449,
+            32.5064
+          ],
+          "nets": {
+            "1": "D0{slash}SERVO3",
+            "2": "D1{slash}M1_PWM1",
+            "3": "D2{slash}M1_PWM2",
+            "4": "D3{slash}M1_ENC_A",
+            "5": "Net-(U3-D4)",
+            "6": "Net-(U3-D5)",
+            "7": "Net-(U3-D6)",
+            "8": "Net-(U3-D7)",
+            "9": "D8{slash}SERVO4",
+            "10": "D9{slash}SERVO2_PWM",
+            "11": "D10{slash}M2_ENC_B",
+            "12": "Net-(U3-3V3_OUT)",
+            "13": "GND",
+            "14": "XIAO_VBUS",
+            "15": "D11{slash}Key1",
+            "16": "D12{slash}IMU_HEATER_PWM",
+            "17": "D13{slash}RGB_PWM",
+            "18": "D14{slash}M1_ENC_B",
+            "19": "D15{slash}SERVO1_PWM",
+            "20": "D16{slash}ADC",
+            "21": "D19{slash}M2_PWM1",
+            "22": "D18{slash}M2_PWM2",
+            "23": "D17{slash}M2_ENC_A",
+            "24": "Net-(TP20-T)",
+            "25": "Net-(TP21-T)",
+            "26": "RST",
+            "27": "GND",
+            "30": "/04 XIAO/USB1_DN",
+            "31": "/04 XIAO/USB1_DP",
+            "33": "GND",
+            "34": "GND"
+          },
+          "through": [
+            {
+              "pad": "5",
+              "ref": "R25",
+              "value": "22R",
+              "net": "D4{slash}I2C1_SDA"
+            },
+            {
+              "pad": "6",
+              "ref": "R26",
+              "value": "22R",
+              "net": "D5{slash}I2C1_SCL"
+            },
+            {
+              "pad": "7",
+              "ref": "R27",
+              "value": "0R",
+              "net": "D6{slash}UART0_TX"
+            },
+            {
+              "pad": "8",
+              "ref": "R28",
+              "value": "0R",
+              "net": "D7{slash}UART0_RX"
+            },
+            {
+              "pad": "12",
+              "ref": "R7",
+              "value": "0R",
+              "net": "VOUT_3V3"
+            }
+          ]
+        },
+        {
+          "ref": "U4",
+          "value": "SN74LVC1G17DCKR",
+          "footprint": "Ic:SOT353",
+          "origin_mm": [
+            11.6923,
+            48.8492
+          ],
+          "nets": {
+            "2": "Net-(TP46-T)",
+            "3": "GND",
+            "4": "Net-(U4-Y)",
+            "5": "VSYS_5V"
+          },
+          "through": [
+            {
+              "pad": "2",
+              "ref": "R79",
+              "value": "22R",
+              "net": "D13{slash}RGB_PWM"
+            },
+            {
+              "pad": "4",
+              "ref": "R52",
+              "value": "22R",
+              "net": "Net-(TP75-T)"
+            }
+          ]
+        },
+        {
+          "ref": "U18",
+          "value": "LSM6DS3TR-C",
+          "footprint": "Ic:LGA14-0.5-2.5X3X0.86MM",
+          "origin_mm": [
+            38.8133,
+            32.0333
+          ],
+          "nets": {
+            "1": "GND",
+            "2": "GND",
+            "3": "GND",
+            "4": "Net-(U18-INT1)",
+            "5": "/02 Charger/IMU_VDD",
+            "6": "GND",
+            "7": "GND",
+            "8": "/02 Charger/IMU_VDD",
+            "12": "Net-(U18-CS)",
+            "13": "D5{slash}I2C1_SCL",
+            "14": "D4{slash}I2C1_SDA"
+          },
+          "through": [
+            {
+              "pad": "4",
+              "ref": "R112",
+              "value": "100K",
+              "net": "/02 Charger/IMU_VDD"
+            },
+            {
+              "pad": "12",
+              "ref": "R111",
+              "value": "100K",
+              "net": "/02 Charger/IMU_VDD"
+            }
+          ]
+        },
+        {
+          "ref": "USB1",
+          "value": "USB2.0 Type C",
+          "footprint": "Connector:USB2.0-TYPE-C_USB-31C-F-16P",
+          "origin_mm": [
+            7.5994,
+            34.99
+          ],
+          "nets": {
+            "A1_B12": "GND",
+            "A4_B9": "Net-(USB1-A4{slash}B9{slash}VBUS)",
+            "A5": "Net-(USB1-A5{slash}CC1)",
+            "A6": "/02 Charger/D+",
+            "A7": "/02 Charger/D-",
+            "B1_A12": "GND",
+            "B4_A9": "Net-(USB1-A4{slash}B9{slash}VBUS)",
+            "B5": "Net-(USB1-B5{slash}CC2)",
+            "B6": "/02 Charger/D+",
+            "B7": "/02 Charger/D-",
+            "S1": "GND",
+            "S2": "GND",
+            "S3": "GND",
+            "S4": "GND"
+          },
+          "through": [
+            {
+              "pad": "A4_B9",
+              "ref": "R91",
+              "value": "0R",
+              "net": "Net-(Q17-D1)"
+            },
+            {
+              "pad": "B4_A9",
+              "ref": "R91",
+              "value": "0R",
+              "net": "Net-(Q17-D1)"
+            }
+          ]
+        },
+        {
+          "ref": "J1",
+          "value": "PHS-4A Yellow",
+          "footprint": "Connector:CONN-TH_4P-P2.00_MEGASTAR_ZX-HY2.0-4PZZ-GW",
+          "origin_mm": [
+            37.788,
+            62.35
+          ],
+          "nets": {
+            "1": "Net-(TP72-T)",
+            "3": "Net-(TP51-T)",
+            "4": "GND"
+          },
+          "through": [
+            {
+              "pad": "1",
+              "ref": "R35",
+              "value": "0R",
+              "net": "D15{slash}SERVO1_PWM"
+            },
+            {
+              "pad": "3",
+              "ref": "R21",
+              "value": "0R",
+              "net": "Motor_5V"
+            }
+          ]
+        },
+        {
+          "ref": "J3",
+          "value": "A2001WF-02A",
+          "footprint": "Connector:JST2+2P_2.0_PH_S2B-PH-SM4-TB_1x02-1MP_Horizontal",
+          "origin_mm": [
+            6.31,
+            23.15
+          ],
+          "nets": {
+            "1": "VBAT_IN",
+            "2": "GND",
+            "3": "GND",
+            "4": "GND"
+          }
+        },
+        {
+          "ref": "J4",
+          "value": "GH-2P-1.25-2A",
+          "footprint": "Connector:CONN-TH_1.25-2A",
+          "origin_mm": [
+            47.1932,
+            63.0088
+          ],
+          "nets": {
+            "1": "/05 Motor Driver/M1_OUT1",
+            "2": "/05 Motor Driver/M1_OUT2"
+          }
+        },
+        {
+          "ref": "J5",
+          "value": "PHS-4A Yellow",
+          "footprint": "Connector:CONN-TH_4P-P2.00_MEGASTAR_ZX-HY2.0-4PZZ-GW",
+          "origin_mm": [
+            37.788,
+            2.65
+          ],
+          "nets": {
+            "1": "Net-(TP73-T)",
+            "3": "Net-(TP52-T)",
+            "4": "GND"
+          },
+          "through": [
+            {
+              "pad": "1",
+              "ref": "R41",
+              "value": "0R",
+              "net": "D9{slash}SERVO2_PWM"
+            },
+            {
+              "pad": "3",
+              "ref": "R23",
+              "value": "0R",
+              "net": "Motor_5V"
+            }
+          ]
+        },
+        {
+          "ref": "J6",
+          "value": "GH-2P-1.25-2A",
+          "footprint": "Connector:CONN-TH_1.25-2A",
+          "origin_mm": [
+            47.1832,
+            2.0412
+          ],
+          "nets": {
+            "1": "/05 Motor Driver/M2_OUT1",
+            "2": "/05 Motor Driver/M2_OUT2"
+          }
+        },
+        {
+          "ref": "J7",
+          "value": "4P-2.0mm-90D",
+          "footprint": "Connector:HW4-SMD-2.0-90D",
+          "origin_mm": [
+            13.1848,
+            55.649
+          ],
+          "nets": {
+            "1": "Net-(TP75-T)",
+            "3": "VSYS_5V",
+            "4": "GND",
+            "5": "GND",
+            "6": "GND"
+          },
+          "through": [
+            {
+              "pad": "1",
+              "ref": "R52",
+              "value": "22R",
+              "net": "Net-(U4-Y)"
+            }
+          ]
+        },
+        {
+          "ref": "J8",
+          "value": "ZH1.5-6P",
+          "footprint": "Connector:ZH6-1.5-10.5X3.6X4.7MM",
+          "origin_mm": [
+            56.23,
+            62.4588
+          ],
+          "nets": {
+            "1": "/05 Motor Driver/M1_OUT1",
+            "2": "Net-(TP31-T)",
+            "3": "Net-(TP42-T)",
+            "4": "Net-(TP43-T)",
+            "5": "GND",
+            "6": "/05 Motor Driver/M1_OUT2"
+          },
+          "through": [
+            {
+              "pad": "2",
+              "ref": "FB3",
+              "value": "120R",
+              "net": "VOUT_3V3"
+            },
+            {
+              "pad": "3",
+              "ref": "R48",
+              "value": "22R",
+              "net": "D3{slash}M1_ENC_A"
+            },
+            {
+              "pad": "3",
+              "ref": "R75",
+              "value": "4.7K",
+              "net": "VOUT_3V3"
+            },
+            {
+              "pad": "4",
+              "ref": "R49",
+              "value": "22R",
+              "net": "D14{slash}M1_ENC_B"
+            },
+            {
+              "pad": "4",
+              "ref": "R102",
+              "value": "4.7K",
+              "net": "VOUT_3V3"
+            }
+          ]
+        },
+        {
+          "ref": "J9",
+          "value": "ZH1.5-6P",
+          "footprint": "Connector:ZH6-1.5-10.5X3.6X4.7MM",
+          "origin_mm": [
+            56.23,
+            2.5912
+          ],
+          "nets": {
+            "1": "/05 Motor Driver/M2_OUT1",
+            "2": "Net-(TP32-T)",
+            "3": "Net-(TP44-T)",
+            "4": "Net-(TP45-T)",
+            "5": "GND",
+            "6": "/05 Motor Driver/M2_OUT2"
+          },
+          "through": [
+            {
+              "pad": "2",
+              "ref": "FB4",
+              "value": "120R",
+              "net": "VOUT_3V3"
+            },
+            {
+              "pad": "3",
+              "ref": "R73",
+              "value": "4.7K",
+              "net": "VOUT_3V3"
+            },
+            {
+              "pad": "3",
+              "ref": "R51",
+              "value": "22R",
+              "net": "D17{slash}M2_ENC_A"
+            },
+            {
+              "pad": "4",
+              "ref": "R53",
+              "value": "22R",
+              "net": "D10{slash}M2_ENC_B"
+            },
+            {
+              "pad": "4",
+              "ref": "R101",
+              "value": "4.7K",
+              "net": "VOUT_3V3"
+            }
+          ]
+        },
+        {
+          "ref": "J10",
+          "value": "4P-2.0mm-90D",
+          "footprint": "Connector:HW4-SMD-2.0-90D",
+          "origin_mm": [
+            13.1848,
+            9.651
+          ],
+          "nets": {
+            "1": "D6{slash}UART0_TX",
+            "2": "D7{slash}UART0_RX",
+            "3": "VOUT_3V3",
+            "4": "GND",
+            "5": "GND",
+            "6": "GND"
+          }
+        },
+        {
+          "ref": "J11",
+          "value": "4P-2.0mm-90D",
+          "footprint": "Connector:HW4-SMD-2.0-90D",
+          "origin_mm": [
+            26.088,
+            55.649
+          ],
+          "nets": {
+            "1": "D5{slash}I2C1_SCL",
+            "2": "D4{slash}I2C1_SDA",
+            "3": "VOUT_3V3",
+            "4": "GND",
+            "5": "GND",
+            "6": "GND"
+          }
+        },
+        {
+          "ref": "J12",
+          "value": "4P-2.0mm-90D",
+          "footprint": "Connector:HW4-SMD-2.0-90D",
+          "origin_mm": [
+            26.088,
+            9.651
+          ],
+          "nets": {
+            "1": "D5{slash}I2C1_SCL",
+            "2": "D4{slash}I2C1_SDA",
+            "3": "VOUT_3V3",
+            "4": "GND",
+            "5": "GND",
+            "6": "GND"
+          }
+        },
+        {
+          "ref": "J13",
+          "value": "4P-2.0mm-90D",
+          "footprint": "Connector:HW4-SMD-2.0-90D",
+          "origin_mm": [
+            58.939,
+            51.6284
+          ],
+          "nets": {
+            "1": "Net-(TP34-T)",
+            "3": "Net-(TP50-T)",
+            "4": "GND",
+            "5": "GND",
+            "6": "GND"
+          },
+          "through": [
+            {
+              "pad": "1",
+              "ref": "R61",
+              "value": "0R",
+              "net": "D0{slash}SERVO3"
+            },
+            {
+              "pad": "3",
+              "ref": "R90",
+              "value": "0R",
+              "net": "Motor_5V"
+            }
+          ]
+        },
+        {
+          "ref": "J14",
+          "value": "4P-2.0mm-90D",
+          "footprint": "Connector:HW4-SMD-2.0-90D",
+          "origin_mm": [
+            58.939,
+            13.3716
+          ],
+          "nets": {
+            "1": "Net-(TP33-T)",
+            "3": "Motor_5V",
+            "4": "GND",
+            "5": "GND",
+            "6": "GND"
+          },
+          "through": [
+            {
+              "pad": "1",
+              "ref": "R96",
+              "value": "0R",
+              "net": "D8{slash}SERVO4"
+            }
+          ]
+        },
+        {
+          "ref": "K6",
+          "value": "EL-4501V",
+          "footprint": "Switch:SW3-DIP-SIDE-4.5X4.5X5.5MM",
+          "origin_mm": [
+            2.9858,
+            15.12
+          ],
+          "nets": {
+            "1": "GND",
+            "2": "RST",
+            "3": "GND"
+          }
+        },
+        {
+          "ref": "K7",
+          "value": "EL-4501V",
+          "footprint": "Switch:SW3-DIP-SIDE-4.5X4.5X5.5MM",
+          "origin_mm": [
+            2.9858,
+            9.5768
+          ],
+          "nets": {
+            "1": "GND",
+            "2": "D11{slash}Key1",
+            "3": "GND"
+          }
+        },
+        {
+          "ref": "SW1",
+          "value": "SW",
+          "footprint": "Switch:SW6_2D0_10_6X6_3X5_1MM",
+          "origin_mm": [
+            3.6349,
+            47.988
+          ],
+          "nets": {
+            "2": "Net-(SW1-COM1)",
+            "3": "GND",
+            "4": "GND",
+            "5": " VBUS_EN",
+            "7": "GND",
+            "8": "GND"
+          },
+          "through": [
+            {
+              "pad": "2",
+              "ref": "R2",
+              "value": "1K",
+              "net": "Net-(Q8-G)"
+            }
+          ]
+        }
+      ],
+      "other_parts": [
+        {
+          "ref": "U5",
+          "value": "BQ25886RGER"
+        },
+        {
+          "ref": "U9",
+          "value": "TPS2117DRLR"
+        },
+        {
+          "ref": "U10",
+          "value": "BC856S"
+        },
+        {
+          "ref": "U12",
+          "value": "BC856S"
+        },
+        {
+          "ref": "U14",
+          "value": "GC9112"
+        },
+        {
+          "ref": "U15",
+          "value": "BC856S"
+        },
+        {
+          "ref": "U16",
+          "value": "GC9112"
+        },
+        {
+          "ref": "U19",
+          "value": "SY83088ARHC"
+        }
+      ]
+    }
+  },
+  "features": {
+    "source": {
+      "citation": "vault:sha256:cdc6f1b7149f5da0341eefe01a183c04df0714dc33dceedc7cce1490e8a894f6",
+      "model_sha256": "cdc6f1b7149f5da0341eefe01a183c04df0714dc33dceedc7cce1490e8a894f6",
+      "revision": "V1.0, from the file name 'XIAO Robot Board_V1.0.kicad_pcb'; the file has no title block (file version 20260206, generator version 10.0)",
+      "url": "https://files.seeedstudio.com/wiki/xiao_gadgets_xiao_robot_kit/Getting_Started/Resources/XIAO_Robot_Board_V1_0_KICAD_261111.zip",
+      "retrieved": "2026-12-22",
+      "note": "The model is the file 'XIAO_Robot_Board_V1_0/XIAO Robot Board_V1.0.kicad_pcb' (3546218 bytes) inside Seeed's archive at url (1430376 bytes, sha256 479dfc167bdf4759843e66c70e327618d4e92345ce2941594dc481fb2254c266). model_sha256 is the sha256 of that file, not of the archive. Read by script; nothing was measured on a board."
+    },
+    "frame": "Millimetres. Origin at the corner of the outline's bounding box at page (33.06, 164.15). +x is the page's +X. +y is the page's -Y (a KiCad page's Y runs down). +z leaves the F.Cu face, the side every listed part is on: z = 0 is the B.Cu face of the laminate and z = 1.6 its F.Cu face.",
+    "not_modelled": [
+      "The outline's four corners are arcs of radius 3.0 mm; the Board box is the outline's bounding rectangle.",
+      "A notch in the x = 0 edge. Its mouth runs y 18.96 to 27.34; its side walls lie at y 20.96 and y 25.34, from x 2.0 to x 2.65; its inner wall lies at x 3.65, from y 21.96 to 24.34. Arcs of radius 2.0 mm join the edge to the side walls and arcs of radius 1.0 mm join the side walls to the inner wall. J3 (pad 1 on net VBAT_IN) has its origin at (6.31, 23.15).",
+      "Two routed shapes inside the outline, drawn on Edge.Cuts at stroke 0.05, each of 8 lines and 8 arcs (radii 0.3 and 0.5 mm to three decimals), with bounds x 34.137 to 43.4078, y 28.4832 to 31.8477 and x 34.137 to 43.4078, y 33.1237 to 36.4833. Their segment ends meet within 0.005 mm and not within 0.001 mm. Nothing read states their purpose. U18 (LSM6DS3TR-C) has its origin between them, at (38.8133, 32.0333).",
+      "Every component, connector, button, switch and the module. The file gives each footprint's position (attributes.board_file.parts) and no height, so none has a box and no access direction is recorded.",
+      "The assembled height. 1.6 mm is the laminate thickness as designed; how far the tallest part stands above or below it has no source here."
+    ],
+    "items": [
+      {
+        "id": "Board",
+        "kind": "board",
+        "box_mm": {
+          "min_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max_mm": [
+            68.5,
+            65.0,
+            1.6
+          ]
+        },
+        "source": "Bounding box of the closed Edge.Cuts outline (8 lines and 8 arcs): page x 33.06 to 101.56, y 99.15 to 164.15. The outline is not a rectangle (see not_modelled). z runs over (general (thickness 1.6)), the laminate as designed, which is not the assembled height."
+      },
+      {
+        "id": "Hole1",
+        "kind": "mounting_hole",
+        "cylinder_mm": {
+          "axis": "+z",
+          "base_mm": [
+            3.77,
+            3.77,
+            0.0
+          ],
+          "length_mm": 1.6,
+          "diameter_mm": 3.0
+        },
+        "source": "Edge.Cuts circle with its centre at page (36.83, 160.38) and radius 1.5; a concentric F.SilkS circle of radius 3.0 surrounds it. Nothing read labels it. It is recorded as a mounting hole because it is one of four equal circles, each 3.77 mm inside both edges of a corner. No screw size is stated, nor the face a screw enters."
+      },
+      {
+        "id": "Hole2",
+        "kind": "mounting_hole",
+        "cylinder_mm": {
+          "axis": "+z",
+          "base_mm": [
+            3.77,
+            61.23,
+            0.0
+          ],
+          "length_mm": 1.6,
+          "diameter_mm": 3.0
+        },
+        "source": "Edge.Cuts circle with its centre at page (36.83, 102.92) and radius 1.5; a concentric F.SilkS circle of radius 3.0 surrounds it. Nothing read labels it. It is recorded as a mounting hole because it is one of four equal circles, each 3.77 mm inside both edges of a corner. No screw size is stated, nor the face a screw enters."
+      },
+      {
+        "id": "Hole3",
+        "kind": "mounting_hole",
+        "cylinder_mm": {
+          "axis": "+z",
+          "base_mm": [
+            64.73,
+            3.77,
+            0.0
+          ],
+          "length_mm": 1.6,
+          "diameter_mm": 3.0
+        },
+        "source": "Edge.Cuts circle with its centre at page (97.79, 160.38) and radius 1.5; a concentric F.SilkS circle of radius 3.0 surrounds it. Nothing read labels it. It is recorded as a mounting hole because it is one of four equal circles, each 3.77 mm inside both edges of a corner. No screw size is stated, nor the face a screw enters."
+      },
+      {
+        "id": "Hole4",
+        "kind": "mounting_hole",
+        "cylinder_mm": {
+          "axis": "+z",
+          "base_mm": [
+            64.73,
+            61.23,
+            0.0
+          ],
+          "length_mm": 1.6,
+          "diameter_mm": 3.0
+        },
+        "source": "Edge.Cuts circle with its centre at page (97.79, 102.92) and radius 1.5; a concentric F.SilkS circle of radius 3.0 surrounds it. Nothing read labels it. It is recorded as a mounting hole because it is one of four equal circles, each 3.77 mm inside both edges of a corner. No screw size is stated, nor the face a screw enters."
+      }
+    ]
+  },
+  "links": {}
+}
