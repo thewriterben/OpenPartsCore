@@ -157,6 +157,11 @@ pub struct Part {
     /// `None` means no id is known. Where `boards` holds more than one, the
     /// record does not say which is right: ask, never take the first.
     pub arduino_json: Option<&'static str>,
+    /// The pads of a board a project can wire to (ADR-0012) as canonical
+    /// JSON, verbatim. `None` means no pin list is recorded. Where its
+    /// `complete` is false, a pad name the list lacks is not known to be
+    /// absent from the board: do not refuse it.
+    pub pinout_json: Option<&'static str>,
 }
 
 '''
@@ -257,6 +262,7 @@ def render_part(entry: dict) -> str:
     part_kind_rs = "None" if part_kind is None else f"Some(PartKind::{rust_variant(part_kind)})"
     module_rs = rust_json(entry.get("module"))
     arduino_rs = rust_json(entry.get("arduino"))
+    pinout_rs = rust_json(entry.get("pinout"))
 
     namespace = entry["namespace"].capitalize()
     return (
@@ -273,6 +279,7 @@ def render_part(entry: dict) -> str:
         f"        part_kind: {part_kind_rs},\n"
         f"        module_json: {module_rs},\n"
         f"        arduino_json: {arduino_rs},\n"
+        f"        pinout_json: {pinout_rs},\n"
         "    },\n"
     )
 

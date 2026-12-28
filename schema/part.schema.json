@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "openpartscore/part.schema.json",
   "title": "Part",
-  "description": "One canonical part entry. Length fields are millimetres and end in _mm; other units are named in the field key. An entry says which schema_version it is written to and is read by that version's rules alone (ADR-0010): version 1 is version 0 plus part_kind, the module block, the feature kind mounting_hole and a bounded id; version 2 is version 1 plus the arduino block of a boards entry (ADR-0011).",
-  "$comment": "scripts/validate.py is the gate and enforces rules this schema cannot state. Reading: a key may not appear twice in one object; numbers are finite and integers stay within 2^53; nesting stops at 32 levels; no string holds half of a surrogate pair and no key is __proto__; schema_version is an integer, not 1.0 and not a boolean. Sources: every source is a string or an object, its citation a string and its retrieved a real date (format: date in this schema is an annotation, not a check). Patterns: the validator matches whole strings, where the $ in this schema's patterns lets some engines accept a final line break. Module block: module.datasheet is a recognised citation form or a TODO(source) marker; every pin's domain is one of module.domains and every domain is used by a pin; a domain name is declared once; min_v <= max_v; pin names are unique without regard to case; i2c.default_7bit is one of addresses_7bit, and i2c needs an i2c_sda and an i2c_scl pin. Arduino block: an id is listed once, all ids share one vendor:architecture, and no two told_apart_by are the same. Across files: an id names one record; each of module.chips is a record that exists, is not the module itself and is not another module; an Arduino id is listed by one record. scripts/test_module_record.py and scripts/test_arduino_boards.py hold this schema's lists equal to the validator's.",
+  "description": "One canonical part entry. Length fields are millimetres and end in _mm; other units are named in the field key. An entry says which schema_version it is written to and is read by that version's rules alone (ADR-0010): version 1 is version 0 plus part_kind, the module block, the feature kind mounting_hole and a bounded id; version 2 is version 1 plus the arduino block of a boards entry (ADR-0011); version 3 is version 2 plus the pinout block of a boards entry (ADR-0012).",
+  "$comment": "scripts/validate.py is the gate and enforces rules this schema cannot state. Reading: a key may not appear twice in one object; numbers are finite and integers stay within 2^53; nesting stops at 32 levels; no string holds half of a surrogate pair and no key is __proto__; schema_version is an integer, not 1.0 and not a boolean. Sources: every source is a string or an object, its citation a string and its retrieved a real date (format: date in this schema is an annotation, not a check). Patterns: the validator matches whole strings, where the $ in this schema's patterns lets some engines accept a final line break. Module block: module.datasheet is a recognised citation form or a TODO(source) marker; every pin's domain is one of module.domains and every domain is used by a pin; a domain name is declared once; min_v <= max_v; pin names are unique without regard to case; i2c.default_7bit is one of addresses_7bit, and i2c needs an i2c_sda and an i2c_scl pin. Arduino block: an id is listed once, all ids share one vendor:architecture, and no two told_apart_by are the same. Pinout block: a pad's domain, when it names one, is one of pinout.domains and every domain is used by a pad; a domain name is declared once; a domain's min_v is not above its max_v; pad names are unique without regard to case. Across files: an id names one record; each of module.chips is a record that exists, is not the module itself and is not another module; an Arduino id is listed by one record. scripts/test_module_record.py, scripts/test_arduino_boards.py and scripts/test_board_pinout.py hold this schema's lists equal to the validator's, and the pinout block's pin rules equal to the module block's.",
   "type": "object",
   "required": ["schema_version", "id", "namespace", "name", "source"],
   "properties": {
-    "schema_version": { "type": "integer", "enum": [0, 1, 2], "description": "Which version of this schema the entry is written to. Read first; a version a reader does not know is refused, not guessed at (ADR-0010)." },
+    "schema_version": { "type": "integer", "enum": [0, 1, 2, 3], "description": "Which version of this schema the entry is written to. Read first; a version a reader does not know is refused, not guessed at (ADR-0010)." },
     "id": {
       "type": "string",
       "description": "Stable id, '<namespace>/<slug>'. From version 1 the slug is at most 64 characters, the bound OpenBuildCore's project schema version 1 puts on a part reference.",
@@ -22,6 +22,7 @@
     },
     "module": { "$ref": "#/$defs/module" },
     "arduino": { "$ref": "#/$defs/arduino" },
+    "pinout": { "$ref": "#/$defs/pinout" },
     "source": {
       "type": "object",
       "description": "Where every value in this entry comes from. Uncited entries are invalid.",
@@ -139,6 +140,69 @@
           "if": { "minItems": 2 },
           "then": { "items": { "required": ["told_apart_by"] } },
           "else": { "items": { "not": { "required": ["told_apart_by"] } } }
+        }
+      },
+      "additionalProperties": false
+    },
+    "pinout": {
+      "type": "object",
+      "description": "The pads of a board a project can wire to (ADR-0012): the name of each, what it is for, and its voltage where the source states one. Absent means no pin list is recorded, never that the board has no pads. Carries its own source (ADR-0006).",
+      "required": ["source", "complete", "pins"],
+      "properties": {
+        "source": {
+          "type": "object",
+          "description": "The maker's pin table or schematic the pads were read from. Its own citation (ADR-0006).",
+          "required": ["citation"],
+          "properties": {
+            "citation": { "type": "string", "pattern": "\\S" },
+            "url": { "type": "string" },
+            "retrieved": { "type": "string", "format": "date" },
+            "note": { "type": "string", "description": "How the cited bytes yield the pads, which functions rest on which source, and what the list leaves out. It explains the citation and never replaces it." }
+          },
+          "additionalProperties": false
+        },
+        "complete": {
+          "type": "boolean",
+          "description": "Does the list name every pad of the board a project can wire to. true: a name the list lacks is a pad the board does not have. false: the board has pads the list does not name, so a name it lacks is not checked and never refused."
+        },
+        "domains": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "description": "Voltages the pads carry, each as the source states it. Optional: a list whose source states no voltage has none. A domain carries exactly one of two forms: nominal_v, or min_v with max_v.",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$" },
+              "nominal_v": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "Volts, where the source gives the pad one figure and no range. Not a measurement and not a range with equal ends: a reader must not compare it as one." },
+              "min_v": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 },
+              "max_v": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "Volts, where the source gives a range. The bound of 1000 catches a value in the wrong unit; it is not a safety limit." }
+            },
+            "oneOf": [
+              { "required": ["nominal_v"], "properties": { "min_v": false, "max_v": false } },
+              { "required": ["min_v", "max_v"], "properties": { "nominal_v": false } }
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pins": {
+          "type": "array", "minItems": 1, "maxItems": 256,
+          "contains": { "required": ["functions"], "properties": { "functions": { "contains": { "const": "ground" } } } },
+          "items": {
+            "type": "object",
+            "required": ["name", "functions"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9+][A-Za-z0-9_+-]{0,23}$", "description": "The name a project wires to, as '<ref>.<name>': the pin half of OpenBuildCore's version 1 endpoint pattern." },
+              "functions": {
+                "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true,
+                "description": "What the pad is for, seen from the board: uart_tx is the pad the board sends on. Only what the source states; a pad with more uses than four lists the four a project wires to most.",
+                "items": { "enum": ["power_in", "power_out", "ground", "i2c_sda", "i2c_scl", "spi_sck", "spi_mosi", "spi_miso", "spi_cs", "uart_tx", "uart_rx", "onewire_data", "i2s_bclk", "i2s_ws", "i2s_din", "i2s_dout", "analog_in", "analog_out", "digital_in", "digital_out", "digital_io", "pwm_in", "interrupt", "reset", "enable", "address_select", "no_connect"] }
+              },
+              "domain": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$", "description": "One of pinout.domains. Left out when the source does not state the pad's voltage; a ground or no_connect pad carries none." }
+            },
+            "if": { "required": ["functions"], "properties": { "functions": { "contains": { "enum": ["ground", "no_connect"] } } } },
+            "then": { "properties": { "functions": { "maxItems": 1 } }, "not": { "required": ["domain"] } },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": false
@@ -287,9 +351,14 @@
     },
     { "if": { "required": ["module"] }, "then": { "required": ["part_kind"] } },
     {
-      "$comment": "The arduino block is version 2 and the boards namespace only (ADR-0011).",
+      "$comment": "The arduino block is from version 2 on and the boards namespace only (ADR-0011).",
       "if": { "required": ["arduino"] },
-      "then": { "properties": { "schema_version": { "const": 2 }, "namespace": { "const": "boards" } } }
+      "then": { "properties": { "schema_version": { "enum": [2, 3] }, "namespace": { "const": "boards" } } }
+    },
+    {
+      "$comment": "The pinout block is version 3 and the boards namespace only (ADR-0012).",
+      "if": { "required": ["pinout"] },
+      "then": { "properties": { "schema_version": { "const": 3 }, "namespace": { "const": "boards" } } }
     }
   ]
 }

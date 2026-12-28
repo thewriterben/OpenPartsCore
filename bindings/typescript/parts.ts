@@ -124,8 +124,38 @@ export interface PartArduino {
   boards: ArduinoBoard[];
 }
 
+/**
+ * A voltage a board's pad carries, as the board's own source states it: either
+ * nominal_v, or min_v with max_v, never both. A nominal figure is not a range.
+ */
+export interface PinoutDomain {
+  name: string;
+  /** Volts: one figure from the source, with no range. */
+  nominal_v?: number;
+  min_v?: number;
+  max_v?: number;
+}
+
+/** One pad of a board. A missing domain means the source does not state the pad's voltage. */
+export interface PinoutPin {
+  name: string;
+  /** Named from the board's side: uart_tx is the pad the board transmits on. */
+  functions: PinFunction[];
+  domain?: string;
+}
+
+/** The pads of a board a project can wire to (ADR-0012). Absent means no pin list is recorded. */
+export interface PartPinout {
+  /** Where the pin facts were read. Its own citation (ADR-0006). */
+  source: { citation: string; url?: string; retrieved?: string; note?: string };
+  /** false: the board has pads this list does not name. Never refuse a pad name for being absent from it. */
+  complete: boolean;
+  domains?: PinoutDomain[];
+  pins: PinoutPin[];
+}
+
 export interface Part {
-  schema_version: 0 | 1 | 2;
+  schema_version: 0 | 1 | 2 | 3;
   id: string;
   namespace: Namespace;
   name: string;
@@ -138,6 +168,7 @@ export interface Part {
   part_kind?: PartKind;
   module?: PartModule;
   arduino?: PartArduino;
+  pinout?: PartPinout;
 }
 
 export const PARTS: readonly Part[] = Object.freeze([
@@ -5859,7 +5890,7 @@ export const PARTS: readonly Part[] = Object.freeze([
     }
   },
   {
-    "schema_version": 2,
+    "schema_version": 3,
     "id": "boards/xiao-esp32s3-plus",
     "namespace": "boards",
     "name": "xiao-esp32s3-plus",
@@ -5986,6 +6017,178 @@ export const PARTS: readonly Part[] = Object.freeze([
         {
           "id": "esp32:esp32:XIAO_ESP32S3_Plus",
           "name": "XIAO_ESP32S3_PLUS"
+        }
+      ]
+    },
+    "pinout": {
+      "source": {
+        "citation": "repo:Seeed-Studio/wiki-documents@571a88d9558ee50f0d51e3ced9342fc8cfd3225e:sites/en/docs/Sensor/SeeedStudio_XIAO/SeeedStudio_XIAO_ESP32S3/XIAO_ESP32S3_Getting_Started.md",
+        "retrieved": "2026-12-28",
+        "note": "Read by script from the Pin Map table under the page's XIAO ESP32-S3 Plus tab: the rows 5V, GND, 3V3 and D0 to D19, in the table's order. A function is recorded where that row's Function or Description column states it: 'Power Input/Output' is power_in and power_out, 'Power Output' is power_out, 'ADC' with 'Analog' is analog_in, and SDA, SCL, TX, RX, SCK, MISO and MOSI are the bus functions, named from the board's side. digital_io rests on the Chip Pin column naming a GPIO; the rows D13 to D19 have nothing else (their Function and Description cells are empty). Cross-checked against the board's Arduino core file, repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:variants/XIAO_ESP32S3_Plus/pins_arduino.h: it gives every D pad the same processor pin as the table and the same pads for SDA, SCL, TX, RX, SCK, MISO and MOSI. Left off: analog_in on D11 and D12. The table says 'GPIO, ADC' for both, and the core file gives an analog name to D0 to D5 and D8 to D10 only. Not recorded because the core file alone names them: SS on D7; RX1 on D14 and TX1 on D15; SCK1 on D17, MISO1 on D18 and MOSI1 on D19; I2S_SD on D11, I2S_SCK on D12 and I2S_WS on D13. Both sources call the processor pin of D16 ADC_BAT (the table: 'Read the BAT voltage value'); neither says what that means for the pad, so D16 is digital_io alone. complete is false: the page names a battery input and a board-to-board connector, and the table lists the pads of neither. The table's rows MTDO, MTDI, MTCK, MTMS, Reset, Boot, ADC_BAT, U.FL-R-SMT1, CHARGE_LED and USER_LED are not recorded: the table does not say which of them is a pad. The domain usb_5v on the 5V pad is the page's figure for that pad: 'This is 5v out from the USB port.' The sentence stands under the heading Power Pins, after the tabs of the page's three boards and naming none of them, so it is read as holding for each. It is a nominal figure; the page gives no range. Under Battery Usage, written for 'The XIAO ESP32-S3 series', the page says that on battery power 'there will be no voltage on the 5V pin'. The 3V3 pad names no domain: the page calls it 'the regulated output from the onboard regulator' and writes no figure for it. No pad from D0 to D19 names a domain: the page states no logic level. Nothing was measured on a board."
+      },
+      "complete": false,
+      "domains": [
+        {
+          "name": "usb_5v",
+          "nominal_v": 5
+        }
+      ],
+      "pins": [
+        {
+          "name": "5V",
+          "functions": [
+            "power_in",
+            "power_out"
+          ],
+          "domain": "usb_5v"
+        },
+        {
+          "name": "GND",
+          "functions": [
+            "ground"
+          ]
+        },
+        {
+          "name": "3V3",
+          "functions": [
+            "power_out"
+          ]
+        },
+        {
+          "name": "D0",
+          "functions": [
+            "digital_io",
+            "analog_in"
+          ]
+        },
+        {
+          "name": "D1",
+          "functions": [
+            "digital_io",
+            "analog_in"
+          ]
+        },
+        {
+          "name": "D2",
+          "functions": [
+            "digital_io",
+            "analog_in"
+          ]
+        },
+        {
+          "name": "D3",
+          "functions": [
+            "digital_io",
+            "analog_in"
+          ]
+        },
+        {
+          "name": "D4",
+          "functions": [
+            "digital_io",
+            "analog_in",
+            "i2c_sda"
+          ]
+        },
+        {
+          "name": "D5",
+          "functions": [
+            "digital_io",
+            "analog_in",
+            "i2c_scl"
+          ]
+        },
+        {
+          "name": "D6",
+          "functions": [
+            "digital_io",
+            "uart_tx"
+          ]
+        },
+        {
+          "name": "D7",
+          "functions": [
+            "digital_io",
+            "uart_rx"
+          ]
+        },
+        {
+          "name": "D8",
+          "functions": [
+            "digital_io",
+            "analog_in",
+            "spi_sck"
+          ]
+        },
+        {
+          "name": "D9",
+          "functions": [
+            "digital_io",
+            "analog_in",
+            "spi_miso"
+          ]
+        },
+        {
+          "name": "D10",
+          "functions": [
+            "digital_io",
+            "analog_in",
+            "spi_mosi"
+          ]
+        },
+        {
+          "name": "D11",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D12",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D13",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D14",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D15",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D16",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D17",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D18",
+          "functions": [
+            "digital_io"
+          ]
+        },
+        {
+          "name": "D19",
+          "functions": [
+            "digital_io"
+          ]
         }
       ]
     }
