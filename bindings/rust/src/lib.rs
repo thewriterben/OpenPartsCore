@@ -98,6 +98,12 @@ pub struct Part {
     /// `None` means no id is known. Where `boards` holds more than one, the
     /// record does not say which is right: ask, never take the first.
     pub arduino_json: Option<&'static str>,
+    /// The pads of a board a project can wire to (ADR-0012) as canonical
+    /// JSON, verbatim. `None` means no pin list is recorded. Where its
+    /// `complete` is false, a pad name the list lacks is not known to be
+    /// absent from the board: do not refuse it for that. A name that differs
+    /// from a listed one only in case may still be refused.
+    pub pinout_json: Option<&'static str>,
 }
 
 pub const PARTS: &[Part] = &[
@@ -114,6 +120,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:adafruit_feather_esp32s3_tft\",\"name\":\"Adafruit Feather ESP32-S3 TFT\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/adafruit-qtpy-esp32s3",
@@ -128,6 +135,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:adafruit_qtpy_esp32s3_nopsram\",\"name\":\"Adafruit QT Py ESP32-S3 No PSRAM\",\"told_apart_by\":\"8 MB flash, no PSRAM\"},{\"id\":\"esp32:esp32:adafruit_qtpy_esp32s3_n4r2\",\"name\":\"Adafruit QT Py ESP32-S3 (4M Flash 2M PSRAM)\",\"told_apart_by\":\"4 MB flash, 2 MB PSRAM\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The board is sold with two memory layouts and this record does not say which. The USB id recorded here, 239a:8143, is the one the list gives the 4 MB entry; it gives the 8 MB entry 239a:8119.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-leonardo",
@@ -142,6 +150,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-mega",
@@ -156,6 +165,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-nano",
@@ -170,6 +180,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-nano-33-ble",
@@ -184,6 +195,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-nano-esp32",
@@ -198,6 +210,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:nano_nora\",\"name\":\"Arduino Nano ESP32\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-nano-every",
@@ -212,6 +225,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-uno",
@@ -226,6 +240,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/arduino-uno-q",
@@ -240,6 +255,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/beaglebone-black",
@@ -254,6 +270,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/coral-dev-board-mini",
@@ -268,6 +285,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/coral-usb-accelerator",
@@ -282,6 +300,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/cp2102",
@@ -296,6 +315,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/cp2102n",
@@ -310,6 +330,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/cyd-esp32-2432s028r",
@@ -324,6 +345,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:jczn_2432s028r\",\"name\":\"ESP32-2432S028R CYD\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/dfrobot-firebeetle2-esp32s3",
@@ -338,6 +360,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:dfrobot_firebeetle2_esp32s3\",\"name\":\"DFRobot Firebeetle 2 ESP32-S3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/emakefun-esp32-s3-cam",
@@ -352,6 +375,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32",
@@ -366,6 +390,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-c3",
@@ -380,6 +405,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-c5",
@@ -394,6 +420,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-c6",
@@ -408,6 +435,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-cam",
@@ -422,6 +450,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:esp32cam\",\"name\":\"AI Thinker ESP32-CAM\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-h2",
@@ -436,6 +465,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-p4",
@@ -450,6 +480,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-s3",
@@ -464,6 +495,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-s3-cam",
@@ -478,6 +510,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/esp32-s3-wroom-cam",
@@ -492,6 +525,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/flipper-zero",
@@ -506,6 +540,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/ftdi-ft231x",
@@ -520,6 +555,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/ftdi-ft232",
@@ -534,6 +570,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/heltec-wifi-lora-32-v3",
@@ -548,6 +585,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:heltec_wifi_lora_32_V3\",\"name\":\"Heltec WiFi LoRa 32(V3)\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/jetson-nano",
@@ -562,6 +600,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/jetson-orin-nano",
@@ -576,6 +615,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/lilygo-t-beam",
@@ -590,6 +630,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:t-beam\",\"name\":\"T-Beam\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/lilygo-t-camera-plus-s3",
@@ -604,6 +645,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/lilygo-t-deck",
@@ -618,6 +660,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:lilygo_tdeck\",\"name\":\"LilyGo T-Deck\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/lilygo-t-deck-plus",
@@ -632,6 +675,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/lilygo-t-display-s3",
@@ -646,6 +690,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:lilygo_t_display_s3\",\"name\":\"LilyGo T-Display-S3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/lilygo-t-lora-pager",
@@ -660,6 +705,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:tlora_pager\",\"name\":\"LilyGo-T-LoRa-Pager\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The list also has a Revision option that picks the radio. The id alone does not settle it.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/m5stack-atom-s3",
@@ -674,6 +720,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_atoms3\",\"name\":\"M5AtomS3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/m5stack-cardputer",
@@ -688,6 +735,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_cardputer\",\"name\":\"M5Cardputer\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/m5stack-core2",
@@ -702,6 +750,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_core2\",\"name\":\"M5Core2\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/m5stack-module-llm",
@@ -716,6 +765,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/m5stack-tab5",
@@ -730,6 +780,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:m5stack_tab5\",\"name\":\"M5Tab5\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/nanopi-neo3",
@@ -744,6 +795,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/nrf52840-dk",
@@ -758,6 +810,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/nucleo-f401re",
@@ -772,6 +825,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/nucleo-f411re",
@@ -786,6 +840,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/nucleo-g474re",
@@ -800,6 +855,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/nucleo-h743zi",
@@ -814,6 +870,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/nucleo-l476rg",
@@ -828,6 +885,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/oak-d-lite",
@@ -842,6 +900,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/opencircuitcore-sensor-node",
@@ -856,6 +915,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/pimoroni-presto",
@@ -870,6 +930,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/radxa-rock-5b",
@@ -884,6 +945,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/rak4631",
@@ -898,6 +960,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/raspberry-pi-4",
@@ -912,6 +975,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/raspberry-pi-5",
@@ -926,6 +990,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico",
@@ -940,6 +1005,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico-w",
@@ -954,6 +1020,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico2",
@@ -968,6 +1035,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/raspberry-pi-pico2-w",
@@ -982,6 +1050,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/sipeed-6plus1-mic-array",
@@ -996,6 +1065,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/sparkfun-thing-plus-esp32-c6",
@@ -1010,6 +1080,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:sparkfun_esp32c6_thing_plus\",\"name\":\"SparkFun ESP32-C6 Thing Plus\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/stm32h7-discovery",
@@ -1024,6 +1095,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/teensy-4.1",
@@ -1038,6 +1110,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/waveshare-esp32-s3-touch-lcd-2.1",
@@ -1052,6 +1125,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:waveshare_esp32_s3_touch_lcd_21\",\"name\":\"Waveshare ESP32-S3-Touch-LCD-2.1\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The USB ids disagree: 303a:8135 here, 303a:8242 in the list, which gives that id to other Waveshare boards as well.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/xiao-esp32c5",
@@ -1066,6 +1140,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:XIAO_ESP32C5\",\"name\":\"XIAO_ESP32C5\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip. The USB ids disagree: 303a:1001 here, 2886:0067 in the list.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/xiao-esp32s3",
@@ -1080,6 +1155,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:XIAO_ESP32S3\",\"name\":\"XIAO_ESP32S3\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip.\",\"retrieved\":\"2026-12-21\"}}"),
+        pinout_json: None,
     },
     Part {
         id: "boards/xiao-esp32s3-plus",
@@ -1094,6 +1170,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: Some("{\"boards\":[{\"id\":\"esp32:esp32:XIAO_ESP32S3_Plus\",\"name\":\"XIAO_ESP32S3_PLUS\"}],\"core_version\":\"4.0.0\",\"source\":{\"citation\":\"repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:boards.txt\",\"note\":\"Matched by product name and chip: entry XIAO_ESP32S3_Plus, name XIAO_ESP32S3_PLUS, build.mcu esp32s3, build.flash_size 16MB. Seeed's page for the module (this record's source) tells a XIAO ESP32-S3 Plus user to select XIAO_ESP32S3_PLUS. The entry's vid and pid lines are this record's usb_ids.\",\"retrieved\":\"2026-12-22\"}}"),
+        pinout_json: Some("{\"complete\":false,\"domains\":[{\"name\":\"usb_5v\",\"nominal_v\":5}],\"pins\":[{\"domain\":\"usb_5v\",\"functions\":[\"power_in\",\"power_out\"],\"name\":\"5V\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"functions\":[\"power_out\"],\"name\":\"3V3\"},{\"functions\":[\"digital_io\",\"analog_in\"],\"name\":\"D0\"},{\"functions\":[\"digital_io\",\"analog_in\"],\"name\":\"D1\"},{\"functions\":[\"digital_io\",\"analog_in\"],\"name\":\"D2\"},{\"functions\":[\"digital_io\",\"analog_in\"],\"name\":\"D3\"},{\"functions\":[\"digital_io\",\"analog_in\",\"i2c_sda\"],\"name\":\"D4\"},{\"functions\":[\"digital_io\",\"analog_in\",\"i2c_scl\"],\"name\":\"D5\"},{\"functions\":[\"digital_io\",\"uart_tx\"],\"name\":\"D6\"},{\"functions\":[\"digital_io\",\"uart_rx\"],\"name\":\"D7\"},{\"functions\":[\"digital_io\",\"analog_in\",\"spi_sck\"],\"name\":\"D8\"},{\"functions\":[\"digital_io\",\"analog_in\",\"spi_miso\"],\"name\":\"D9\"},{\"functions\":[\"digital_io\",\"analog_in\",\"spi_mosi\"],\"name\":\"D10\"},{\"functions\":[\"digital_io\"],\"name\":\"D11\"},{\"functions\":[\"digital_io\"],\"name\":\"D12\"},{\"functions\":[\"digital_io\"],\"name\":\"D13\"},{\"functions\":[\"digital_io\"],\"name\":\"D14\"},{\"functions\":[\"digital_io\"],\"name\":\"D15\"},{\"functions\":[\"digital_io\"],\"name\":\"D16\"},{\"functions\":[\"digital_io\"],\"name\":\"D17\"},{\"functions\":[\"digital_io\"],\"name\":\"D18\"},{\"functions\":[\"digital_io\"],\"name\":\"D19\"}],\"source\":{\"citation\":\"repo:Seeed-Studio/wiki-documents@571a88d9558ee50f0d51e3ced9342fc8cfd3225e:sites/en/docs/Sensor/SeeedStudio_XIAO/SeeedStudio_XIAO_ESP32S3/XIAO_ESP32S3_Getting_Started.md\",\"note\":\"Read by script from the Pin Map table under the page's XIAO ESP32-S3 Plus tab: the rows 5V, GND, 3V3 and D0 to D19, in the table's order. A function is recorded where that row's Function or Description column states it: 'Power Input/Output' is power_in and power_out, 'Power Output' is power_out, 'ADC' with 'Analog' is analog_in, and SDA, SCL, TX, RX, SCK, MISO and MOSI are the bus functions, named from the board's side. digital_io rests on the Chip Pin column naming a GPIO; the rows D13 to D19 have nothing else (their Function and Description cells are empty). Cross-checked against the board's Arduino core file, repo:espressif/arduino-esp32@bc8ab15634eb0402d39e1e259a5a4a29be3e6e1c:variants/XIAO_ESP32S3_Plus/pins_arduino.h: it gives every D pad the same processor pin as the table and the same pads for SDA, SCL, TX, RX, SCK, MISO and MOSI. Left off: analog_in on D11 and D12. The table says 'GPIO, ADC' for both, and the core file gives an analog name to D0 to D5 and D8 to D10 only. Not recorded because the core file alone names them: SS on D7; RX1 on D14 and TX1 on D15; SCK1 on D17, MISO1 on D18 and MOSI1 on D19; I2S_SD on D11, I2S_SCK on D12 and I2S_WS on D13. Both sources call the processor pin of D16 ADC_BAT (the table: 'Read the BAT voltage value'); neither says what that means for the pad, so D16 is digital_io alone. complete is false: the page names a battery input and a board-to-board connector, and the table lists the pads of neither. The table's rows MTDO, MTDI, MTCK, MTMS, Reset, Boot, ADC_BAT, U.FL-R-SMT1, CHARGE_LED and USER_LED are not recorded: the table does not say which of them is a pad. The domain usb_5v on the 5V pad is the page's figure for that pad: 'This is 5v out from the USB port.' The sentence stands under the heading Power Pins, after the tabs of the page's three boards and naming none of them, so it is read as holding for each. It is a nominal figure; the page gives no range. Under Battery Usage, written for 'The XIAO ESP32-S3 series', the page says that on battery power 'there will be no voltage on the 5V pin'. The 3V3 pad names no domain: the page calls it 'the regulated output from the onboard regulator' and writes no figure for it. No pad from D0 to D19 names a domain: the page states no logic level. Nothing was measured on a board.\",\"retrieved\":\"2026-12-28\"}}"),
     },
     Part {
         id: "boards/xiao-esp32s3-sense",
@@ -1108,6 +1185,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "boards/xiao-robot-board",
@@ -1122,6 +1200,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/adafruit-2652-bme280-stemma-qt",
@@ -1136,6 +1215,7 @@ pub const PARTS: &[Part] = &[
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/bme280\"],\"datasheet\":\"TODO(source): Adafruit publishes no datasheet for this board; the Bosch BME280 datasheet its guide links (BST-BME280-DS002) is not held in a citable form\",\"domains\":[{\"max_v\":5.0,\"min_v\":3.0,\"name\":\"vin\"},{\"max_v\":3.3,\"min_v\":3.3,\"name\":\"v3\"}],\"i2c\":{\"addresses_7bit\":[118,119],\"default_7bit\":119},\"pins\":[{\"domain\":\"vin\",\"functions\":[\"power_in\"],\"name\":\"VIN\"},{\"domain\":\"v3\",\"functions\":[\"power_out\"],\"name\":\"3Vo\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"domain\":\"vin\",\"functions\":[\"i2c_scl\",\"spi_sck\"],\"name\":\"SCK\"},{\"domain\":\"v3\",\"functions\":[\"spi_miso\",\"address_select\"],\"name\":\"SDO\"},{\"domain\":\"vin\",\"functions\":[\"i2c_sda\",\"spi_mosi\"],\"name\":\"SDI\"},{\"domain\":\"vin\",\"functions\":[\"spi_cs\"],\"name\":\"CS\"}],\"source\":{\"citation\":\"repo:adafruit/Adafruit-BMP280-Breakout-PCB@1ba329baf692f9e681e0deb891c98ce6579a5c26:Adafruit%20BMP280%20STEMMA%20QT.sch\",\"note\":\"Pins, nets and the address jumper are read from Adafruit's Eagle schematic 'Adafruit BMP280 STEMMA QT.sch' (411,182 bytes, sha256 b4f4a4beaea8bb8c213b3b7cb3859e43d0cb7a149cb11014a18f0f1bfc1de8e3, Eagle 9.5.1) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the header silk in the board file beside it (VIN 3Vo GND SCK SDO SDI CS; header JP1 pins 1 to 7 in that order). The two STEMMA QT sockets (CONN3 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on SDI, 4 SCL on SCK. Domain vin, 3 to 5 V, is the board file's bottom silk 'VLogic/Vcc: 3-5VDC'. SDI and SCK reach the chip through a BSS138 pair (Q2) with 10K pull-ups to the VIN net, and CS through a 1N4148 (D2) with a 10K pull-up to 3.3V on the chip side, so those three pins follow VIN. SDO is wired to the chip's SDO directly with 10K (R4) to 3.3V, so it is a 3.3 V pin and is not level shifted. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. TODO(source): the regulator's output tolerance and the current available on 3Vo. I2C addresses: the board file's bottom silk says 'Default I2C Addr 0x77' (119), and solder jumper SJ1 (silk 'Addr') ties SDO to GND. That the closed jumper gives 0x76 (118) is from the pinouts page of Adafruit's guide (https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts, read 2026-12-13), which the strict citation forms cannot name.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/adafruit/Adafruit-BMP280-Breakout-PCB/blob/1ba329baf692f9e681e0deb891c98ce6579a5c26/Adafruit%20BMP280%20STEMMA%20QT.sch\"}}"),
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/adafruit-276-supply-5v-2a",
@@ -1150,6 +1230,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/adafruit-2862-neopixel-ring-24-rgbw",
@@ -1164,6 +1245,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/adafruit-326-oled-128x64-stemma-qt",
@@ -1178,6 +1260,7 @@ pub const PARTS: &[Part] = &[
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/ssd1306\"],\"datasheet\":\"TODO(source): Adafruit publishes no datasheet for this board; no datasheet for the panel (UG-2864HSWEG01 in the schematic) or its SSD1306 controller is held in a citable form for this record\",\"domains\":[{\"max_v\":5.0,\"min_v\":3.0,\"name\":\"vin\"},{\"max_v\":3.3,\"min_v\":3.3,\"name\":\"v3\"}],\"i2c\":{\"addresses_7bit\":[60,61],\"default_7bit\":61},\"pins\":[{\"domain\":\"vin\",\"functions\":[\"i2c_sda\",\"spi_mosi\"],\"name\":\"Data\"},{\"domain\":\"vin\",\"functions\":[\"i2c_scl\",\"spi_sck\"],\"name\":\"Clk\"},{\"domain\":\"vin\",\"functions\":[\"address_select\",\"digital_in\"],\"name\":\"DC\"},{\"domain\":\"vin\",\"functions\":[\"reset\"],\"name\":\"Rst\"},{\"domain\":\"vin\",\"functions\":[\"spi_cs\"],\"name\":\"CS\"},{\"domain\":\"v3\",\"functions\":[\"power_out\"],\"name\":\"3Vo\"},{\"domain\":\"vin\",\"functions\":[\"power_in\"],\"name\":\"VIN\"},{\"functions\":[\"ground\"],\"name\":\"GND\"}],\"source\":{\"citation\":\"repo:adafruit/Adafruit-128x64-Monochrome-OLED-PCB@51ef8e242dcf460d5effc298d8565110624e6b23:Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch\",\"note\":\"Pins, nets and the addresses are read from Adafruit's Eagle schematic 'Adafruit 0.96in 128x64 OLED STEMMA QT.sch' (451,067 bytes, sha256 f27c77995ae4338737e77fe3121b43d9aed458106a229f34b706af2a23af8bcc, Eagle 9.5.0) at the cited commit. The path is percent-encoded because the citation form allows no space; the file's name has spaces. Pin names are the board file's bottom silk (Data Clk DC Rst CS 3Vo VIN GND; header JP2 pins 1 to 8 in that order). The two STEMMA QT sockets (CONN1 and CONN4, device STEMMA_I2C variant _QT, package JST_SH4) are on the same nets as the header: contact 1 GND, 2 V+ on the VIN net (named VCC), 3 SDA on Data, 4 SCL on Clk. Data and Clk reach the panel through a BSS138 pair (Q2) with 10K pull-ups to the VIN net; DC, Rst and CS each through a 1N4148 (D5, D4, D3) to nets named _3.3V, so all five follow VIN. Rst is also driven by a reset circuit on the board (IC5, APX803), so it need not be wired. Domain v3 is the net name '3.3V', the output of regulator U2 (AP2112K-3.3): a nominal value. Domain vin, 3 to 5 V, is NOT in either board file. It is from the power requirements page of Adafruit's guide (https://learn.adafruit.com/monochrome-oled-breakouts/power-requirements, read 2026-12-13), which says to connect Vin to a 3 to 5 V supply, and which the strict citation forms cannot name: TODO(source): a supply range in a citable document. I2C addresses: the schematic's text gives the eight-bit forms 0x7A with DC floating or high and 0x78 with DC at GND, which are 0x3D (61) and 0x3C (60); the board file's top silk says 'Addr 0x3D'. In I2C mode the DC pin is the address select (silk 'A0'), with solder jumper SJ3 to GND. Bus: the schematic's text says 'Bus default = SPI4' and the board file's silk says 'Bus default is I2C / For SPI open J1/J2'; jumpers SJ1 and SJ2 are drawn closed, which is I2C, and the guide wires the STEMMA QT revision as I2C.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/adafruit/Adafruit-128x64-Monochrome-OLED-PCB/blob/51ef8e242dcf460d5effc298d8565110624e6b23/Adafruit%200.96in%20128x64%20OLED%20STEMMA%20QT.sch\"}}"),
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/ads1115",
@@ -1192,6 +1275,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/aht20",
@@ -1206,6 +1290,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/bme280",
@@ -1220,6 +1305,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/bmp388",
@@ -1234,6 +1320,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/bno055",
@@ -1248,6 +1335,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/c-0603",
@@ -1262,6 +1350,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/dht11",
@@ -1276,6 +1365,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/dht22",
@@ -1290,6 +1380,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/ds18b20",
@@ -1304,6 +1395,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/dynamixel-xm430-w350",
@@ -1318,6 +1410,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/esp32-s3-wroom-1",
@@ -1332,6 +1425,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/grove-vision-ai-v2",
@@ -1346,6 +1440,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/ili9341",
@@ -1360,6 +1455,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/ina260",
@@ -1374,6 +1470,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/inmp441",
@@ -1388,6 +1485,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/lead-csi-22pin-15pin",
@@ -1402,6 +1500,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/lead-jst-sh-1.0-4pin",
@@ -1416,6 +1515,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/lsm6ds3",
@@ -1430,6 +1530,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/max17048",
@@ -1444,6 +1545,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/max31855",
@@ -1458,6 +1560,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/max98357a",
@@ -1472,6 +1575,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/mcp23017",
@@ -1486,6 +1590,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/mcp4725",
@@ -1500,6 +1605,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/mpu6050",
@@ -1514,6 +1620,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/ov2640",
@@ -1528,6 +1635,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/pca9685",
@@ -1542,6 +1650,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/pcf8574",
@@ -1556,6 +1665,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/pinheader-2.54-1x04",
@@ -1570,6 +1680,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/pinheader-2.54-1x06",
@@ -1584,6 +1695,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/r-0603",
@@ -1598,6 +1710,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/rpi-ai-camera-imx500",
@@ -1612,6 +1725,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/rpi-ai-hat-plus-13t",
@@ -1626,6 +1740,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/rpi-ai-hat-plus-2",
@@ -1640,6 +1755,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/rpi-hq-camera-cs-mount",
@@ -1654,6 +1770,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/scd41",
@@ -1668,6 +1785,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sg90",
@@ -1682,6 +1800,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sgp40",
@@ -1696,6 +1815,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sht31",
@@ -1710,6 +1830,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sim7600",
@@ -1724,6 +1845,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sn74ahct125",
@@ -1738,6 +1860,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sparkfun-15440-bme280-qwiic",
@@ -1752,6 +1875,7 @@ pub const PARTS: &[Part] = &[
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/bme280\"],\"datasheet\":\"TODO(source): SparkFun's repository for this board holds no datasheet; the Bosch BME280 datasheet is not held in a citable form\",\"domains\":[{\"max_v\":3.6,\"min_v\":1.8,\"name\":\"v3v3\"}],\"i2c\":{\"addresses_7bit\":[118,119],\"default_7bit\":119},\"pins\":[{\"domain\":\"v3v3\",\"functions\":[\"power_in\"],\"name\":\"3V3\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_sda\",\"spi_mosi\"],\"name\":\"SDA\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_scl\",\"spi_sck\"],\"name\":\"SCL\"},{\"domain\":\"v3v3\",\"functions\":[\"spi_miso\",\"address_select\"],\"name\":\"ADR\"},{\"domain\":\"v3v3\",\"functions\":[\"spi_cs\"],\"name\":\"CS\"}],\"source\":{\"citation\":\"repo:sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280@14709d3629313938035690e38a8976b03e06c1bb:Hardware/Qwiic_Atmospheric_Sensor.sch\",\"note\":\"Pins, nets, the supply range and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_Atmospheric_Sensor.sch (727,666 bytes, sha256 fc70cffeee1624bff6d2c877abede0673397b48d2da60f98ee96b59185dad630, Eagle 9.4.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SDA SCL on header J3, ADR and CS on header J4). The two Qwiic sockets (J1 and J2, device I2C_STANDARD variant QWIIC, package JST04_1MM_RA) are on the same nets as J3: contact 1 GND, 2 3.3V, 3 SDI/SDA, 4 SCK/SCL. Net 3.3V goes straight to the chip's VDD and VDDIO: there is no regulator. Domain v3v3, 1.8 to 3.6 V, is the schematic's text 'VCC RANGE: 1.8V to 3.6V'. I2C addresses are the schematic's text: jumper JP3 sets the lowest address bit, '0x1110111 (0x77) DEFAULT' (119) or '0x1110110 (0x76)' (118); ADR is the chip's SDO, the pin that jumper drives. The schematic also says the default is I2C mode, with jumper JP2 pulling chip select up, and that JP4 connects SDA and SCL to 4.7k pull-ups.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/sparkfun/Qwiic_Atmospheric_Sensor_Breakout_BME280/blob/14709d3629313938035690e38a8976b03e06c1bb/Hardware/Qwiic_Atmospheric_Sensor.sch\"}}"),
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/sparkfun-23453-oled-128x64-qwiic",
@@ -1766,6 +1890,7 @@ pub const PARTS: &[Part] = &[
         part_kind: Some(PartKind::Module),
         module_json: Some("{\"chips\":[\"electronic/ssd1306\"],\"datasheet\":\"repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:docs/assets/board_files/SSD1306.pdf\",\"domains\":[{\"max_v\":3.3,\"min_v\":3.3,\"name\":\"v3v3\"}],\"i2c\":{\"addresses_7bit\":[60,61],\"default_7bit\":61},\"pins\":[{\"domain\":\"v3v3\",\"functions\":[\"power_in\"],\"name\":\"3V3\"},{\"functions\":[\"ground\"],\"name\":\"GND\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_scl\"],\"name\":\"SCL\"},{\"domain\":\"v3v3\",\"functions\":[\"i2c_sda\"],\"name\":\"SDA\"}],\"source\":{\"citation\":\"repo:sparkfun/SparkFun_Qwiic_OLED_1.3in@fe1cef157c993c8265288fbccf211043df3708be:Hardware/Qwiic_OLED_1.3in.sch\",\"note\":\"Pins, nets and the addresses are read from SparkFun's Eagle schematic Hardware/Qwiic_OLED_1.3in.sch (1,005,057 bytes, sha256 cc99dd3fe23c88a3bf097a21e986d807953843935962e729da82e7bc1351fbc5, Eagle 9.6.2, marked v10) at the cited commit. Pin names are the board file's silk labels (3V3 GND SCL SDA on header J3). The two Qwiic sockets (J1 and J2, device QWIIC_CONNECTOR, package JST04_1MM_RA) are on the same nets: contact 1 GND, 2 VDD, 3 SDA, 4 SCL. Net VDD goes straight to the panel's VDD and VBAT: there is no regulator. I2C addresses are the schematic's text: the D/C line sets the lowest address bit, 0 for 0x3C (60) and 1 for '0x3D (Default)' (61), through the jumper named ADDR. Domain v3v3: docs/hardware_overview.md at the same commit says 'Input voltage should not exceed 3.3V, as there is no voltage regulation', and gives no lower limit, so 3.3 V is written as both ends. TODO(source): the lowest supply voltage the panel's charge pump works at. The same page says the driver chip is the SSD1306 and that the data and clock lines have 2.2k pull-ups. The repository also holds an SH1106 datasheet beside the SSD1306 one, and does not say why.\",\"retrieved\":\"2026-12-13\",\"url\":\"https://github.com/sparkfun/SparkFun_Qwiic_OLED_1.3in/blob/fe1cef157c993c8265288fbccf211043df3708be/Hardware/Qwiic_OLED_1.3in.sch\"}}"),
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/ssd1306",
@@ -1780,6 +1905,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/tb6612fng",
@@ -1794,6 +1920,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/vl53l1x",
@@ -1808,6 +1935,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "electronic/xpt2046",
@@ -1822,6 +1950,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "material/creality-cr-petg",
@@ -1836,6 +1965,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "material/creality-ender-fast-pla",
@@ -1850,6 +1980,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "material/creality-hyper-pla",
@@ -1864,6 +1995,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "mechanical/8020-20-2020-profile",
@@ -1878,6 +2010,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "mechanical/8020-75-3581-bolt-assembly-m5x8",
@@ -1892,6 +2025,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
     Part {
         id: "mechanical/waveshare-18154-lens-25mm-c-mount",
@@ -1906,6 +2040,7 @@ pub const PARTS: &[Part] = &[
         part_kind: None,
         module_json: None,
         arduino_json: None,
+        pinout_json: None,
     },
 ];
 

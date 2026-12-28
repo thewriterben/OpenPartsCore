@@ -123,6 +123,36 @@ export interface PartArduino {{
   boards: ArduinoBoard[];
 }}
 
+/**
+ * A voltage a board's pad carries, as the board's own source states it: either
+ * nominal_v, or min_v with max_v, never both. A nominal figure is not a range.
+ */
+export interface PinoutDomain {{
+  name: string;
+  /** Volts: one figure from the source, with no range. */
+  nominal_v?: number;
+  min_v?: number;
+  max_v?: number;
+}}
+
+/** One pad of a board. A missing domain means the source does not state the pad's voltage. */
+export interface PinoutPin {{
+  name: string;
+  /** Named from the board's side: uart_tx is the pad the board transmits on. */
+  functions: PinFunction[];
+  domain?: string;
+}}
+
+/** The pads of a board a project can wire to (ADR-0012). Absent means no pin list is recorded. */
+export interface PartPinout {{
+  /** Where the pin facts were read. Its own citation (ADR-0006). */
+  source: {{ citation: string; url?: string; retrieved?: string; note?: string }};
+  /** false: the board has pads this list does not name. Never refuse a pad name for being absent from it. */
+  complete: boolean;
+  domains?: PinoutDomain[];
+  pins: PinoutPin[];
+}}
+
 export interface Part {{
   schema_version: {schema_versions};
   id: string;
@@ -137,6 +167,7 @@ export interface Part {{
   part_kind?: PartKind;
   module?: PartModule;
   arduino?: PartArduino;
+  pinout?: PartPinout;
 }}
 
 export const PARTS: readonly Part[] = Object.freeze("""

@@ -252,3 +252,41 @@ Generating Oh-Ben-Claw's registry file from these records is the other half of t
 - **Copied patterns.** The id and version patterns are hand-held copies of the ones in Accelerapp's build planner, so an id valid here is one it accepts. Nothing checks them against each other across the two repositories.
 - **The schema is the weaker statement.** It cannot say that ids are unique, that they share a core, or that two `told_apart_by` differ. `validate.py` does.
 - A later core release means reading its list again and changing `source`, `core_version` and the ids together.
+
+## ADR-0012 - Schema version 3: a board may list the pads a project wires to
+
+**Date:** 2026-12-28
+**Status:** accepted
+
+**Context.** ADR-0010 gave pins to one kind of record: a module in the `electronic` namespace. A `boards` record has no place for them. OpenBuildCore checks a project's wiring against the pin list of each part and counts a wire end on a part without one as unchecked, so every wire that ends on a microcontroller board is unchecked: the name of the pad, what it is for, and its voltage. The board is the part most wires end on. Benji asked on 2026-12-28 for boards to carry a checked pin list, with one id per board.
+
+A board is not a module in three ways that matter to a pin list.
+- *Its sources are partial.* A maker's pin table names the pads on the two long edges. Battery pads, test pads and a board-to-board connector are in the schematic, which is often not a file a record can cite.
+- *Its sources state less about voltage.* A module's datasheet gives the range a pin works at. A board's page gives the name printed beside a power pad and often nothing about the logic level of the others.
+- *It may have no supply pad.* A board fed through its USB socket alone has none.
+
+**Options.**
+1. *A second record for the same board, in `electronic` with `part_kind: "module"`.* No schema change, and two ids for one thing: a project could name either, and the Arduino ids, the USB ids and the pins would sit on different records.
+2. *Allow the `module` block in `boards`.* One id, but the block requires what a board's sources do not give: a domain on every pin with a function, a `power_in` pin, `chips` that name `electronic` records, a `datasheet`. Each would be loosened for boards or filled with a guess.
+3. *A block of its own on the board record, with the same pin rules where they apply.*
+
+**Decision.** Option 3, as schema version 3: version 2 plus one optional block, `pinout`, in the `boards` namespace. Under ADR-0010 an entry is judged by its own version's rules, so only the records that gain a pin list move to it. A record at version 3 keeps its `arduino` block.
+
+- **`source`** is the block's own (ADR-0006): the maker's pin table or schematic, at a commit or by hash.
+- **`complete`** is required, true or false, and says what a name the list lacks means. `true`: the list names every pad of the board a project can wire to, so a name it lacks is a pad the board does not have. `false`: the board has pads the list does not name, so a name it lacks is not checked and never refused for being absent. A reader may still refuse a name that differs from a listed one only in case, since no two pin names of a record do (Benji's choice, 2026-12-28). Without this field a partial list would turn "nobody recorded this pad" into "this pad does not exist" in every reader that refuses unknown pin names.
+- **`pins`** are 1 to 256 of `{name, functions, domain?}`, under ADR-0010's rules for a module pin: the same name pattern, names unique without regard to case, 1 to 4 functions from the same closed list, `ground` and `no_connect` alone on a pin and without a domain. A function is named from the board's side: `uart_tx` is the pad the board sends on.
+- **A pin may leave `domain` out.** Absent means the source does not state the pad's voltage. This is the difference from a module, where every pin with a function names a domain. A pin that names a domain names a declared one.
+- **At least one `ground` pin, and no rule about `power_in`.**
+- **`domains`** is optional: 1 to 8, each declared once and used by a pin. A domain states its voltage in exactly one of two forms, whichever the source gives (Benji's decision, 2026-12-28): `nominal_v`, one figure, where the source names a voltage and no range ("5 V"); or `min_v` with `max_v`, where it gives a range. Both forms in one domain are refused, and so is a domain with neither. Whoever writes the record does not turn a nominal figure into a range with equal ends: that would claim an exact range nobody stated. No check can catch it, because a source may state equal ends itself, so the validator accepts `min_v` equal to `max_v`, and the block's note says where each figure comes from. The two forms considered and not taken: a range alone, where a page's "5 V" becomes a range with equal ends, and a nominal figure alone, which has no place for a range a later source states.
+- **Only what the source states.** A function is recorded when the cited source states it for that pad. A pad with more uses than four lists the four a project wires to most; the note says what was left out.
+
+*Not in this version.* The processor pin behind a pad (`GPIO5` behind `D4`) has no field. Firmware needs it and no reader exists yet; a field nothing reads is a field nothing checks. It is a later version's.
+
+**The first record.** `boards/xiao-esp32s3-plus`: 23 pads, read from the pin table of Seeed's page for the module at a commit. `complete` is `false`: the table does not name the battery pads or the board-to-board connector. The 5V pad carries the one domain, `usb_5v` with `nominal_v` 5, the page's own figure for that pad. The 3V3 pad carries none: the page writes no figure for it, and a pad's name is not a source. The pads D0 to D19 carry none, because the page states no logic level.
+
+**Consequences.**
+- **Nothing reads the block yet.** OpenBuildCore reads pins from `module` alone, and no reader refuses a key it does not know, so a `pinout` changes no check until OpenBuildCore is changed. That change must honour `complete`.
+- **Two copies of the pin rules in the schema.** The `pinout` block's pin item is written out beside the `module` block's, because readers and tests address both by fixed path. `scripts/test_board_pinout.py` holds the two equal but for the one meant difference. The validator has one copy: both blocks call the same two functions.
+- **A board's domain and a module's say different things.** A module's is the range its pins work at. A board's is what the source says the pad carries. A reader that compares the two must not treat them as the same kind of figure, and must not read `nominal_v` as a range: it has no tolerance, so a check that needs a bound answers "not checked" for that pad and says why.
+- **The schema is the weaker statement,** as in ADR-0010: it cannot say that a named domain is declared, that a declared one is used, or that pad names are unique without case. `validate.py` does.
+- **The ingest keeps the block** and the raised version, as it keeps `module` and `arduino`: the upstream registry cannot supply either.

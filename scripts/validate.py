@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Validate all entries in data/ against the structural rules of schema versions 0 to 2.
+"""Validate all entries in data/ against the structural rules of schema versions 0 to 3.
 
 The structural rules are stdlib only: required fields, id/namespace agreement,
 citation presence, and the unit-suffix convention for length. The JSON Schema in
 schema/ remains the authoritative definition for tooling that can consume it.
 
-Schema versions (ADR-0010, ADR-0011): an entry says which version it is written to and is
+Schema versions (ADR-0010, ADR-0011, ADR-0012): an entry says which version it is written to and is
 judged by that version's rules alone. Version 1 is version 0 plus the module
 record: a part-level `part_kind` with a `module` block, the feature kind
 `mounting_hole`, and a bounded id. Version 2 is version 1 plus the `arduino`
-block of a `boards` record: the board's Arduino ids. An entry may carry nothing a
-later version added, and a version this file does not know is refused rather than
+block of a `boards` record: the board's Arduino ids. Version 3 is version 2
+plus the `pinout` block of a `boards` record: the pads a project can wire to.
+An entry may carry nothing a later version added, and a version this file does not know is refused rather than
 guessed at.
 
 Namespace schemas (ADR-0007): when schema/<namespace>.schema.json exists, every
@@ -29,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAMESPACES = {"boards", "electronic", "mechanical", "material"}
 ID_RE = re.compile(r"^(boards|electronic|mechanical|material)/[a-z0-9][a-z0-9._-]*$")
-SCHEMA_VERSIONS = (0, 1, 2)
+SCHEMA_VERSIONS = (0, 1, 2, 3)
 TOP_LEVEL_KEYS = {"schema_version", "id", "namespace", "name", "description",
                   "source", "attributes", "envelope_mm", "features", "links"}
 # What version 1 adds at the top level (ADR-0010). A version 0 entry carrying
@@ -38,6 +39,8 @@ TOP_LEVEL_KEYS = {"schema_version", "id", "namespace", "name", "description",
 V1_TOP_LEVEL_KEYS = {"part_kind", "module"}
 # What version 2 adds at the top level (ADR-0011), refused below it likewise.
 V2_TOP_LEVEL_KEYS = {"arduino"}
+# What version 3 adds at the top level (ADR-0012), refused below it likewise.
+V3_TOP_LEVEL_KEYS = {"pinout"}
 # Version 1 ids are bounded, and bounded the way OpenBuildCore's project schema
 # version 1 bounds a part reference (its V1_PATTERNS["part_id"]), so every
 # version 1 record can be named from a version 1 project. A copy, held by hand:
@@ -444,6 +447,122 @@ def check_own_source(block, where) -> list[str]:
     return errs
 
 
+# --- a pin list: voltage domains and pins (ADR-0010, ADR-0012) -----------------
+# One statement of the rules a `module` block and a `pinout` block share. What
+# differs between the two arrives as an argument, so neither block's rules can
+# drift from the other's without a call site saying so.
+
+MODULE_VOLT_KEYS = ("min_v", "max_v")
+
+
+def check_module_volts(d, where) -> list[str]:
+    """The voltage of one module domain: the range its pins work at."""
+    lo, hi = d.get("min_v"), d.get("max_v")
+    if not _num(lo) or not _num(hi):
+        return [f"{where} needs min_v and max_v, numbers in volts"]
+    if not (0 < lo <= hi <= MAX_DOMAIN_V):
+        return [f"{where}: needs 0 < min_v <= max_v <= {MAX_DOMAIN_V} volts"]
+    return []
+
+
+def check_domains(block, prefix, volt_keys, volts) -> tuple[list[str], dict[str, bool]]:
+    """The `domains` list of a block. Returns the errors, and each well-named
+    domain with False: check_pins sets it to True when a pin uses it.
+
+    `volt_keys` are the fields that state a domain's voltage and `volts(d,
+    where)` judges them: a module's domain and a board's say different things.
+    """
+    errs: list[str] = []
+    domains: dict[str, bool] = {}  # name -> used by a pin
+    if "domains" not in block:
+        return errs, domains
+    doms = block["domains"]
+    if not _sized_list(doms, 1, MAX_DOMAINS):
+        errs.append(f"{prefix}.domains must list 1 to {MAX_DOMAINS} voltage domains")
+        return errs, domains
+    for i, d in enumerate(doms):
+        where = f"{prefix}.domains[{i}]"
+        if not isinstance(d, dict):
+            errs.append(f"{where} must be an object")
+            continue
+        errs.extend(_closed(d, ("name",) + tuple(volt_keys), where))
+        name = d.get("name")
+        if not isinstance(name, str) or not DOMAIN_NAME_RE.fullmatch(name):
+            errs.append(f"{where}.name must be a lower-case name of up to 32 characters")
+        elif name in domains:
+            errs.append(f"{where}: domain '{name}' is declared twice")
+        else:
+            domains[name] = False
+        errs.extend(volts(d, where))
+    return errs, domains
+
+
+def check_pins(block, prefix, domains, need, domain_required) -> tuple[list[str], set[str]]:
+    """The `pins` list of a block. Returns the errors and every function a pin carries.
+
+    `need` are the functions at least one pin must carry. With `domain_required`
+    a pin with a function names a domain; without it a pin may leave the domain
+    out, which says its voltage is not stated. `domains` is check_domains'
+    second result and is marked here.
+    """
+    errs: list[str] = []
+    functions_seen: set[str] = set()
+    if "pins" not in block:
+        return errs, functions_seen
+    pins = block["pins"]
+    if not _sized_list(pins, 1, MAX_PINS):
+        errs.append(f"{prefix}.pins must list 1 to {MAX_PINS} pins")
+        return errs, functions_seen
+    names: set[str] = set()
+    for i, pin in enumerate(pins):
+        where = f"{prefix}.pins[{i}]"
+        if not isinstance(pin, dict):
+            errs.append(f"{where} must be an object")
+            continue
+        errs.extend(_closed(pin, ("name", "functions", "domain"), where))
+        name = pin.get("name")
+        if not isinstance(name, str) or not PIN_NAME_RE.fullmatch(name):
+            errs.append(f"{where}.name must be a pin name a project can wire to "
+                        "(letters, digits, _ + -, up to 24 characters)")
+        else:
+            where = f"{where} '{name}'"
+            # Compared without case: 'SDA' and 'sda' on one part is a wiring
+            # mistake waiting for a reader.
+            if name.lower() in names:
+                errs.append(f"{where}: pin name is used twice (names are compared without case)")
+            names.add(name.lower())
+        funcs = pin.get("functions")
+        if (not _sized_list(funcs, 1, MAX_PIN_FUNCTIONS)
+                or not all(isinstance(f, str) and f in PIN_FUNCTIONS for f in funcs)):
+            errs.append(f"{where}.functions must list 1 to {MAX_PIN_FUNCTIONS} of: {', '.join(PIN_FUNCTIONS)}")
+            continue
+        if len(set(funcs)) != len(funcs):
+            errs.append(f"{where}.functions lists a function twice")
+        functions_seen.update(funcs)
+        passive = [f for f in funcs if f in PASSIVE_FUNCTIONS]
+        if passive and len(funcs) > 1:
+            errs.append(f"{where}: {passive[0]} stands alone on a pin")
+        dom = pin.get("domain")
+        if passive:
+            if "domain" in pin:
+                errs.append(f"{where}: a {passive[0]} pin carries no voltage domain")
+        elif "domain" not in pin and not domain_required:
+            pass  # not stated: a later reader checks the name and the function, not the voltage
+        elif not isinstance(dom, str) or dom not in domains:
+            errs.append(f"{where}.domain must name one of {prefix}.domains"
+                        + (" - a pin with a function has a voltage" if domain_required else
+                           " - leave it out when the source does not state the pin's voltage"))
+        else:
+            domains[dom] = True
+    for function in need:
+        if function not in functions_seen:
+            errs.append(f"{prefix}.pins has no {function} pin")
+    for name, used in domains.items():
+        if not used:
+            errs.append(f"{prefix}.domains: '{name}' is declared and no pin uses it")
+    return errs, functions_seen
+
+
 def check_module(mod) -> list[str]:
     """The `module` block of a version 1 record whose part_kind is "module".
 
@@ -486,80 +605,10 @@ def check_module(mod) -> list[str]:
             if len({c for c in chips if isinstance(c, str)}) != len(chips):
                 errs.append("module.chips lists a chip twice")
 
-    domains: dict[str, bool] = {}  # name -> used by a pin
-    if "domains" in mod:
-        doms = mod["domains"]
-        if not _sized_list(doms, 1, MAX_DOMAINS):
-            errs.append(f"module.domains must list 1 to {MAX_DOMAINS} voltage domains")
-        else:
-            for i, d in enumerate(doms):
-                where = f"module.domains[{i}]"
-                if not isinstance(d, dict):
-                    errs.append(f"{where} must be an object")
-                    continue
-                errs.extend(_closed(d, ("name", "min_v", "max_v"), where))
-                name = d.get("name")
-                if not isinstance(name, str) or not DOMAIN_NAME_RE.fullmatch(name):
-                    errs.append(f"{where}.name must be a lower-case name of up to 32 characters")
-                elif name in domains:
-                    errs.append(f"{where}: domain '{name}' is declared twice")
-                else:
-                    domains[name] = False
-                lo, hi = d.get("min_v"), d.get("max_v")
-                if not _num(lo) or not _num(hi):
-                    errs.append(f"{where} needs min_v and max_v, numbers in volts")
-                elif not (0 < lo <= hi <= MAX_DOMAIN_V):
-                    errs.append(f"{where}: needs 0 < min_v <= max_v <= {MAX_DOMAIN_V} volts")
-
-    functions_seen: set[str] = set()
-    if "pins" in mod:
-        pins = mod["pins"]
-        if not _sized_list(pins, 1, MAX_PINS):
-            errs.append(f"module.pins must list 1 to {MAX_PINS} pins")
-        else:
-            names: set[str] = set()
-            for i, pin in enumerate(pins):
-                where = f"module.pins[{i}]"
-                if not isinstance(pin, dict):
-                    errs.append(f"{where} must be an object")
-                    continue
-                errs.extend(_closed(pin, ("name", "functions", "domain"), where))
-                name = pin.get("name")
-                if not isinstance(name, str) or not PIN_NAME_RE.fullmatch(name):
-                    errs.append(f"{where}.name must be a pin name a project can wire to "
-                                "(letters, digits, _ + -, up to 24 characters)")
-                else:
-                    where = f"{where} '{name}'"
-                    # Compared without case: 'SDA' and 'sda' on one module is
-                    # a wiring mistake waiting for a reader.
-                    if name.lower() in names:
-                        errs.append(f"{where}: pin name is used twice (names are compared without case)")
-                    names.add(name.lower())
-                funcs = pin.get("functions")
-                if (not _sized_list(funcs, 1, MAX_PIN_FUNCTIONS)
-                        or not all(isinstance(f, str) and f in PIN_FUNCTIONS for f in funcs)):
-                    errs.append(f"{where}.functions must list 1 to {MAX_PIN_FUNCTIONS} of: {', '.join(PIN_FUNCTIONS)}")
-                    continue
-                if len(set(funcs)) != len(funcs):
-                    errs.append(f"{where}.functions lists a function twice")
-                functions_seen.update(funcs)
-                passive = [f for f in funcs if f in PASSIVE_FUNCTIONS]
-                if passive and len(funcs) > 1:
-                    errs.append(f"{where}: {passive[0]} stands alone on a pin")
-                dom = pin.get("domain")
-                if passive:
-                    if "domain" in pin:
-                        errs.append(f"{where}: a {passive[0]} pin carries no voltage domain")
-                elif not isinstance(dom, str) or dom not in domains:
-                    errs.append(f"{where}.domain must name one of module.domains - a pin with a function has a voltage")
-                else:
-                    domains[dom] = True
-            for need in ("power_in", "ground"):
-                if need not in functions_seen:
-                    errs.append(f"module.pins has no {need} pin")
-            for name, used in domains.items():
-                if not used:
-                    errs.append(f"module.domains: '{name}' is declared and no pin uses it")
+    found, domains = check_domains(mod, "module", MODULE_VOLT_KEYS, check_module_volts)
+    errs.extend(found)
+    found, functions_seen = check_pins(mod, "module", domains, need=("power_in", "ground"), domain_required=True)
+    errs.extend(found)
 
     if "i2c" in mod:
         i2c = mod["i2c"]
@@ -640,6 +689,61 @@ def check_arduino(block) -> list[str]:
         errs.append("arduino.boards names more than one core - the block has one source and one core_version")
     if len(set(differences)) != len(differences):
         errs.append("arduino.boards gives two ids the same told_apart_by, which tells nothing apart")
+    return errs
+
+
+# --- the pinout block (ADR-0012) -----------------------------------------------
+# A board's domain states its voltage in exactly one of two forms, whichever the
+# source gives: `nominal_v`, one figure (a page that says "5 V"), or `min_v`
+# with `max_v`, a range. Which form fits is the record author's call from the
+# source; equal ends are accepted, since a source may state them.
+PINOUT_VOLT_KEYS = ("nominal_v", "min_v", "max_v")
+
+
+def check_pinout_volts(d, where) -> list[str]:
+    """The voltage of one pinout domain: what the board's own source says the pad carries."""
+    has_nominal = "nominal_v" in d
+    has_range = "min_v" in d or "max_v" in d
+    if has_nominal == has_range:
+        return [f"{where} needs either nominal_v or min_v with max_v, and not both"]
+    if has_range:
+        return check_module_volts(d, where)
+    v = d["nominal_v"]
+    if not _num(v) or not (0 < v <= MAX_DOMAIN_V):
+        return [f"{where}: nominal_v must be a number in volts, 0 < nominal_v <= {MAX_DOMAIN_V}"]
+    return []
+
+
+def check_pinout(block) -> list[str]:
+    """The `pinout` block of a version 3 board record (ADR-0012).
+
+    The pads of a board a project can wire to: for each its name, what it is
+    for, and its voltage where the source states one. `complete` says whether
+    the list names every such pad. It decides what a name the list lacks means
+    to a reader: on a complete list, a pad the board does not have; on any
+    other, a pad nobody has recorded, which is not checked and never refused
+    for being absent. A name that differs from a listed one only in case is
+    no such pad, since names are unique without regard to case, and a reader
+    may refuse it.
+    """
+    if not isinstance(block, dict):
+        return ["pinout must be an object"]
+    errs = _closed(block, ("source", "complete", "domains", "pins"), "pinout")
+    for field in ("source", "complete", "pins"):
+        if field not in block:
+            errs.append(f"pinout.{field} is missing")
+    if "source" in block:
+        errs.extend(check_own_source(block, "pinout"))
+    # `type(...) is bool`: 1 and "true" are not answers to a yes-or-no question.
+    if "complete" in block and type(block["complete"]) is not bool:
+        errs.append("pinout.complete must be true or false: does the list name every pad a project can wire to")
+    found, domains = check_domains(block, "pinout", PINOUT_VOLT_KEYS, check_pinout_volts)
+    errs.extend(found)
+    # A board is not required to have a power_in pad (one fed through its USB
+    # socket alone has none), and a pad's voltage is recorded only where the
+    # source states it.
+    found, _ = check_pins(block, "pinout", domains, need=("ground",), domain_required=False)
+    errs.extend(found)
     return errs
 
 
@@ -811,10 +915,18 @@ def check_entry(e: dict, folder: str, strict: bool = False) -> list[str]:
             if e["namespace"] != "boards":
                 errs.append("arduino is defined for the boards namespace only (ADR-0011)")
             errs.extend(check_arduino(e["arduino"]))
+    # What version 3 adds (ADR-0012), refused below it the same way.
+    if "pinout" in e:
+        if version < 3:
+            errs.append(f"['pinout'] need schema_version 3 (ADR-0012); this entry says {version}")
+        else:
+            if e["namespace"] != "boards":
+                errs.append("pinout is defined for the boards namespace only (ADR-0012)")
+            errs.extend(check_pinout(e["pinout"]))
     # The schema says additionalProperties:false at the top level; this is
     # where that is enforced, since a new key is exactly how a fact arrives
     # without its own source.
-    extra = set(e) - TOP_LEVEL_KEYS - V1_TOP_LEVEL_KEYS - V2_TOP_LEVEL_KEYS
+    extra = set(e) - TOP_LEVEL_KEYS - V1_TOP_LEVEL_KEYS - V2_TOP_LEVEL_KEYS - V3_TOP_LEVEL_KEYS
     if extra:
         errs.append(f"unknown top-level keys {sorted(extra)} - a new fact needs a schema field and an ADR")
     # unit-suffix convention: numeric leaf keys about length must end in _mm

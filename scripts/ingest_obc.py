@@ -76,10 +76,11 @@ def slug(name: str) -> str:
 # vanish between two runs that both reported "unchanged". The same holds for
 # a module record (ADR-0010): upstream lists an accessory's name and bus, never
 # its pins, so `part_kind` and `module` are added here and must survive. So are
-# a board's Arduino ids (ADR-0011), read from a core's own board list.
-PRESERVED_KEYS = ("envelope_mm", "features", "links", "part_kind", "module", "arduino")
+# a board's Arduino ids (ADR-0011), read from a core's own board list, and a
+# board's pin list (ADR-0012), read from the maker's own pin table.
+PRESERVED_KEYS = ("envelope_mm", "features", "links", "part_kind", "module", "arduino", "pinout")
 # Kept whatever they hold: an empty or a wrong one is the validator's to report.
-KEPT_AS_WRITTEN = ("part_kind", "module", "arduino")
+KEPT_AS_WRITTEN = ("part_kind", "module", "arduino", "pinout")
 
 
 def write_entry(path: Path, entry: dict) -> bool:
@@ -100,7 +101,7 @@ def write_entry(path: Path, entry: dict) -> bool:
                 entry[key] = existing[key]
         # The ingest writes the oldest schema version, because upstream facts
         # need nothing newer. A file raised by hand to carry a module block,
-        # a mounting hole or Arduino ids stays raised: lowering the version under those
+        # a mounting hole, Arduino ids or a pin list stays raised: lowering the version under those
         # fields would turn a valid record into one the validator refuses.
         # A version this script does not understand (true, "1", 99) is kept
         # as written for the same reason: the validator then reports the
