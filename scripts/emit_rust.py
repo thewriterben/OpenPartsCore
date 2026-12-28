@@ -160,7 +160,8 @@ pub struct Part {
     /// The pads of a board a project can wire to (ADR-0012) as canonical
     /// JSON, verbatim. `None` means no pin list is recorded. Where its
     /// `complete` is false, a pad name the list lacks is not known to be
-    /// absent from the board: do not refuse it.
+    /// absent from the board: do not refuse it for that. A name that differs
+    /// from a listed one only in case may still be refused.
     pub pinout_json: Option<&'static str>,
 }
 

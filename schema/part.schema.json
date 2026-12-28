@@ -163,7 +163,7 @@
         },
         "complete": {
           "type": "boolean",
-          "description": "Does the list name every pad of the board a project can wire to. true: a name the list lacks is a pad the board does not have. false: the board has pads the list does not name, so a name it lacks is not checked and never refused."
+          "description": "Does the list name every pad of the board a project can wire to. true: a name the list lacks is a pad the board does not have. false: the board has pads the list does not name, so a name it lacks is not checked and never refused for being absent; a name that differs from a listed one only in case may still be refused."
         },
         "domains": {
           "type": "array", "minItems": 1, "maxItems": 8,

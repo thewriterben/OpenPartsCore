@@ -721,7 +721,10 @@ def check_pinout(block) -> list[str]:
     for, and its voltage where the source states one. `complete` says whether
     the list names every such pad. It decides what a name the list lacks means
     to a reader: on a complete list, a pad the board does not have; on any
-    other, a pad nobody has recorded, which is not checked and never refused.
+    other, a pad nobody has recorded, which is not checked and never refused
+    for being absent. A name that differs from a listed one only in case is
+    no such pad, since names are unique without regard to case, and a reader
+    may refuse it.
     """
     if not isinstance(block, dict):
         return ["pinout must be an object"]
